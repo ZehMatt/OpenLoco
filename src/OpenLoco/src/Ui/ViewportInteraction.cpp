@@ -49,7 +49,7 @@
 #include "Ui/ToolManager.h"
 #include "Ui/Window.h"
 #include "Ui/WindowManager.h"
-#include "Ui/Windows/Construction/Construction.h"
+#include "Ui/Windows/Construction/ConstructionState.h"
 #include "Vehicles/Vehicle.h"
 #include "Vehicles/Vehicle2.h"
 #include "Vehicles/VehicleBody.h"

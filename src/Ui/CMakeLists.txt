@@ -3,6 +3,26 @@ set(private_files
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Dropdown.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/LastMapWindowAttributes.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/ProgressBar.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/ButtonWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/CaptionWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/CheckboxWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/ColourButtonWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/DropdownWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/FrameWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/GroupBoxWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/ImageButtonWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/ImageButtonAltWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/LabelWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/NewsPanelWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/PanelWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/ScrollViewWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/SliderWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/StepperWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/TabWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/TableHeaderWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/TextBoxWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/ViewportWidget.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Widgets/Wt3Widget.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Windows/About.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Windows/AboutMusic.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Windows/BuildVehicle.cpp"
@@ -66,6 +86,31 @@ set(private_files
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Windows/VehicleList.cpp"
 )
 
+set(public_files
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/ButtonWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/CaptionWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/CheckboxWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/ColourButtonWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/DropdownWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/FrameWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/GroupBoxWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/ImageButtonWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/ImageButtonAltWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/LabelWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/NewsPanelWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/PanelWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/ScrollViewWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/SliderWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/StepperWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/TabWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/TableHeaderWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/TextBoxWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/ViewportWidget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Widgets/Wt3Widget.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Windows/Construction/Construction.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco/Ui/Windows/News/News.h"
+)
+
 set(public_link_libraries
     OpenLoco
 )
@@ -86,13 +131,15 @@ set(private_compile_definitions
 loco_add_library(Ui STATIC
     PRIVATE_FILES
         ${private_files}
+    PUBLIC_FILES
+        ${public_files}
     PUBLIC_LINK_LIBRARIES
         ${public_link_libraries}
     PRIVATE_COMPILE_DEFINITIONS
         ${private_compile_definitions}
 )
 
-target_include_directories(Ui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../OpenLoco/include/OpenLoco")
+target_include_directories(Ui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco" "${CMAKE_CURRENT_SOURCE_DIR}/../OpenLoco/include/OpenLoco")
 
 if (TARGET OpenLocoTests)
     target_link_libraries(OpenLocoTests PRIVATE Ui)

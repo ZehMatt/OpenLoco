@@ -188,6 +188,29 @@ namespace OpenLoco::Ui::Windows
         uint16_t getLastSelectedMods();
         uint8_t getCurrentTrackType();
         World::Track::ModSection getLastSelectedTrackModSection();
+
+        namespace Common
+        {
+            void previousTab(Window& self);
+            void nextTab(Window& self);
+        }
+
+        namespace Construction
+        {
+            void reset();
+            void previousTrackPiece(Window& self);
+            void nextTrackPiece(Window& self);
+            void previousSlope(Window& self);
+            void nextSlope(Window& self);
+            void buildAtCurrentPos(Window& self);
+            void removeAtCurrentPos(Window& self);
+            void selectPosition(Window& self);
+        }
+
+        namespace Station
+        {
+            void sub_49E1F1(StationId id);
+        }
     }
 
     namespace DragVehiclePart

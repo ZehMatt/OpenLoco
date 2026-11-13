@@ -16,7 +16,7 @@
 #include "SceneManager.h"
 #include "Ui/Window.h"
 #include "Ui/WindowManager.h"
-#include "Ui/Windows/Construction/Construction.h"
+#include "Ui/Windows/Construction/ConstructionState.h"
 #include "Vehicles/OrderManager.h"
 #include "Vehicles/VehicleManager.h"
 #include "World/CompanyManager.h"

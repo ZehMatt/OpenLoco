@@ -38,7 +38,7 @@
 #include "SceneManager.h"
 #include "Title.h"
 #include "Ui/WindowManager.h"
-#include "Ui/Windows/Construction/Construction.h"
+#include "Ui/Windows/Construction/ConstructionState.h"
 #include "Vehicles/OrderManager.h"
 #include "Vehicles/RoutingManager.h"
 #include "World/CompanyManager.h"
