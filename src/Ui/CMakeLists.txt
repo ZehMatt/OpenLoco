@@ -142,5 +142,5 @@ loco_add_library(Ui STATIC
 target_include_directories(Ui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include/OpenLoco" "${CMAKE_CURRENT_SOURCE_DIR}/../OpenLoco/include/OpenLoco")
 
 if (TARGET OpenLocoTests)
-    target_link_libraries(OpenLocoTests PRIVATE Ui)
+    target_link_libraries(OpenLocoTests PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,Ui>)
 endif()

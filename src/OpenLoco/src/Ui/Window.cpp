@@ -951,6 +951,16 @@ namespace OpenLoco::Ui
         eventHandlers->onUpdate(*this);
     }
 
+    void Window::callOnOpen()
+    {
+        if (eventHandlers->onOpen == nullptr)
+        {
+            return;
+        }
+
+        eventHandlers->onOpen(*this);
+    }
+
     void Window::callHandleInputBegin()
     {
         if (eventHandlers->onHandleInputBegin == nullptr)

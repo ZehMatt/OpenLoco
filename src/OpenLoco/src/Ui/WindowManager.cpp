@@ -32,8 +32,12 @@
 #include <algorithm>
 #include <array>
 #include <cinttypes>
+#include <limits>
 #include <memory>
 #include <sfl/static_vector.hpp>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace OpenLoco::Ui::WindowManager
 {
@@ -47,6 +51,24 @@ namespace OpenLoco::Ui::WindowManager
     static sfl::static_vector<Window, kMaxWindows> _windows;
 
     static std::array<AdvancedColour, enumValue(WindowColour::count)> _windowColours;
+
+    struct WindowTypeRegistration
+    {
+        const WindowEventList* events = nullptr;
+        Ui::Size size{};
+        WindowFlags flags = WindowFlags::none;
+    };
+
+    struct QueuedWindowMessage
+    {
+        WindowMessage message;
+        WindowType type;
+        WindowNumber_t number;
+    };
+
+    static constexpr size_t kNumWindowTypes = std::numeric_limits<std::underlying_type_t<WindowType>>::max() + 1;
+    static std::array<WindowTypeRegistration, kNumWindowTypes> _windowTypes;
+    static std::vector<QueuedWindowMessage> _messageQueue;
 
     static void viewportRedrawAfterShift(Window* window, Viewport* viewport, const Ui::Rect& area, int32_t x, int32_t y);
 
@@ -107,9 +129,64 @@ namespace OpenLoco::Ui::WindowManager
         }
     }
 
+    static void handleOpenMessage(WindowType type, WindowNumber_t number)
+    {
+        if (bringToFront(type, number) != nullptr)
+        {
+            return;
+        }
+
+        const auto& registration = _windowTypes[enumValue(type)];
+        if (registration.events == nullptr)
+        {
+            Diagnostics::Logging::error("Window type {} is not registered", enumValue(type));
+            return;
+        }
+
+        auto* window = createWindow(type, registration.size, registration.flags, *registration.events);
+        if (window == nullptr)
+        {
+            return;
+        }
+
+        window->number = number;
+        window->callOnOpen();
+
+        window = find(type, number);
+        if (window != nullptr)
+        {
+            window->callOnResize();
+            window->callPrepareDraw();
+            window->initScrollWidgets();
+            window->invalidate();
+        }
+    }
+
+    static void dispatchMessages()
+    {
+        const auto messages = std::exchange(_messageQueue, {});
+        for (const auto& queued : messages)
+        {
+            switch (queued.message)
+            {
+                case WindowMessage::open:
+                    handleOpenMessage(queued.type, queued.number);
+                    break;
+                case WindowMessage::close:
+                    close(queued.type, queued.number);
+                    break;
+                case WindowMessage::invalidate:
+                    invalidate(queued.type, queued.number);
+                    break;
+            }
+        }
+    }
+
     // 0x004C6118
     void tick()
     {
+        dispatchMessages();
+
         uint16_t timeSinceLastTick = getTimeSinceLastTick();
         ToolTip::setNotShownTicks(ToolTip::getNotShownTicks() + timeSinceLastTick);
 
@@ -905,6 +982,21 @@ namespace OpenLoco::Ui::WindowManager
 
         Ui::Windows::TextInput::sub_4CE6FF();
         Ui::Windows::MapToolTip::open();
+    }
+
+    void registerWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events)
+    {
+        _windowTypes[enumValue(type)] = WindowTypeRegistration{ &events, size, flags };
+    }
+
+    void postMessage(WindowMessage message, WindowType type, WindowNumber_t number)
+    {
+        _messageQueue.push_back(QueuedWindowMessage{ message, type, number });
+    }
+
+    void open(WindowType type, WindowNumber_t number)
+    {
+        postMessage(WindowMessage::open, type, number);
     }
 
     void dispatchUpdateAll()

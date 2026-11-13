@@ -4,7 +4,7 @@ set(private_files
 
 set(private_link_libraries
     OpenLoco
-    Ui
+    $<LINK_LIBRARY:WHOLE_ARCHIVE,Ui>
     SDL3::SDL3
     $<$<PLATFORM_ID:Windows>:Resources>
     $<$<BOOL:${MINGW}>:version>

@@ -26,6 +26,13 @@ namespace OpenLoco::Ui
 {
     struct Viewport;
     struct Window;
+
+    enum class WindowMessage : uint8_t
+    {
+        open,
+        close,
+        invalidate,
+    };
 }
 namespace OpenLoco::World
 {
@@ -81,6 +88,9 @@ namespace OpenLoco::Ui::WindowManager
     Window* createWindow(WindowType type, Ui::Point origin, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     Window* createWindowCentred(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     Window* createWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
+    void registerWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
+    void postMessage(WindowMessage message, WindowType type, WindowNumber_t number = 0);
+    void open(WindowType type, WindowNumber_t number = 0);
     void dispatchTickAll();
     void dispatchUpdateAll();
     void callHandleInputBeginEventOnAllWindows();
@@ -112,6 +122,13 @@ namespace OpenLoco::Ui::WindowManager
 
     void render(Gfx::DrawingContext& ctx, const Rect& rect);
 }
+
+#define REGISTER_WINDOW_EVENTS(windowType, windowSize, windowFlags, windowEvents) \
+    [[maybe_unused]] static const bool _windowRegistered = (WindowManager::registerWindow(windowType, windowSize, windowFlags, windowEvents), true)
+
+#define REGISTER_WINDOW(windowType, windowSize, windowFlags) \
+    static const WindowEventList& getEvents();                \
+    REGISTER_WINDOW_EVENTS(windowType, windowSize, windowFlags, getEvents())
 
 namespace OpenLoco::Vehicles
 {
