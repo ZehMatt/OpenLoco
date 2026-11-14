@@ -141,13 +141,13 @@ namespace OpenLoco::EditorController
         Windows::Terraform::setAdjustWaterToolSize(1);
         Windows::Terraform::setClearAreaToolSize(2);
 
-        Windows::ToolbarTop::open();
+        WindowManager::open(WindowType::topToolbar);
 
         using Windows::EditorStepController::StepDirection;
-        Windows::EditorStepController::open(StepDirection::previous);
-        Windows::EditorStepController::open(StepDirection::next);
+        WindowManager::open(WindowType::editorStepController, enumValue(StepDirection::previous));
+        WindowManager::open(WindowType::editorStepController, enumValue(StepDirection::next));
 
-        Windows::EditorStatusLine::open();
+        WindowManager::open(WindowType::editorStatusLine);
 
         Gui::resize();
     }
@@ -265,7 +265,7 @@ namespace OpenLoco::EditorController
                 WindowManager::closeAllFloatingWindows();
                 Windows::Terraform::resetDefaultObjectIds();
                 Scenario::getOptions().editorStep = Step::landscapeEditor;
-                Windows::LandscapeGeneration::open();
+                WindowManager::open(WindowType::landscapeGeneration);
                 break;
 
             case Step::saveScenario:
@@ -361,7 +361,7 @@ namespace OpenLoco::EditorController
                 Scenario::initialiseSnowLine();
                 Windows::Terraform::resetDefaultObjectIds();
                 options.editorStep = Step::landscapeEditor;
-                Windows::LandscapeGeneration::open();
+                WindowManager::open(WindowType::landscapeGeneration);
                 if ((options.scenarioFlags & Scenario::ScenarioFlags::landscapeGenerationDone) != Scenario::ScenarioFlags::none)
                 {
                     if (!Game::hasFlags(GameStateFlags::tileManagerLoaded))
@@ -396,7 +396,7 @@ namespace OpenLoco::EditorController
                 WindowManager::closeAllFloatingWindows();
                 Scenario::initialiseDate(options.scenarioStartYear);
                 Scenario::initialiseSnowLine();
-                Windows::ScenarioOptions::open();
+                WindowManager::open(WindowType::scenarioOptions);
                 options.editorStep = Step::scenarioOptions;
                 break;
             }
@@ -473,14 +473,14 @@ namespace OpenLoco::EditorController
 
                 if (WindowManager::find(WindowType::landscapeGeneration) == nullptr)
                 {
-                    Windows::LandscapeGeneration::open();
+                    WindowManager::open(WindowType::landscapeGeneration);
                 }
                 break;
 
             case Step::scenarioOptions:
                 if (WindowManager::find(WindowType::scenarioOptions) == nullptr)
                 {
-                    Windows::ScenarioOptions::open();
+                    WindowManager::open(WindowType::scenarioOptions);
                 }
                 break;
 

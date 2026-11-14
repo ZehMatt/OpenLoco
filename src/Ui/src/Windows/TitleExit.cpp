@@ -32,24 +32,28 @@ namespace OpenLoco::Ui::Windows::TitleExit
 
     );
 
+    REGISTER_WINDOW(WindowType::titleExit, kWindowSize, WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets);
+
     static const WindowEventList& getEvents();
 
-    Window* open()
+    static void onOpen(Window& self)
     {
-        auto window = OpenLoco::Ui::WindowManager::createWindow(
-            WindowType::titleExit,
-            { Ui::width() - kWindowSize.width, Ui::height() - kWindowSize.height },
-            kWindowSize,
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets,
-            getEvents());
+        self.x = Ui::width() - kWindowSize.width;
+        self.y = Ui::height() - kWindowSize.height;
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
 
-        window->setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
-        window->setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
 
-        return window;
+        self.x = Ui::width() - 40;
+        self.y = Ui::height() - 28;
+    }
+
+    void open()
+    {
+        WindowManager::open(WindowType::titleExit);
     }
 
     static void prepareDraw(Ui::Window& self)
@@ -99,6 +103,7 @@ namespace OpenLoco::Ui::Windows::TitleExit
         .onMouseUp = onMouseUp,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

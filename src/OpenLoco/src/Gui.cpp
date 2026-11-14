@@ -24,22 +24,22 @@ namespace OpenLoco::Gui
 
         if (SceneManager::isTitleMode())
         {
-            Ui::Windows::TitleMenu::open();
-            Ui::Windows::TitleExit::open();
-            Ui::Windows::TitleLogo::open();
-            Ui::Windows::TitleVersion::open();
-            Ui::Windows::TitleOptions::open();
+            WindowManager::open(WindowType::titleMenu);
+            WindowManager::open(WindowType::titleExit);
+            WindowManager::open(WindowType::title_logo);
+            WindowManager::open(WindowType::openLocoVersion);
+            WindowManager::open(WindowType::titleOptions);
         }
         else if (SceneManager::isPlayMode())
         {
-            Windows::ToolbarTop::open();
+            WindowManager::open(WindowType::topToolbar);
 
-            Windows::CompanyInfoPanel::open();
-            Windows::TimePanel::open();
+            WindowManager::open(WindowType::companyInfoPanel);
+            WindowManager::open(WindowType::timePanel);
 
             if (OpenLoco::Tutorial::state() != Tutorial::State::none)
             {
-                Windows::Tutorial::open();
+                WindowManager::open(WindowType::tutorial);
             }
         }
 

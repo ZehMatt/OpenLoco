@@ -24,22 +24,28 @@ namespace OpenLoco::Ui::Windows::EditorStatusLine
 
     );
 
+    REGISTER_WINDOW(WindowType::editorStatusLine, kWindowSize, WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground);
+
     static const WindowEventList& getEvents();
+
+    static void onOpen(Window& self)
+    {
+        self.x = (Ui::width() - kWindowSize.width) / 2;
+        self.y = Ui::height() - kWindowSize.height;
+
+        self.setWidgets(widgets);
+        self.initScrollWidgets();
+        self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::tertiary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+
+        self.y = Ui::height() - self.height;
+        self.x = (std::max(Ui::width(), 640) - self.width) / 2;
+    }
 
     void open()
     {
-        auto window = WindowManager::createWindow(
-            WindowType::editorStatusLine,
-            { (Ui::width() - kWindowSize.width) / 2, Ui::height() - kWindowSize.height },
-            kWindowSize,
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground,
-            getEvents());
-
-        window->setWidgets(widgets);
-        window->initScrollWidgets();
-        window->setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
-        window->setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
-        window->setColour(WindowColour::tertiary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        WindowManager::open(WindowType::editorStatusLine);
     }
 
     static void draw(Window& self, Gfx::DrawingContext& drawingCtx)
@@ -54,6 +60,7 @@ namespace OpenLoco::Ui::Windows::EditorStatusLine
 
     static constexpr WindowEventList kEvents = {
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

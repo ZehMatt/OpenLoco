@@ -69,29 +69,34 @@ namespace OpenLoco::Ui::Windows::TimePanel
         Widgets::ImageButton(Widx::kFastForwardBtn, { 58, 15 }, { 20, 12 }, WindowColour::primary, ImageIds::speed_fast_forward, StringIds::tooltip_speed_fast_forward),
         Widgets::ImageButton(Widx::kExtraFastForwardBtn, { 78, 15 }, { 20, 12 }, WindowColour::primary, ImageIds::speed_extra_fast_forward, StringIds::tooltip_speed_extra_fast_forward));
 
+    REGISTER_WINDOW(WindowType::timePanel, kWindowSize, WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground);
+
     static const WindowEventList& getEvents();
 
-    Window* open()
+    static void onOpen(Window& self)
     {
-        auto window = WindowManager::createWindow(
-            WindowType::timePanel,
-            { Ui::width() - kWindowSize.width, Ui::height() - kWindowSize.height },
-            { kWindowSize.width, kWindowSize.height },
-            Ui::WindowFlags::stickToFront | Ui::WindowFlags::transparent | Ui::WindowFlags::noBackground,
-            getEvents());
-        window->setWidgets(_widgets);
-        window->var_854 = 0;
-        window->numTicksVisible = 0;
-        window->initScrollWidgets();
+        self.x = Ui::width() - kWindowSize.width;
+        self.y = Ui::height() - kWindowSize.height;
+
+        self.setWidgets(_widgets);
+        self.var_854 = 0;
+        self.numTicksVisible = 0;
+        self.initScrollWidgets();
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         if (skin != nullptr)
         {
-            window->setColour(WindowColour::primary, AdvancedColour(skin->timePanelColour).translucent());
-            window->setColour(WindowColour::secondary, AdvancedColour(skin->timePanelColour).translucent());
+            self.setColour(WindowColour::primary, AdvancedColour(skin->timePanelColour).translucent());
+            self.setColour(WindowColour::secondary, AdvancedColour(skin->timePanelColour).translucent());
         }
 
-        return window;
+        self.y = Ui::height() - self.height;
+        self.x = std::max(Ui::width(), 640) - self.width;
+    }
+
+    void open()
+    {
+        WindowManager::open(WindowType::timePanel);
     }
 
     // 0x004396A4
@@ -420,6 +425,7 @@ namespace OpenLoco::Ui::Windows::TimePanel
         .cursor = onCursor,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

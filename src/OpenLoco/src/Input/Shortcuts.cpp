@@ -706,7 +706,7 @@ namespace OpenLoco::Input::Shortcuts
 
     static void openDebugWindow()
     {
-        Windows::Debug::open();
+        WindowManager::open(WindowType::debug);
     }
 
     void initialize()

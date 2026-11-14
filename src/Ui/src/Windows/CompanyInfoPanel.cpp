@@ -60,6 +60,8 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
 
     );
 
+    REGISTER_WINDOW(WindowType::companyInfoPanel, kWindowSize, WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground);
+
     std::vector<const Company*> _sortedCompanies;
 
     // 0x43AA4C
@@ -156,26 +158,28 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
     static const WindowEventList& getEvents();
 
     // 0x00438BC7
-    Window* open()
+    static void onOpen(Window& self)
     {
-        auto* window = WindowManager::createWindow(
-            WindowType::companyInfoPanel,
-            { 0, Ui::height() - kWindowSize.height },
-            { kWindowSize.width, kWindowSize.height },
-            Ui::WindowFlags::stickToFront | Ui::WindowFlags::transparent | Ui::WindowFlags::noBackground,
-            getEvents());
-        window->setWidgets(_widgets);
-        window->var_854 = 0;
-        window->initScrollWidgets();
+        self.x = 0;
+        self.y = Ui::height() - kWindowSize.height;
+
+        self.setWidgets(_widgets);
+        self.var_854 = 0;
+        self.initScrollWidgets();
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         if (skin != nullptr)
         {
-            window->setColour(WindowColour::primary, AdvancedColour(skin->companyInfoPanelColour).translucent());
-            window->setColour(WindowColour::secondary, AdvancedColour(skin->companyInfoPanelColour).translucent());
+            self.setColour(WindowColour::primary, AdvancedColour(skin->companyInfoPanelColour).translucent());
+            self.setColour(WindowColour::secondary, AdvancedColour(skin->companyInfoPanelColour).translucent());
         }
 
-        return window;
+        self.y = Ui::height() - self.height;
+    }
+
+    void open()
+    {
+        WindowManager::open(WindowType::companyInfoPanel);
     }
 
     // 0x004393E7
@@ -369,6 +373,7 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
         .cursor = onCursor,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

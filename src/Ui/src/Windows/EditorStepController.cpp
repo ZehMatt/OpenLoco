@@ -30,28 +30,41 @@ namespace OpenLoco::Ui::Windows::EditorStepController
 
     );
 
+    REGISTER_WINDOW(WindowType::editorStepController, kWindowSize, WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground);
+
     static const WindowEventList& getEvents();
 
     // 0x0043CCCD
-    void open(StepDirection direction)
+    static void onOpen(Window& self)
     {
+        const auto direction = StepDirection(self.number);
         const auto xPos = direction == StepDirection::previous ? 0 : Ui::width() - kWindowSize.width;
         const auto origin = Ui::Point(xPos, Ui::height() - kWindowSize.height);
 
-        auto window = WindowManager::createWindow(
-            WindowType::editorStepController,
-            origin,
-            kWindowSize,
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground,
-            getEvents());
+        self.x = origin.x;
+        self.y = origin.y;
 
-        window->number = enumValue(direction);
-        window->setWidgets(_widgets);
-        window->var_854 = 0;
-        window->initScrollWidgets();
-        window->setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
-        window->setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
-        window->setColour(WindowColour::tertiary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setWidgets(_widgets);
+        self.var_854 = 0;
+        self.initScrollWidgets();
+        self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::tertiary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+
+        if (direction == StepDirection::previous)
+        {
+            self.y = Ui::height() - self.height;
+        }
+        else
+        {
+            self.y = Ui::height() - self.height;
+            self.x = std::max(Ui::width(), 640) - self.width;
+        }
+    }
+
+    void open(StepDirection direction)
+    {
+        WindowManager::open(WindowType::editorStepController, enumValue(direction));
     }
 
     static bool isPreviousButton(Window& self)
@@ -138,6 +151,7 @@ namespace OpenLoco::Ui::Windows::EditorStepController
         .onMouseUp = onMouseUp,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

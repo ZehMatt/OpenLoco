@@ -29,24 +29,27 @@ namespace OpenLoco::Ui::Windows::TitleOptions
 
     );
 
+    REGISTER_WINDOW(WindowType::titleOptions, kWindowSize, WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets);
+
     static const WindowEventList& getEvents();
 
-    Window* open()
+    static void onOpen(Window& self)
     {
-        auto window = WindowManager::createWindow(
-            WindowType::titleOptions,
-            { Ui::width() - kWindowSize.width, 0 },
-            kWindowSize,
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets,
-            getEvents());
+        self.x = Ui::width() - kWindowSize.width;
+        self.y = 0;
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
 
-        window->setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
-        window->setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
 
-        return window;
+        self.x = Ui::width() - self.width;
+    }
+
+    void open()
+    {
+        WindowManager::open(WindowType::titleOptions);
     }
 
     static void draw(Ui::Window& window, Gfx::DrawingContext& drawingCtx)
@@ -85,6 +88,7 @@ namespace OpenLoco::Ui::Windows::TitleOptions
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

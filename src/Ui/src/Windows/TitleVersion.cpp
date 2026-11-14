@@ -10,18 +10,22 @@ namespace OpenLoco::Ui::Windows::TitleVersion
 {
     static const WindowEventList& getEvents();
 
-    Window* open()
-    {
-        const auto kWidth = 512;
-        const auto kHeight = 30;
-        auto window = OpenLoco::Ui::WindowManager::createWindow(
-            WindowType::openLocoVersion,
-            { 8, Ui::height() - kHeight },
-            { kWidth, kHeight },
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets,
-            getEvents());
+    static constexpr auto kWidth = 512;
+    static constexpr auto kHeight = 30;
 
-        return window;
+    REGISTER_WINDOW(WindowType::openLocoVersion, Ui::Size(kWidth, kHeight), WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets);
+
+    static void onOpen(Window& self)
+    {
+        self.x = 8;
+        self.y = Ui::height() - kHeight;
+
+        self.y = Ui::height() - self.height;
+    }
+
+    void open()
+    {
+        WindowManager::open(WindowType::openLocoVersion);
     }
 
     // 0x00439236
@@ -40,6 +44,7 @@ namespace OpenLoco::Ui::Windows::TitleVersion
 
     static constexpr WindowEventList kEvents = {
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

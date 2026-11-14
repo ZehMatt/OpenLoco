@@ -25,24 +25,25 @@ namespace OpenLoco::Ui::Windows::TitleLogo
 
     );
 
+    REGISTER_WINDOW(WindowType::title_logo, kWindowSize, WindowFlags::openQuietly | WindowFlags::transparent);
+
     static const WindowEventList& getEvents();
 
-    Window* open()
+    static void onOpen(Window& self)
     {
-        auto window = OpenLoco::Ui::WindowManager::createWindow(
-            WindowType::title_logo,
-            { 0, 0 },
-            kWindowSize,
-            WindowFlags::openQuietly | WindowFlags::transparent,
-            getEvents());
+        self.x = 0;
+        self.y = 0;
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
 
-        window->setColour(WindowColour::primary, AdvancedColour(Colour::grey).translucent());
-        window->setColour(WindowColour::secondary, AdvancedColour(Colour::grey).translucent());
+        self.setColour(WindowColour::primary, AdvancedColour(Colour::grey).translucent());
+        self.setColour(WindowColour::secondary, AdvancedColour(Colour::grey).translucent());
+    }
 
-        return window;
+    void open()
+    {
+        WindowManager::open(WindowType::title_logo);
     }
 
     // 0x00439298
@@ -65,6 +66,7 @@ namespace OpenLoco::Ui::Windows::TitleLogo
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

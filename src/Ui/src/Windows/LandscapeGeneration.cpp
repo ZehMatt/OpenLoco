@@ -243,6 +243,8 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
         }
     }
 
+    static void onOpen(Window& self);
+
     namespace Options
     {
         enum widx
@@ -318,6 +320,8 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
             Widgets::Button(Widx::kBrowseHeightmapFile, { 280, 120 }, { 75, 12 }, WindowColour::secondary, StringIds::button_browse)
 
         );
+
+        REGISTER_WINDOW(WindowType::landscapeGeneration, kWindowSize, WindowFlags::none);
 
         static constexpr StringId generatorIds[] = {
             StringIds::generator_original,
@@ -532,6 +536,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
             .onTick = Common::tick,
             .prepareDraw = prepareDraw,
             .draw = Common::draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
@@ -541,47 +546,38 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
     }
 
     // 0x0043DA43
-    Window& open()
+    static void onOpen(Window& self)
     {
-        auto window = WindowManager::bringToFront(WindowType::landscapeGeneration, 0);
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->number))
-            {
-                ToolManager::toolCancel();
-            }
-
-            window = WindowManager::bringToFront(WindowType::landscapeGeneration, 0);
-        }
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
 
         // Start of 0x0043DAEA
-        if (window == nullptr)
-        {
-            window = WindowManager::createWindowCentred(WindowType::landscapeGeneration, kWindowSize, WindowFlags::none, Options::getEvents());
-            window->setWidgets(Options::widgets);
-            window->number = 0;
-            window->currentTab = 0;
-            window->frameNo = 0;
-            window->rowHover = -1;
+        self.setWidgets(Options::widgets);
+        self.number = 0;
+        self.currentTab = 0;
+        self.frameNo = 0;
+        self.rowHover = -1;
 
-            auto interface = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-            window->setColour(WindowColour::secondary, interface->windowTerraFormColour);
-        }
+        auto interface = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, interface->windowTerraFormColour);
         // End of 0x0043DAEA
 
-        window->setSize(kWindowSize);
+        self.setSize(kWindowSize);
 
-        window->invalidate();
+        self.invalidate();
 
-        window->activatedWidgets = 0;
-        window->holdableWidgets = Options::holdable_widgets;
+        self.activatedWidgets = 0;
+        self.holdableWidgets = Options::holdable_widgets;
 
-        window->callOnResize();
-        window->callPrepareDraw();
-        window->initScrollWidgets();
+        self.callOnResize();
+        self.callPrepareDraw();
+        self.initScrollWidgets();
+    }
 
-        return *window;
+    void open()
+    {
+        WindowManager::open(WindowType::landscapeGeneration);
     }
 
     namespace Land

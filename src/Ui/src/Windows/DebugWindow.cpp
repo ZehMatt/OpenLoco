@@ -85,23 +85,17 @@ namespace OpenLoco::Ui::Windows::Debug
         );
     }
 
+    REGISTER_WINDOW(WindowType::debug, kWindowSize, WindowFlags::none);
+
     // 0x0043B26C
-    Window* open()
+    static void onOpen(Window& self)
     {
-        if (auto* wnd = WindowManager::bringToFront(WindowType::debug); wnd != nullptr)
-        {
-            return wnd;
-        }
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
 
-        auto window = WindowManager::createWindowCentred(
-            WindowType::debug,
-            kWindowSize,
-            WindowFlags::none,
-            getEvents());
-
-        window->setWidgets(_widgets);
+        self.setWidgets(_widgets);
         // window->disabledWidgets = 1U << Widx::tab_3;
-        window->initScrollWidgets();
+        self.initScrollWidgets();
 
         auto getWidgetById = [&](Window& window, const WidgetId id) -> Widget& {
             for (auto& widget : window.widgets)
@@ -114,22 +108,20 @@ namespace OpenLoco::Ui::Windows::Debug
             throw std::runtime_error("Widget not found");
         };
 
-        auto& chkbox2 = getWidgetById(*window, Widx::checkbox_2);
+        auto& chkbox2 = getWidgetById(self, Widx::checkbox_2);
         chkbox2.activated = true;
 
-        auto& chkbox3 = getWidgetById(*window, Widx::checkbox_3);
+        auto& chkbox3 = getWidgetById(self, Widx::checkbox_3);
         chkbox3.activated = false;
         chkbox3.disabled = true;
 
-        auto& chkbox4 = getWidgetById(*window, Widx::checkbox_4);
+        auto& chkbox4 = getWidgetById(self, Widx::checkbox_4);
         chkbox4.activated = true;
         chkbox4.disabled = true;
 
         const auto interface = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, interface->windowOptionsColour);
-
-        return window;
+        self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, interface->windowOptionsColour);
     }
 
     // 0x0043B4AF
@@ -188,6 +180,7 @@ namespace OpenLoco::Ui::Windows::Debug
         .onMouseUp = onMouseUp,
         .onTick = onTick,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

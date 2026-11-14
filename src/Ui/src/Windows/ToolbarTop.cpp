@@ -118,20 +118,20 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
 
     );
 
+    REGISTER_WINDOW(WindowType::topToolbar, Ui::Size(640, 28), WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground);
+
     static const WindowEventList& getEvents();
 
     // 0x00438B26
-    void open()
+    static void onOpen(Window& self)
     {
-        auto* window = WindowManager::createWindow(
-            WindowType::topToolbar,
-            { 0, 0 },
-            { Ui::width(), 28 },
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground,
-            getEvents());
+        self.x = 0;
+        self.y = 0;
+        self.width = Ui::width();
+        self.height = 28;
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
 
         _defaultPortObjectId = 0;
         _defaultTownObjectId = 0;
@@ -140,11 +140,18 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         auto* skin = ObjectManager::get<InterfaceSkinObject>();
         if (skin != nullptr)
         {
-            window->setColour(WindowColour::primary, skin->topToolbarPrimaryColour);
-            window->setColour(WindowColour::secondary, skin->topToolbarSecondaryColour);
-            window->setColour(WindowColour::tertiary, skin->topToolbarTertiaryColour);
-            window->setColour(WindowColour::quaternary, skin->topToolbarQuaternaryColour);
+            self.setColour(WindowColour::primary, skin->topToolbarPrimaryColour);
+            self.setColour(WindowColour::secondary, skin->topToolbarSecondaryColour);
+            self.setColour(WindowColour::tertiary, skin->topToolbarTertiaryColour);
+            self.setColour(WindowColour::quaternary, skin->topToolbarQuaternaryColour);
         }
+
+        self.width = std::max(Ui::width(), 640);
+    }
+
+    void open()
+    {
+        WindowManager::open(WindowType::topToolbar);
     }
 
     enum class LoadSaveDropdownId
@@ -1766,6 +1773,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         .onTick = onTick,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

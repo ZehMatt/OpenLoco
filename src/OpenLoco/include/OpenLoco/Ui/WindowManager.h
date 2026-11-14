@@ -169,7 +169,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace CompanyInfoPanel
     {
-        Window* open();
+        void open();
     }
 
     namespace CompanyList
@@ -284,7 +284,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace LandscapeGeneration
     {
-        Window& open();
+        void open();
     }
 
     namespace Main
@@ -394,7 +394,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace ScenarioOptions
     {
-        Window* open();
+        void open();
     }
 
     namespace ScenarioSelect
@@ -453,34 +453,34 @@ namespace OpenLoco::Ui::Windows
 
     namespace TimePanel
     {
-        Window* open();
+        void open();
         void beginSendChatMessage(Window& self);
     }
 
     namespace TitleExit
     {
-        Window* open();
+        void open();
     }
 
     namespace TitleLogo
     {
-        Window* open();
+        void open();
     }
 
     namespace TitleMenu
     {
-        Window* open();
+        void open();
         void beginSendChatMessage(Window& self);
     }
 
     namespace TitleOptions
     {
-        Window* open();
+        void open();
     }
 
     namespace TitleVersion
     {
-        Window* open();
+        void open();
     }
 
     namespace ToolbarTop
@@ -511,7 +511,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace Tutorial
     {
-        Window* open();
+        void open();
     }
 
     namespace Vehicle
@@ -534,10 +534,5 @@ namespace OpenLoco::Ui::Windows
     {
         Window* open(CompanyId companyId, VehicleType type);
         void removeTrainFromList(Window& self, EntityId head);
-    }
-
-    namespace Debug
-    {
-        Window* open();
     }
 }

@@ -183,6 +183,8 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
         static void switchTab(Window& self, WidgetIndex_t widgetIndex);
     }
 
+    static void onOpen(Window& self);
+
     namespace Challenge
     {
         enum widx
@@ -232,6 +234,8 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
             Widgets::stepperWidgets(Widx::kTimeLimitValue, Widx::kTimeLimitValueDown, Widx::kTimeLimitValueUp, { 256, 112 }, { 100, 12 }, WindowColour::secondary, StringIds::time_limit_years_value)
 
         );
+
+        REGISTER_WINDOW(WindowType::scenarioOptions, kOtherWindowSize, WindowFlags::none);
 
         // 0x0043FC91
         static void draw(Ui::Window& window, Gfx::DrawingContext& drawingCtx)
@@ -532,6 +536,7 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
             .onTick = Common::tick,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
@@ -541,52 +546,43 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
     }
 
     // 0x0043EE58
-    Window* open()
+    static void onOpen(Window& self)
     {
-        auto window = WindowManager::bringToFront(WindowType::scenarioOptions, 0);
-        if (window != nullptr)
+        self.x = (Ui::width() / 2) - (kOtherWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kOtherWindowSize.height / 2));
+
+        // 0x0043EEFF start
+        self.setWidgets(Challenge::widgets);
+        self.number = 0;
+        self.currentTab = 0;
+        self.frameNo = 0;
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        if (skin != nullptr)
         {
-            if (ToolManager::isToolActive(window->type, window->number))
-            {
-                ToolManager::toolCancel();
-            }
-
-            window = WindowManager::bringToFront(WindowType::scenarioOptions, 0);
+            self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+            self.setColour(WindowColour::secondary, skin->windowTerraFormColour);
         }
+        // 0x0043EEFF end
 
-        if (window == nullptr)
-        {
-            // 0x0043EEFF start
-            window = WindowManager::createWindowCentred(WindowType::scenarioOptions, kOtherWindowSize, WindowFlags::none, Challenge::getEvents());
-            window->setWidgets(Challenge::widgets);
-            window->number = 0;
-            window->currentTab = 0;
-            window->frameNo = 0;
+        self.setSize(kOtherWindowSize);
 
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            if (skin != nullptr)
-            {
-                window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-                window->setColour(WindowColour::secondary, skin->windowTerraFormColour);
-            }
-            // 0x0043EEFF end
+        self.currentTab = 0;
+        self.invalidate();
 
-            window->setSize(kOtherWindowSize);
-        }
+        self.setWidgets(Challenge::widgets);
+        self.holdableWidgets = Challenge::holdableWidgets;
+        self.eventHandlers = &Challenge::getEvents();
+        self.activatedWidgets = 0;
 
-        window->currentTab = 0;
-        window->invalidate();
+        self.callOnResize();
+        self.callPrepareDraw();
+        self.initScrollWidgets();
+    }
 
-        window->setWidgets(Challenge::widgets);
-        window->holdableWidgets = Challenge::holdableWidgets;
-        window->eventHandlers = &Challenge::getEvents();
-        window->activatedWidgets = 0;
-
-        window->callOnResize();
-        window->callPrepareDraw();
-        window->initScrollWidgets();
-
-        return window;
+    void open()
+    {
+        WindowManager::open(WindowType::scenarioOptions);
     }
 
     namespace Companies

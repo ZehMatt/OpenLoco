@@ -138,6 +138,8 @@ namespace OpenLoco::Ui::Windows::TitleMenu
 
     );
 
+    REGISTER_WINDOW(WindowType::titleMenu, Ui::Size(kWW, kWH), WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets);
+
     static void sub_439112(Window& window);
     static void openTutorial(int16_t itemIndex);
     static void sendChatMessage(const char* string);
@@ -148,23 +150,25 @@ namespace OpenLoco::Ui::Windows::TitleMenu
     static void multiplayerConnect(std::string_view host);
     static const WindowEventList& getEvents();
 
-    Window* open()
+    static void onOpen(Window& self)
     {
-        auto window = OpenLoco::Ui::WindowManager::createWindow(
-            WindowType::titleMenu,
-            { (Ui::width() - kWW) / 2, Ui::height() - kWH - 25 },
-            { kWW, kWH },
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets,
-            getEvents());
+        self.x = (Ui::width() - kWW) / 2;
+        self.y = Ui::height() - kWH - 25;
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
 
-        window->setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
-        window->setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
-        window->var_846 = 0;
+        self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
+        self.var_846 = 0;
 
-        return window;
+        self.x = Ui::width() / 2 - 148;
+        self.y = Ui::height() - 117;
+    }
+
+    void open()
+    {
+        WindowManager::open(WindowType::titleMenu);
     }
 
     // 0x00438E0B
@@ -467,6 +471,7 @@ namespace OpenLoco::Ui::Windows::TitleMenu
         .cursor = onCursor,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

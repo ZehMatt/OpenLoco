@@ -31,29 +31,32 @@ namespace OpenLoco::Ui::Windows::Tutorial
 
     );
 
+    REGISTER_WINDOW(WindowType::tutorial, Ui::Size(640 - 280, 27), WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground);
+
     static const WindowEventList& getEvents();
 
     // 0x00438CAE
-    Window* open()
+    static void onOpen(Window& self)
     {
-        auto window = WindowManager::createWindow(
-            WindowType::tutorial,
-            { kWindowSize.width, Ui::height() - 27 },
-            { Ui::width() - 280, 27 },
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground,
-            getEvents());
+        self.x = kWindowSize.width;
+        self.y = Ui::height() - 27;
+        self.width = Ui::width() - 280;
+        self.height = 27;
 
-        window->setWidgets(widgets);
-        window->initScrollWidgets();
+        self.setWidgets(widgets);
+        self.initScrollWidgets();
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         if (skin != nullptr)
         {
-            window->setColour(WindowColour::primary, AdvancedColour(skin->mapTooltipObjectColour).translucent());
-            window->setColour(WindowColour::secondary, AdvancedColour(skin->mapTooltipCargoColour).translucent());
+            self.setColour(WindowColour::primary, AdvancedColour(skin->mapTooltipObjectColour).translucent());
+            self.setColour(WindowColour::secondary, AdvancedColour(skin->mapTooltipCargoColour).translucent());
         }
+    }
 
-        return window;
+    void open()
+    {
+        WindowManager::open(WindowType::tutorial);
     }
 
     // 0x00439B3D
@@ -89,6 +92,7 @@ namespace OpenLoco::Ui::Windows::Tutorial
     static constexpr WindowEventList kEvents = {
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()
