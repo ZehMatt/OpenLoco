@@ -227,6 +227,8 @@ namespace OpenLoco::Ui::Dropdown
 
         static WindowEventList events;
 
+        REGISTER_WINDOW_EVENTS(WindowType::dropdown, Ui::Size(0, 0), WindowFlags::stickToFront, events);
+
         // 0x004CD015
         static void onTick(Window& self)
         {
@@ -357,10 +359,23 @@ namespace OpenLoco::Ui::Dropdown
             }
         }
 
+        static void onOpen(Window& self)
+        {
+            self.setWidgets(common::widgets);
+
+            self.widgets[0].windowColour = WindowColour::primary;
+
+            _dropdownHighlightedIndex = -1;
+            _dropdownDisabledItems = 0;
+            _dropdownSelection = 0;
+            Input::state(Input::State::dropdownActive);
+        }
+
         static void initEvents()
         {
             events.onTick = onTick;
             events.draw = draw;
+            events.onOpen = onOpen;
         }
 
         // 0x004CCF1E
@@ -368,22 +383,15 @@ namespace OpenLoco::Ui::Dropdown
         {
             auto window = WindowManager::createWindow(WindowType::dropdown, origin, size, WindowFlags::stickToFront, common::events);
 
-            window->setWidgets(common::widgets);
+            common::initEvents();
+            window->callOnOpen();
 
             if (colour.isTranslucent())
             {
                 window->flags |= WindowFlags::transparent;
             }
 
-            common::initEvents();
-
-            window->widgets[0].windowColour = WindowColour::primary;
             window->setColour(WindowColour::primary, colour);
-
-            _dropdownHighlightedIndex = -1;
-            _dropdownDisabledItems = 0;
-            _dropdownSelection = 0;
-            Input::state(Input::State::dropdownActive);
         }
 
         // 0x004CC807 based on

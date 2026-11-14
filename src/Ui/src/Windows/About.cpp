@@ -43,6 +43,8 @@ namespace OpenLoco::Ui::Windows::About
 
     );
 
+    REGISTER_WINDOW(WindowType::about, kWindowSize, WindowFlags::none);
+
     static const WindowEventList& getEvents();
 
     // 0x0043B26C
@@ -59,12 +61,7 @@ namespace OpenLoco::Ui::Windows::About
             WindowFlags::none,
             getEvents());
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
-
-        const auto interface = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, interface->windowOptionsColour);
+        window->callOnOpen();
     }
 
     // 0x0043B4AF
@@ -92,9 +89,20 @@ namespace OpenLoco::Ui::Windows::About
         drawingCtx.drawImage(ZoomLevel::full, 92, 52, ImageIds::chris_sawyer_logo_small);
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+
+        const auto interface = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, interface->windowOptionsColour);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

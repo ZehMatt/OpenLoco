@@ -97,6 +97,8 @@ namespace OpenLoco::Ui::Windows::TownList
         static void populateTownList(Window& self);
     }
 
+    static void onOpen(Window& self);
+
     namespace TownList
     {
         static constexpr Ui::Size kWindowSize = { 600, 197 };
@@ -135,6 +137,8 @@ namespace OpenLoco::Ui::Windows::TownList
             Widgets::Label(Widx::kStatusBar, { 4, kWindowSize.height - 17 }, { kWindowSize.width - kResizeHandleSize, 10 }, WindowColour::secondary, ContentAlign::left, StringIds::black_stringid)
 
         );
+
+        REGISTER_WINDOW(WindowType::townList, kWindowSize, WindowFlags::resizable);
 
         enum SortMode : uint16_t
         {
@@ -495,12 +499,57 @@ namespace OpenLoco::Ui::Windows::TownList
             .prepareDraw = prepareDraw,
             .draw = draw,
             .drawScroll = drawScroll,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
         {
             return kEvents;
         }
+    }
+
+    static void onOpen(Window& self)
+    {
+        self.number = 0;
+        self.currentTab = 0;
+        self.frameNo = 0;
+        self.sortMode = 0;
+        self.rowCount = 0;
+        self.rowHover = -1;
+
+        Common::populateTownList(self);
+
+        WindowManager::moveOtherWindowsDown(self);
+
+        self.setSizeBounds(TownList::kMinDimensions, TownList::kMaxDimensions);
+        self.flags |= WindowFlags::resizable;
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, skin->windowColour);
+
+        // 0x00499CFC end
+
+        self.setSize(TownList::kWindowSize);
+        self.invalidate();
+
+        self.setWidgets(TownList::widgets);
+
+        if (SceneManager::isEditorMode() || SceneManager::isSandboxMode())
+        {
+            self.disabledWidgets = 0;
+        }
+        else
+        {
+            self.disabledWidgets |= (1 << Common::widx::tab_build_town) | (1 << Common::widx::tab_build_buildings) | (1 << Common::widx::tab_build_misc_buildings);
+        }
+
+        self.activatedWidgets = 0;
+        self.holdableWidgets = 0;
+
+        self.callOnResize();
+        self.callPrepareDraw();
+        self.initScrollWidgets();
     }
 
     // 0x00499C83
@@ -523,46 +572,7 @@ namespace OpenLoco::Ui::Windows::TownList
                 WindowFlags::resizable,
                 TownList::getEvents());
 
-            window->number = 0;
-            window->currentTab = 0;
-            window->frameNo = 0;
-            window->sortMode = 0;
-            window->rowCount = 0;
-            window->rowHover = -1;
-
-            Common::populateTownList(*window);
-
-            WindowManager::moveOtherWindowsDown(*window);
-
-            window->setSizeBounds(TownList::kMinDimensions, TownList::kMaxDimensions);
-            window->flags |= WindowFlags::resizable;
-
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-            window->setColour(WindowColour::secondary, skin->windowColour);
-
-            // 0x00499CFC end
-
-            window->setSize(TownList::kWindowSize);
-            window->invalidate();
-
-            window->setWidgets(TownList::widgets);
-
-            if (SceneManager::isEditorMode() || SceneManager::isSandboxMode())
-            {
-                window->disabledWidgets = 0;
-            }
-            else
-            {
-                window->disabledWidgets |= (1 << Common::widx::tab_build_town) | (1 << Common::widx::tab_build_buildings) | (1 << Common::widx::tab_build_misc_buildings);
-            }
-
-            window->activatedWidgets = 0;
-            window->holdableWidgets = 0;
-
-            window->callOnResize();
-            window->callPrepareDraw();
-            window->initScrollWidgets();
+            window->callOnOpen();
         }
         return window;
     }

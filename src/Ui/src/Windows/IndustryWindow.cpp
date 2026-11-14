@@ -87,6 +87,8 @@ namespace OpenLoco::Ui::Windows::Industry
         static void onMouseUp(Window& self, WidgetIndex_t widgetIndex, [[maybe_unused]] const WidgetId id);
     }
 
+    static void onOpen(Window& self);
+
     namespace Industry
     {
         static constexpr Ui::Size kWindowSize = { 223, 137 };
@@ -117,6 +119,8 @@ namespace OpenLoco::Ui::Windows::Industry
             Widgets::ImageButton(Widx::kDemolishIndustry, { 198, 44 }, { 24, 24 }, WindowColour::secondary, ImageIds::rubbish_bin, StringIds::demolish_this_industry)
 
         );
+
+        REGISTER_WINDOW(WindowType::industry, kWindowSize, WindowFlags::viewportNoShiftPixels | WindowFlags::resizable);
 
         // 0x00455ADD
         static void prepareDraw(Window& self)
@@ -315,12 +319,41 @@ namespace OpenLoco::Ui::Windows::Industry
             .viewportRotate = initViewport,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
         {
             return kEvents;
         }
+    }
+
+    static void onOpen(Window& self)
+    {
+        self.setSizeBounds(Industry::kMinWindowSize, Industry::kMaxWindowSize);
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        if (skin != nullptr)
+        {
+            self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+            self.setColour(WindowColour::secondary, skin->windowColour);
+        }
+        // 0x00456DBC end
+
+        self.savedView.clear();
+
+        self.currentTab = Common::widx::tab_industry - Common::widx::tab_industry;
+        self.invalidate();
+
+        self.setWidgets(Industry::widgets);
+        self.holdableWidgets = 0;
+        self.eventHandlers = &Industry::getEvents();
+        self.activatedWidgets = 0;
+
+        Common::setDisabledWidgets(self);
+
+        self.initScrollWidgets();
+        Industry::initViewport(self);
     }
 
     // 0x00456D2D
@@ -343,17 +376,7 @@ namespace OpenLoco::Ui::Windows::Industry
             const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::resizable;
             window = WindowManager::createWindow(WindowType::industry, Industry::kWindowSize, newFlags, Industry::getEvents());
             window->number = enumValue(industryId);
-            window->setSizeBounds(Industry::kMinWindowSize, Industry::kMaxWindowSize);
-
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            if (skin != nullptr)
-            {
-                window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-                window->setColour(WindowColour::secondary, skin->windowColour);
-            }
-            // 0x00456DBC end
-
-            window->savedView.clear();
+            window->callOnOpen();
         }
 
         window->currentTab = Common::widx::tab_industry - Common::widx::tab_industry;

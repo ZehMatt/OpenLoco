@@ -118,6 +118,8 @@ namespace OpenLoco::Ui::Windows::TileInspector
 
     );
 
+    REGISTER_WINDOW(WindowType::tileInspector, kWindowSize, WindowFlags::none);
+
     static void activateMapSelectionTool(const Window& self)
     {
         ToolManager::toolSet(self, widx::panel, CursorId::crosshair);
@@ -140,17 +142,7 @@ namespace OpenLoco::Ui::Windows::TileInspector
             WindowFlags::none,
             getEvents());
 
-        window->setWidgets(_widgets);
-        window->rowCount = 0;
-        window->rowHeight = 10;
-        window->selectedTileIndex = -1;
-        window->initScrollWidgets();
-
-        auto skin = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, skin->windowColour);
-
-        activateMapSelectionTool(*window);
+        window->callOnOpen();
 
         return window;
     }
@@ -587,6 +579,21 @@ namespace OpenLoco::Ui::Windows::TileInspector
         ToolManager::toolCancel();
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.rowCount = 0;
+        self.rowHeight = 10;
+        self.selectedTileIndex = -1;
+        self.initScrollWidgets();
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, skin->windowColour);
+
+        activateMapSelectionTool(self);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
         .onMouseUp = onMouseUp,
@@ -599,6 +606,7 @@ namespace OpenLoco::Ui::Windows::TileInspector
         .prepareDraw = prepareDraw,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

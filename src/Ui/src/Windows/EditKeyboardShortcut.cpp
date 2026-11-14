@@ -40,6 +40,8 @@ namespace OpenLoco::Ui::Windows::EditKeyboardShortcut
         Widgets::Label(Widx::kShortcutName, { 4, 34 }, { kWindowSize.width - 8, 12 }, WindowColour::secondary, ContentAlign::center, StringIds::black_quoted_stringid),
         Widgets::Label(Widx::kPressedKeys, { 4, 54 }, { kWindowSize.width - 8, 12 }, WindowColour::secondary, ContentAlign::center, StringIds::black_stringid));
 
+    REGISTER_WINDOW(WindowType::editKeyboardShortcut, kWindowSize, WindowFlags::none);
+
     static const WindowEventList& getEvents();
 
     enum widx
@@ -62,12 +64,7 @@ namespace OpenLoco::Ui::Windows::EditKeyboardShortcut
 
         auto window = WindowManager::createWindowCentred(WindowType::editKeyboardShortcut, kWindowSize, WindowFlags::none, getEvents());
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
-
-        const auto skin = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, skin->windowOptionsColour);
+        window->callOnOpen();
 
         return window;
     }
@@ -164,12 +161,23 @@ namespace OpenLoco::Ui::Windows::EditKeyboardShortcut
         return true;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+
+        const auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, skin->windowOptionsColour);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onTick = onTick,
         .prepareDraw = prepareDraw,
         .draw = draw,
         .keyUp = onKeyUp,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

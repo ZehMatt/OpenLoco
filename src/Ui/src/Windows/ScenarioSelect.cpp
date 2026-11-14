@@ -70,6 +70,8 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
 
     );
 
+    REGISTER_WINDOW(WindowType::scenarioSelect, kWindowSize, WindowFlags::stickToFront | WindowFlags::playSoundOnOpen);
+
     constexpr auto kRowHeight = 24;
     static bool _warnOnce = false;
 
@@ -132,35 +134,7 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
             WindowFlags::stickToFront | WindowFlags::playSoundOnOpen,
             getEvents());
 
-        self->setWidgets(_widgets);
-        self->initScrollWidgets();
-
-        self->setColour(WindowColour::primary, Colour::black);
-        self->setColour(WindowColour::secondary, Colour::mutedSeaGreen);
-
-        self->var_846 = 0xFFFF;
-        self->var_85A = static_cast<int32_t>(0xFFFFFFFF);
-
-        initTabs(*self);
-
-        // Select the last tab used, or the first available one.
-        uint8_t selectedTab = Config::get().scenarioSelectedTab;
-        if (self->widgets[widx::tab0 + selectedTab].hidden)
-        {
-            selectedTab = 0;
-            for (int i = 0; i < 5; i++)
-            {
-                if (self->widgets[widx::tab0 + i].hidden)
-                {
-                    selectedTab = i;
-                    break;
-                }
-            }
-        }
-
-        self->currentTab = selectedTab;
-
-        initList(*self);
+        self->callOnOpen();
 
         return self;
     }
@@ -573,6 +547,39 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
         return args;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+
+        self.setColour(WindowColour::primary, Colour::black);
+        self.setColour(WindowColour::secondary, Colour::mutedSeaGreen);
+
+        self.var_846 = 0xFFFF;
+        self.var_85A = static_cast<int32_t>(0xFFFFFFFF);
+
+        initTabs(self);
+
+        // Select the last tab used, or the first available one.
+        uint8_t selectedTab = Config::get().scenarioSelectedTab;
+        if (self.widgets[widx::tab0 + selectedTab].hidden)
+        {
+            selectedTab = 0;
+            for (int i = 0; i < 5; i++)
+            {
+                if (self.widgets[widx::tab0 + i].hidden)
+                {
+                    selectedTab = i;
+                    break;
+                }
+            }
+        }
+
+        self.currentTab = selectedTab;
+
+        initList(self);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onMouseDown = onMouseDown,
@@ -583,6 +590,7 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
         .prepareDraw = prepareDraw,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

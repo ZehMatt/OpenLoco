@@ -7,6 +7,8 @@
 #include "Localisation/StringIds.h"
 #include "Message.h"
 #include "MessageManager.h"
+#include "Objects/InterfaceSkinObject.h"
+#include "Objects/ObjectManager.h"
 #include "SceneManager.h"
 #include "Ui/Widget.h"
 #include "Ui/Widgets/Wt3Widget.h"
@@ -237,11 +239,23 @@ namespace OpenLoco::Ui::Windows::NewsWindow::Ticker
         drawingCtx.popClip();
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(getWidgets());
+        self.initScrollWidgets();
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, AdvancedColour(skin->windowColour).translucent());
+
+        self.var_852 = 0;
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onResize = onResize,
         .onTick = onTick,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     const WindowEventList& getEvents()

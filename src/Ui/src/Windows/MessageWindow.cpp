@@ -74,6 +74,8 @@ namespace OpenLoco::Ui::Windows::MessageWindow
         static void drawTabs(Window& self, Gfx::DrawingContext& drawingCtx);
     }
 
+    static void onOpen(Window& self);
+
     namespace Messages
     {
         static constexpr Ui::Size kMinWindowSize = { 366, 217 };
@@ -95,6 +97,8 @@ namespace OpenLoco::Ui::Windows::MessageWindow
             Widgets::ScrollView(Widx::kScrollview, { 3, 45 }, { 360, 146 }, WindowColour::secondary, Scrollbars::vertical)
 
         );
+
+        REGISTER_WINDOW(WindowType::messages, Ui::Size(366, 217), WindowFlags::lighterFrame);
 
         // 0x0042A6F5
         static void onMouseUp(Window& self, WidgetIndex_t widgetIndex, [[maybe_unused]] const WidgetId id)
@@ -294,12 +298,59 @@ namespace OpenLoco::Ui::Windows::MessageWindow
             .prepareDraw = prepareDraw,
             .draw = draw,
             .drawScroll = drawScroll,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
         {
             return kEvents;
         }
+    }
+
+    static void onOpen(Window& self)
+    {
+        self.number = 0;
+        self.currentTab = 0;
+        self.frameNo = 0;
+        self.rowHover = -1;
+        self.disabledWidgets = 0;
+
+        WindowManager::moveOtherWindowsDown(self);
+
+        self.setSizeBounds(Messages::kMinWindowSize, Messages::kMaxWindowSize);
+        self.flags |= WindowFlags::resizable;
+
+        self.owner = CompanyManager::getControllingId();
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::secondary, skin->windowPlayerColor);
+
+        self.setSize(Messages::kMinWindowSize);
+
+        self.currentTab = 0;
+        self.invalidate();
+
+        self.setWidgets(Messages::widgets);
+        self.holdableWidgets = 0;
+        self.eventHandlers = &Messages::getEvents();
+        self.disabledWidgets = 0;
+
+        self.callOnResize();
+        self.callPrepareDraw();
+        self.initScrollWidgets();
+
+        int32_t scrollWidth = 0, scrollHeight = 0;
+        self.callGetScrollSize(0, scrollWidth, scrollHeight);
+
+        scrollHeight -= self.widgets[Messages::widx::scrollview].height();
+
+        if (static_cast<int16_t>(scrollHeight) < 0)
+        {
+            scrollHeight = 0;
+        }
+
+        self.scrollAreas[0].contentOffsetY = scrollHeight;
+
+        Ui::ScrollView::updateThumbs(self, Messages::widx::scrollview);
     }
 
     // 0x0042A3FF
@@ -328,22 +379,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
                 WindowFlags::lighterFrame,
                 Messages::getEvents());
 
-            window->number = 0;
-            window->currentTab = 0;
-            window->frameNo = 0;
-            window->rowHover = -1;
-            window->disabledWidgets = 0;
-
-            WindowManager::moveOtherWindowsDown(*window);
-
-            window->setSizeBounds(Messages::kMinWindowSize, Messages::kMaxWindowSize);
-            window->flags |= WindowFlags::resizable;
-
-            window->owner = CompanyManager::getControllingId();
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::secondary, skin->windowPlayerColor);
-
-            window->setSize(Messages::kMinWindowSize);
+            window->callOnOpen();
         }
 
         window->currentTab = 0;

@@ -71,6 +71,8 @@ namespace OpenLoco::Ui::Windows::MusicSelection
 
     );
 
+    REGISTER_WINDOW(WindowType::musicSelection, kWindowSizeDefault, WindowFlags::resizable);
+
     static const WindowEventList& getEvents();
 
     static void setSortMode(Ui::Window& window, Jukebox::MusicSortMode sortMode)
@@ -142,22 +144,7 @@ namespace OpenLoco::Ui::Windows::MusicSelection
             WindowFlags::resizable,
             getEvents());
 
-        window->setSizeBounds(kWindowSizeMin, kWindowSizeMax);
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
-
-        auto interface = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, interface->windowOptionsColour);
-
-        window->rowCount = Jukebox::kNumMusicTracks;
-        window->rowHover = -1;
-
-        setSortMode(*window, Jukebox::MusicSortMode::original);
-
-        // Set status bar text
-        uint16_t numTracksSelected = std::ranges::count(Config::get().audio.customJukebox, true);
-        updateStatusBar(*window, numTracksSelected);
+        window->callOnOpen();
 
         return *window;
     }
@@ -382,6 +369,26 @@ namespace OpenLoco::Ui::Windows::MusicSelection
         return args;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setSizeBounds(kWindowSizeMin, kWindowSizeMax);
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+
+        auto interface = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, interface->windowOptionsColour);
+
+        self.rowCount = Jukebox::kNumMusicTracks;
+        self.rowHover = -1;
+
+        setSortMode(self, Jukebox::MusicSortMode::original);
+
+        // Set status bar text
+        uint16_t numTracksSelected = std::ranges::count(Config::get().audio.customJukebox, true);
+        updateStatusBar(self, numTracksSelected);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onResize = onResize,
@@ -392,6 +399,7 @@ namespace OpenLoco::Ui::Windows::MusicSelection
         .tooltip = tooltip,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

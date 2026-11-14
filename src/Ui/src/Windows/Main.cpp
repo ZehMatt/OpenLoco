@@ -24,6 +24,8 @@ namespace OpenLoco::Ui::Windows::Main
 
     );
 
+    REGISTER_WINDOW(WindowType::main, Ui::Size(640, 480), WindowFlags::stickToBack);
+
     static const WindowEventList& getEvents();
 
     // 0x00438A6C, 0x0043CB9F
@@ -39,18 +41,7 @@ namespace OpenLoco::Ui::Windows::Main
             Ui::WindowFlags::stickToBack,
             getEvents());
 
-        window->setWidgets(_widgets);
-        window->widgets[widx::viewport].bottom = uiHeight;
-        window->widgets[widx::viewport].right = uiWidth;
-
-        WindowManager::setCurrentRotation(0);
-        ViewportManager::create(
-            window,
-            0,
-            { 0, 0 },
-            { window->width, window->height },
-            ZoomLevel::full,
-            { (World::kMapRows * World::kTileSize) / 2 - 1, (World::kMapRows * World::kTileSize) / 2 - 1, 480 });
+        window->callOnOpen();
     }
 
     // 0x0043B2E4
@@ -162,8 +153,28 @@ namespace OpenLoco::Ui::Windows::Main
         main.viewportCentreOnTile(entity->position);
     }
 
+    static void onOpen(Window& self)
+    {
+        const int32_t uiWidth = Ui::width();
+        const int32_t uiHeight = Ui::height();
+
+        self.setWidgets(_widgets);
+        self.widgets[widx::viewport].bottom = uiHeight;
+        self.widgets[widx::viewport].right = uiWidth;
+
+        WindowManager::setCurrentRotation(0);
+        ViewportManager::create(
+            &self,
+            0,
+            { 0, 0 },
+            { self.width, self.height },
+            ZoomLevel::full,
+            { (World::kMapRows * World::kTileSize) / 2 - 1, (World::kMapRows * World::kTileSize) / 2 - 1, 480 });
+    }
+
     static constexpr WindowEventList kEvents = {
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

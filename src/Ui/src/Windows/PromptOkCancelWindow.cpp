@@ -47,6 +47,8 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
 
     );
 
+    REGISTER_WINDOW(WindowType::confirmationPrompt, Ui::Size(280, 92), WindowFlags::playSoundOnOpen | WindowFlags::stickToFront);
+
     static const WindowEventList& getEvents();
 
     // 0x00446F6B
@@ -65,19 +67,12 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
             return false;
         }
 
-        window->setWidgets(_widgets);
+        window->callOnOpen();
         window->widgets[widx::caption].text = captionId;
         window->widgets[widx::okButton].text = okButtonStringId;
 
         // Prepare description buffer for drawing
         StringManager::formatString(_descriptionBuffer, descriptionId, descriptionArgs);
-
-        window->initScrollWidgets();
-        window->setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
-        window->setColour(WindowColour::secondary, AdvancedColour(Colour::mutedDarkRed).translucent());
-        window->flags |= Ui::WindowFlags::transparent;
-
-        _result = false;
 
         auto originalModal = WindowManager::getCurrentModalType();
         WindowManager::setCurrentModalType(WindowType::confirmationPrompt);
@@ -156,11 +151,23 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
         tr.drawStringCentredWrapped(origin, self.width, Colour::black, StringIds::wcolour2_stringid, args);
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+        self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
+        self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedDarkRed).translucent());
+        self.flags |= Ui::WindowFlags::transparent;
+
+        _result = false;
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .prepareDraw = prepareDraw,
         .draw = draw,
         .keyUp = keyUp,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

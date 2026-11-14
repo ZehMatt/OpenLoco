@@ -30,6 +30,8 @@ namespace OpenLoco::Ui::Windows::Error
     namespace Common
     {
         static const WindowEventList& getEvents();
+
+        REGISTER_WINDOW(WindowType::error, Ui::Size(200, 42), WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::ignoreInFindAt);
     }
 
     namespace Error
@@ -147,21 +149,10 @@ namespace OpenLoco::Ui::Windows::Error
                 WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::ignoreInFindAt,
                 Common::getEvents());
 
-            if (_errorCompetitorId != CompanyId::null)
-            {
-                error->setWidgets(ErrorCompetitor::widgets);
-            }
-            else
-            {
-                error->setWidgets(Error::widgets);
-            }
-
-            error->setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
-            error->setColour(WindowColour::secondary, AdvancedColour(Colour::mutedDarkRed).translucent());
+            error->callOnOpen();
 
             error->widgets[Error::widx::frame].right = frameWidth;
             error->widgets[Error::widx::frame].bottom = frameHeight;
-            error->var_846 = 0;
 
             if (!suppressErrorSound)
             {
@@ -242,9 +233,27 @@ namespace OpenLoco::Ui::Windows::Error
             }
         }
 
+        static void onOpen(Window& self)
+        {
+            if (_errorCompetitorId != CompanyId::null)
+            {
+                self.setWidgets(ErrorCompetitor::widgets);
+            }
+            else
+            {
+                self.setWidgets(Error::widgets);
+            }
+
+            self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
+            self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedDarkRed).translucent());
+
+            self.var_846 = 0;
+        }
+
         static constexpr WindowEventList kEvents = {
             .onPeriodicTick = onPeriodicTick,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()

@@ -234,6 +234,8 @@ namespace OpenLoco::Ui::Windows::Cheats
 
         );
 
+        REGISTER_WINDOW(WindowType::cheats, kWindowSize, WindowFlags::none);
+
         const uint64_t holdableWidgets
             = (1 << widx::cash_step_decrease)
             | (1 << widx::cash_step_increase)
@@ -410,12 +412,27 @@ namespace OpenLoco::Ui::Windows::Cheats
             _date = getCurrentDate();
         }
 
+        static void onOpen(Window& self)
+        {
+            Finances::initDate();
+
+            self.setWidgets(Finances::_widgets);
+            self.currentTab = Common::widx::tab_finances - Common::widx::tab_finances;
+            self.holdableWidgets = Finances::holdableWidgets;
+            self.initScrollWidgets();
+
+            auto skin = ObjectManager::get<InterfaceSkinObject>();
+            self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+            self.setColour(WindowColour::secondary, skin->windowColour);
+        }
+
         static constexpr WindowEventList kEvents = {
             .onMouseUp = onMouseUp,
             .onMouseDown = onMouseDown,
             .onTick = onTick,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
@@ -942,16 +959,7 @@ namespace OpenLoco::Ui::Windows::Cheats
             WindowFlags::none,
             Finances::getEvents());
 
-        Finances::initDate();
-
-        window->setWidgets(Finances::_widgets);
-        window->currentTab = Common::widx::tab_finances - Common::widx::tab_finances;
-        window->holdableWidgets = Finances::holdableWidgets;
-        window->initScrollWidgets();
-
-        auto skin = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, skin->windowColour);
+        window->callOnOpen();
 
         return window;
     }

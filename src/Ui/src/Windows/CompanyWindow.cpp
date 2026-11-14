@@ -146,6 +146,8 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void drawTabs(Window& self, Gfx::DrawingContext& drawingCtx);
     }
 
+    static void onOpen(Window& self);
+
     namespace Status
     {
         static constexpr Ui::Size kWindowSize = { 270, 182 };
@@ -177,6 +179,8 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             Widgets::ImageButton(Widx::kChangeOwnerName, { 154, 124 }, { 112, 22 }, WindowColour::secondary, Widget::kContentNull, StringIds::tooltip_change_owner_name)
 
         );
+
+        REGISTER_WINDOW(WindowType::company, kWindowSize, WindowFlags::viewportNoShiftPixels | WindowFlags::lighterFrame);
 
         // 0x00431EBB
         static void prepareDraw(Window& self)
@@ -609,6 +613,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             .viewportRotate = viewportRotate,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
@@ -617,21 +622,40 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         }
     }
 
+    static void onOpen(Window& self)
+    {
+        self.owner = CompanyId(self.number);
+        self.currentTab = 0;
+        self.frameNo = 0;
+        self.savedView.clear();
+
+        auto* skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::secondary, skin->windowPlayerColor);
+
+        self.flags |= WindowFlags::resizable;
+
+        self.currentTab = 0;
+        self.setSize(Status::kWindowSize);
+        self.invalidate();
+
+        self.setWidgets(Status::kWidgets);
+        self.holdableWidgets = 0;
+        self.eventHandlers = &Status::getEvents();
+        self.activatedWidgets = 0;
+        self.callOnResize();
+
+        Common::disableChallengeTab(self);
+        self.initScrollWidgets();
+        self.moveInsideScreenEdges();
+    }
+
     // 0x004347D0
     static Window* create(CompanyId companyId)
     {
         const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::lighterFrame;
         auto* window = WindowManager::createWindow(WindowType::company, Status::kWindowSize, newFlags, Status::getEvents());
         window->number = enumValue(companyId);
-        window->owner = companyId;
-        window->currentTab = 0;
-        window->frameNo = 0;
-        window->savedView.clear();
-
-        auto* skin = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::secondary, skin->windowPlayerColor);
-
-        window->flags |= WindowFlags::resizable;
+        window->callOnOpen();
 
         return window;
     }

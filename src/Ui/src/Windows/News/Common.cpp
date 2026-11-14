@@ -39,10 +39,7 @@ namespace OpenLoco::Ui::Windows::NewsWindow
         window->initScrollWidgets();
         window->setColour(WindowColour::primary, colour);
 
-        _nState.savedView[0].clear();
-        _nState.savedView[1].clear();
-
-        Common::initViewports(*window);
+        window->callOnOpen();
     }
 
     // 0x00428F8B
@@ -104,13 +101,7 @@ namespace OpenLoco::Ui::Windows::NewsWindow
                     flags,
                     Ticker::getEvents());
 
-                window->setWidgets(Ticker::getWidgets());
-                window->initScrollWidgets();
-
-                auto skin = ObjectManager::get<InterfaceSkinObject>();
-                window->setColour(WindowColour::primary, AdvancedColour(skin->windowColour).translucent());
-
-                window->var_852 = 0;
+                window->callOnOpen();
 
                 return;
             }

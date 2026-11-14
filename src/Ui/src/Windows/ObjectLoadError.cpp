@@ -57,6 +57,8 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
 
     );
 
+    REGISTER_WINDOW(WindowType::objectLoadError, kWindowSize, WindowFlags::stickToFront);
+
     static const WindowEventList& getEvents();
 
     Window* open(const std::vector<ObjectHeader>& list)
@@ -77,15 +79,7 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
             WindowFlags::stickToFront,
             getEvents());
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
-
-        auto interface = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, interface->windowOptionsColour);
-
-        window->rowCount = static_cast<uint16_t>(_loadErrorObjectsList.size());
-        window->rowHover = -1;
+        window->callOnOpen();
 
         return window;
     }
@@ -283,6 +277,19 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
         return args;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+
+        auto interface = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, interface->windowOptionsColour);
+
+        self.rowCount = static_cast<uint16_t>(_loadErrorObjectsList.size());
+        self.rowHover = -1;
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .getScrollSize = getScrollSize,
@@ -290,6 +297,7 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
         .tooltip = tooltip,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

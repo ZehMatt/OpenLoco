@@ -40,6 +40,8 @@ namespace OpenLoco::Ui::Windows::NetworkStatus
 
     );
 
+    REGISTER_WINDOW(WindowType::networkStatus, kWindowSize, WindowFlags::lighterFrame | WindowFlags::stickToFront);
+
     static std::string _text;
     static CloseCallback _cbClose;
 
@@ -56,10 +58,7 @@ namespace OpenLoco::Ui::Windows::NetworkStatus
             WindowFlags::lighterFrame | WindowFlags::stickToFront,
             getEvents());
 
-        window->setWidgets(widgets);
-        window->initScrollWidgets();
-        window->setColour(WindowColour::primary, Colour::black);
-        window->setColour(WindowColour::secondary, Colour::black);
+        window->callOnOpen();
 
         return *window;
     }
@@ -119,11 +118,20 @@ namespace OpenLoco::Ui::Windows::NetworkStatus
         tr.drawStringCentredClipped(origin, width, Colour::black, StringIds::buffer_1250);
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(widgets);
+        self.initScrollWidgets();
+        self.setColour(WindowColour::primary, Colour::black);
+        self.setColour(WindowColour::secondary, Colour::black);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
         .onMouseUp = onMouseUp,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

@@ -66,6 +66,8 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
 
     );
 
+    REGISTER_WINDOW(WindowType::companyFaceSelection, kWindowSize, WindowFlags::none);
+
     static const WindowEventList& getEvents();
 
     static std::vector<uint32_t> _inUseCompetitors;
@@ -88,16 +90,8 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
         else
         {
             self = WindowManager::createWindow(WindowType::companyFaceSelection, kWindowSize, WindowFlags::none, getEvents());
-            self->setWidgets(widgets);
-            self->initScrollWidgets();
+            self->callOnOpen();
             self->owner = id;
-
-            const auto* skin = ObjectManager::get<InterfaceSkinObject>();
-            self->setColour(WindowColour::secondary, skin->windowPlayerColor);
-
-            self->rowCount = static_cast<uint16_t>(_competitorList.size());
-            self->rowHover = -1;
-            self->object = nullptr;
         }
 
         // How will we be using the selected face?
@@ -349,6 +343,19 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
         }
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(widgets);
+        self.initScrollWidgets();
+
+        const auto* skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::secondary, skin->windowPlayerColor);
+
+        self.rowCount = static_cast<uint16_t>(_competitorList.size());
+        self.rowHover = -1;
+        self.object = nullptr;
+    }
+
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
         .onMouseUp = onMouseUp,
@@ -359,6 +366,7 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
         .prepareDraw = prepareDraw,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

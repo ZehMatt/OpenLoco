@@ -1325,6 +1325,25 @@ namespace OpenLoco::Ui::Windows::Construction
         }
 
         // 0x004A0963
+        void onOpen(Window& self)
+        {
+            self.setWidgets(Construction::getWidgets());
+            self.currentTab = 0;
+            self.activatedWidgets = 0;
+
+            setDisabledWidgets(self);
+
+            self.initScrollWidgets();
+            self.owner = CompanyManager::getControllingId();
+
+            auto skin = ObjectManager::get<InterfaceSkinObject>();
+            self.setColour(WindowColour::secondary, skin->windowConstructionColour);
+
+            WindowManager::moveOtherWindowsDown(self);
+            Windows::Main::showDirectionArrows();
+            Windows::Main::showGridlines();
+        }
+
         void createConstructionWindow()
         {
             auto window = WindowManager::createWindow(
@@ -1333,21 +1352,7 @@ namespace OpenLoco::Ui::Windows::Construction
                 WindowFlags::lighterFrame | WindowFlags::noAutoClose,
                 Construction::getEvents());
 
-            window->setWidgets(Construction::getWidgets());
-            window->currentTab = 0;
-            window->activatedWidgets = 0;
-
-            setDisabledWidgets(*window);
-
-            window->initScrollWidgets();
-            window->owner = CompanyManager::getControllingId();
-
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::secondary, skin->windowConstructionColour);
-
-            WindowManager::moveOtherWindowsDown(*window);
-            Windows::Main::showDirectionArrows();
-            Windows::Main::showGridlines();
+            window->callOnOpen();
         }
 
         // 0x004A3A50

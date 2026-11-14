@@ -28,6 +28,8 @@ namespace OpenLoco::Ui::Windows::DragVehiclePart
 
     );
 
+    REGISTER_WINDOW(WindowType::dragVehiclePart, Ui::Size(150, 60), WindowFlags::transparent | WindowFlags::stickToFront);
+
     static Vehicles::VehicleBogie* _dragCarComponent = nullptr; // 0x0113614E
     static EntityId _dragVehicleHead = EntityId::null;          // 0x01136156
 
@@ -48,10 +50,7 @@ namespace OpenLoco::Ui::Windows::DragVehiclePart
         Ui::Size size = { width, 60 };
 
         auto self = WindowManager::createWindow(WindowType::dragVehiclePart, { pos.x, pos.y }, size, WindowFlags::transparent | WindowFlags::stickToFront, getEvents());
-        self->setWidgets(widgets);
-        self->widgets[widx::frame].right = width - 1;
-
-        Input::windowPositionBegin(Ui::ToolTip::getTooltipMouseLocation().x, Ui::ToolTip::getTooltipMouseLocation().y, self, widx::frame);
+        self->callOnOpen();
     }
 
     static void onClose([[maybe_unused]] Window& self)
@@ -110,12 +109,21 @@ namespace OpenLoco::Ui::Windows::DragVehiclePart
         }
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(widgets);
+        self.widgets[widx::frame].right = self.width - 1;
+
+        Input::windowPositionBegin(Ui::ToolTip::getTooltipMouseLocation().x, Ui::ToolTip::getTooltipMouseLocation().y, &self, widx::frame);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
         .onTick = onTick,
         .cursor = cursor,
         .onMove = onMove,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

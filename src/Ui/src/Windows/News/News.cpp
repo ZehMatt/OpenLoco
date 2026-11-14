@@ -39,6 +39,8 @@ namespace OpenLoco::Ui::Windows::NewsWindow
 
         );
 
+        REGISTER_WINDOW_EVENTS(WindowType::news, kWindowSize, WindowFlags::stickToFront | WindowFlags::viewportNoScrolling | WindowFlags::transparent, Common::getEvents());
+
         std::span<const Widget> getWidgets()
         {
             return widgets;
@@ -770,12 +772,21 @@ namespace OpenLoco::Ui::Windows::NewsWindow
             }
         }
 
+        static void onOpen(Window& self)
+        {
+            _nState.savedView[0].clear();
+            _nState.savedView[1].clear();
+
+            initViewports(self);
+        }
+
         static constexpr WindowEventList kEvents = {
             .onMouseUp = onMouseUp,
             .onResize = initViewports,
             .onTick = onTick,
             .viewportRotate = initViewports,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         const WindowEventList& getEvents()

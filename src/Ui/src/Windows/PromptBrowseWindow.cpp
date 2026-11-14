@@ -92,6 +92,8 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
 
     );
 
+    REGISTER_WINDOW(WindowType::fileBrowserPrompt, kWindowSize, WindowFlags::stickToFront | WindowFlags::resizable | WindowFlags::playSoundOnOpen);
+
     static uint8_t _type;                  // 0x009D9D63
     static BrowseFileType _fileType;       // 0x009DA284
     static char _displayFolderBuffer[512]; // 0x009DA084
@@ -164,16 +166,8 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
 
         if (window != nullptr)
         {
-            window->setWidgets(widgets);
-            window->callOnResize();
+            window->callOnOpen();
             window->widgets[widx::caption].text = titleId;
-            window->initScrollWidgets();
-
-            window->rowHeight = 11;
-            window->var_85A = -1;
-
-            window->setColour(WindowColour::primary, Colour::black);
-            window->setColour(WindowColour::secondary, Colour::mutedSeaGreen);
 
             // Initialise and focus the filename textbox as needed
             if (type == browse_type::save)
@@ -1064,6 +1058,19 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         }
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(widgets);
+        self.callOnResize();
+        self.initScrollWidgets();
+
+        self.rowHeight = 11;
+        self.var_85A = -1;
+
+        self.setColour(WindowColour::primary, Colour::black);
+        self.setColour(WindowColour::secondary, Colour::mutedSeaGreen);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
         .onMouseUp = onMouseUp,
@@ -1077,6 +1084,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         .draw = draw,
         .drawScroll = drawScroll,
         .keyUp = keyUp,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

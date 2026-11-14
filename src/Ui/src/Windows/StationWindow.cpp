@@ -126,6 +126,8 @@ namespace OpenLoco::Ui::Windows::Station
         static void enableRenameByCaption(Window& self);
     }
 
+    static void onOpen(Window& self);
+
     namespace Station
     {
         static constexpr Ui::Size kWindowSize = { 223, 136 };
@@ -152,6 +154,8 @@ namespace OpenLoco::Ui::Windows::Station
             Widgets::ImageButton(Widx::kCentreOnViewport, { 0, 0 }, { 24, 24 }, WindowColour::secondary, ImageIds::centre_viewport, StringIds::move_main_view_to_show_this)
 
         );
+
+        REGISTER_WINDOW(WindowType::station, kWindowSize, WindowFlags::resizable | WindowFlags::lighterFrame);
 
         // 0x0048E352
         static void prepareDraw(Window& self)
@@ -304,6 +308,7 @@ namespace OpenLoco::Ui::Windows::Station
             .viewportRotate = initViewport,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
@@ -316,6 +321,32 @@ namespace OpenLoco::Ui::Windows::Station
     {
         static void populateVehicleList(Window& self);
         static void sortVehicleList(Window& self);
+    }
+
+    static void onOpen(Window& self)
+    {
+        auto station = StationManager::get(StationId(self.number));
+        self.owner = station->owner;
+
+        self.setSizeBounds(Common::kMinWindowSize, Common::kMaxWindowSize);
+        self.savedView.clear();
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::secondary, skin->windowPlayerColor);
+        // 0x0048F29F end
+
+        self.currentTab = Common::widx::tab_station - Common::widx::tab_station;
+        self.invalidate();
+
+        VehiclesStopping::populateVehicleList(self);
+
+        self.setWidgets(Station::widgets);
+        self.holdableWidgets = 0;
+        self.eventHandlers = &Station::getEvents();
+        self.activatedWidgets = 0;
+        self.disabledWidgets = 0;
+        self.initScrollWidgets();
+        Station::initViewport(self);
     }
 
     // 0x0048F210
@@ -339,15 +370,7 @@ namespace OpenLoco::Ui::Windows::Station
             window = WindowManager::createWindow(WindowType::station, Station::kWindowSize, newFlags, Station::getEvents());
             window->number = enumValue(stationId);
 
-            auto station = StationManager::get(stationId);
-            window->owner = station->owner;
-
-            window->setSizeBounds(Common::kMinWindowSize, Common::kMaxWindowSize);
-            window->savedView.clear();
-
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::secondary, skin->windowPlayerColor);
-            // 0x0048F29F end
+            window->callOnOpen();
         }
 
         window->currentTab = Common::widx::tab_station - Common::widx::tab_station;

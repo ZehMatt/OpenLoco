@@ -99,6 +99,8 @@ namespace OpenLoco::Ui::Windows::Town
         static void drawTabs(Window& self, Gfx::DrawingContext& drawingCtx);
     }
 
+    static void onOpen(Window& self);
+
     namespace Town
     {
         static constexpr Ui::Size kWindowSize = { 223, 161 };
@@ -132,6 +134,8 @@ namespace OpenLoco::Ui::Windows::Town
             Widgets::ImageButton(Widx::kDemolishTown, { 198, 68 }, { 24, 24 }, WindowColour::secondary, ImageIds::rubbish_bin, StringIds::demolish_this_town)
 
         );
+
+        REGISTER_WINDOW(WindowType::town, kWindowSize, WindowFlags::viewportNoShiftPixels | WindowFlags::resizable);
 
         // 0x00498EAF
         static void prepareDraw(Window& self)
@@ -371,12 +375,39 @@ namespace OpenLoco::Ui::Windows::Town
             .viewportRotate = initViewport,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
         {
             return kEvents;
         }
+    }
+
+    static void onOpen(Window& self)
+    {
+        self.setSizeBounds(Town::kMinWindowSize, Town::kMaxWindowSize);
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        if (skin != nullptr)
+        {
+            self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+            self.setColour(WindowColour::secondary, skin->windowColour);
+        }
+        // 0x00499C0D end
+
+        self.savedView.clear();
+
+        self.currentTab = 0;
+        self.invalidate();
+
+        self.setWidgets(Town::widgets);
+        self.holdableWidgets = 0;
+        self.eventHandlers = &Town::getEvents();
+        self.activatedWidgets = 0;
+        self.disabledWidgets = 0;
+        self.initScrollWidgets();
+        Town::initViewport(self);
     }
 
     // 0x00499B7E
@@ -399,17 +430,7 @@ namespace OpenLoco::Ui::Windows::Town
             const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::resizable;
             window = WindowManager::createWindow(WindowType::town, Town::kWindowSize, newFlags, Town::getEvents());
             window->number = townId;
-            window->setSizeBounds(Town::kMinWindowSize, Town::kMaxWindowSize);
-
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            if (skin != nullptr)
-            {
-                window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-                window->setColour(WindowColour::secondary, skin->windowColour);
-            }
-            // 0x00499C0D end
-
-            window->savedView.clear();
+            window->callOnOpen();
         }
 
         window->currentTab = 0;

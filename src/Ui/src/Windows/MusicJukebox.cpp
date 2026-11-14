@@ -70,6 +70,8 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
 
     );
 
+    REGISTER_WINDOW(WindowType::musicJukebox, kWindowSize, WindowFlags::none);
+
     static void currentlyPlayingMouseDown(const Window& self);
     static void currentlyPlayingDropdown(Window& self, int16_t itemIndex);
     static void stopMusic(Window& self);
@@ -310,6 +312,24 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
         WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.number = 0;
+        self.currentTab = 0;
+        self.frameNo = 0;
+        self.rowHover = -1;
+        self.object = nullptr;
+
+        auto interface = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, interface->windowOptionsColour);
+
+        self.holdableWidgets = 0;
+        self.eventHandlers = &getEvents();
+        self.activatedWidgets = 0;
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onMouseDown = onMouseDown,
@@ -317,7 +337,13 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
         .onTick = onTick,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = onOpen,
     };
+
+    static const WindowEventList& getEvents()
+    {
+        return kEvents;
+    }
 
     // 0x004BF823
     Window& open()
@@ -334,20 +360,7 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
             WindowFlags::none,
             kEvents);
 
-        window->setWidgets(_widgets);
-        window->number = 0;
-        window->currentTab = 0;
-        window->frameNo = 0;
-        window->rowHover = -1;
-        window->object = nullptr;
-
-        auto interface = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, interface->windowOptionsColour);
-
-        window->holdableWidgets = 0;
-        window->eventHandlers = &kEvents;
-        window->activatedWidgets = 0;
+        window->callOnOpen();
 
         window->callOnResize();
         window->callPrepareDraw();

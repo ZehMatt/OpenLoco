@@ -126,6 +126,8 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
 
     );
 
+    REGISTER_WINDOW_EVENTS(WindowType::construction, kWindowSize, WindowFlags::lighterFrame | WindowFlags::noAutoClose, getEvents());
+
     std::span<const Widget> getWidgets()
     {
         return widgets;
@@ -3411,6 +3413,7 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
         .cursor = cursor,
         .prepareDraw = prepareDraw,
         .draw = draw,
+        .onOpen = Common::onOpen,
     };
 
     const WindowEventList& getEvents()

@@ -343,6 +343,8 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
 
     );
 
+    REGISTER_WINDOW(WindowType::objectSelection, kWindowSizeMin, WindowFlags::resizable);
+
     template<typename TTabInfo>
     static bool shouldShowTab(TTabInfo& tabInfo, FilterLevel filterLevel)
     {
@@ -537,6 +539,49 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
     static void switchPrimaryTab(Window& self, uint8_t tabIndex);
     static void switchTabByObjectType(Window& self, ObjectType objectType);
 
+    static void onOpen(Window& self)
+    {
+        auto& selection = ObjectManager::prepareSelectionList(true);
+
+        self.setWidgets(widgets);
+        self.setSizeBounds(kWindowSizeMin, kWindowSizeMax);
+        self.initScrollWidgets();
+        self.frameNo = 0;
+        self.rowHover = -1;
+        self.filterLevel = enumValue(SceneManager::isEditorMode() ? FilterLevel::beginner : FilterLevel::advanced);
+        self.var_858 = enumValue(FilterFlags::vanilla | FilterFlags::openLoco | FilterFlags::custom);
+        self.currentSecondaryTab = 0;
+        self.object = nullptr;
+
+        assignTabPositions(self);
+        static_assert(kMainTabInfo[0].objectType == ObjectType::region);
+        populateTabObjectList(ObjectType::region, FilterFlags(self.var_858));
+
+        ObjectManager::freeTemporaryObject();
+
+        auto objIndex = getFirstAvailableSelectedObject(selection);
+        if (objIndex.index != ObjectManager::kNullObjectIndex)
+        {
+            self.rowHover = objIndex.index;
+            self.object = reinterpret_cast<std::byte*>(&objIndex.object._header);
+            ObjectManager::loadTemporaryObject(objIndex.object._header);
+        }
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, skin->windowColour);
+
+        inputSession = Ui::TextInput::InputSession();
+        inputSession.calculateTextOffset(widgets[widx::textInput].width());
+
+        // If in play mode, the object selection window should be modal and pause the game to prevent issues.
+        if (!SceneManager::isEditorMode())
+        {
+            WindowManager::setCurrentModalType(WindowType::objectSelection);
+            SceneManager::setPauseFlag(PauseFlags::objectSelection);
+        }
+    }
+
     static Ui::Window* internalOpen(std::optional<ObjectType> optionalObjectType)
     {
         auto window = WindowManager::bringToFront(WindowType::objectSelection);
@@ -545,39 +590,8 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
             return window;
         }
 
-        auto& selection = ObjectManager::prepareSelectionList(true);
-
         window = WindowManager::createWindowCentred(WindowType::objectSelection, kWindowSizeMin, WindowFlags::resizable, getEvents());
-        window->setWidgets(widgets);
-        window->setSizeBounds(kWindowSizeMin, kWindowSizeMax);
-        window->initScrollWidgets();
-        window->frameNo = 0;
-        window->rowHover = -1;
-        window->filterLevel = enumValue(SceneManager::isEditorMode() ? FilterLevel::beginner : FilterLevel::advanced);
-        window->var_858 = enumValue(FilterFlags::vanilla | FilterFlags::openLoco | FilterFlags::custom);
-        window->currentSecondaryTab = 0;
-        window->object = nullptr;
-
-        assignTabPositions(*window);
-        static_assert(kMainTabInfo[0].objectType == ObjectType::region);
-        populateTabObjectList(ObjectType::region, FilterFlags(window->var_858));
-
-        ObjectManager::freeTemporaryObject();
-
-        auto objIndex = getFirstAvailableSelectedObject(selection);
-        if (objIndex.index != ObjectManager::kNullObjectIndex)
-        {
-            window->rowHover = objIndex.index;
-            window->object = reinterpret_cast<std::byte*>(&objIndex.object._header);
-            ObjectManager::loadTemporaryObject(objIndex.object._header);
-        }
-
-        auto skin = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, skin->windowColour);
-
-        inputSession = Ui::TextInput::InputSession();
-        inputSession.calculateTextOffset(widgets[widx::textInput].width());
+        window->callOnOpen();
 
         if (optionalObjectType.has_value())
         {
@@ -586,13 +600,6 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
             window->filterLevel = enumValue(FilterLevel::advanced);
             assignTabPositions(*window);
             switchTabByObjectType(*window, objectType);
-        }
-
-        // If in play mode, the object selection window should be modal and pause the game to prevent issues.
-        if (!SceneManager::isEditorMode())
-        {
-            WindowManager::setCurrentModalType(WindowType::objectSelection);
-            SceneManager::setPauseFlag(PauseFlags::objectSelection);
         }
 
         return window;
@@ -1719,6 +1726,7 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
         .draw = draw,
         .drawScroll = drawScroll,
         .keyUp = keyUp,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

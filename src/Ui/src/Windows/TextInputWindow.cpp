@@ -65,6 +65,8 @@ namespace OpenLoco::Ui::Windows::TextInput
 
     );
 
+    REGISTER_WINDOW(WindowType::textInput, Ui::Size(330, 90), WindowFlags::stickToFront | WindowFlags::playSoundOnOpen);
+
     static const WindowEventList& getEvents();
 
     /**
@@ -93,8 +95,7 @@ namespace OpenLoco::Ui::Windows::TextInput
             { 330, 90 },
             WindowFlags::stickToFront | WindowFlags::playSoundOnOpen,
             getEvents());
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
+        window->callOnOpen();
 
         auto commonArgs = FormatArguments::common();
         std::memcpy(_formatArgs.data(), commonArgs.getBufferStart(), std::min(commonArgs.getCapacity(), _formatArgs.capacity()));
@@ -314,12 +315,19 @@ namespace OpenLoco::Ui::Windows::TextInput
         return true;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onTick = onTick,
         .prepareDraw = prepareDraw,
         .draw = draw,
         .keyUp = keyUp,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

@@ -34,7 +34,7 @@ namespace OpenLoco::Ui::Windows::AboutMusic
         Widgets::Panel({ 0, 15 }, { kWindowSize.width, 297 }, WindowColour::secondary),
         Widgets::ScrollView({ 4, 18 }, { kWindowSize.width - 8, 289 }, WindowColour::secondary, Ui::Scrollbars::vertical));
 
-    static const WindowEventList& getEvents();
+    REGISTER_WINDOW(WindowType::aboutMusic, kWindowSize, WindowFlags::none);
 
     // 0x0043B4AF
     void open()
@@ -50,12 +50,7 @@ namespace OpenLoco::Ui::Windows::AboutMusic
             WindowFlags::none,
             getEvents());
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
-
-        const auto interface = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, interface->windowOptionsColour);
+        window->callOnOpen();
     }
 
     // 0x0043BFB0
@@ -157,12 +152,23 @@ namespace OpenLoco::Ui::Windows::AboutMusic
         }
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+
+        const auto interface = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, interface->windowOptionsColour);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .getScrollSize = getScrollSize,
         .tooltip = tooltip,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

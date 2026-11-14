@@ -431,6 +431,8 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
         );
 
+        REGISTER_WINDOW(WindowType::vehicle, kWindowSize, WindowFlags::lighterFrame | WindowFlags::viewportNoShiftPixels | WindowFlags::resizable);
+
         constexpr uint64_t interactiveWidgets = (1 << widx::stopStart) | (1 << widx::pickup) | (1 << widx::passSignal) | (1 << widx::changeDirection) | (1 << widx::centreViewport);
         constexpr uint64_t holdableWidgets = 1 << widx::speedControl;
 
@@ -538,31 +540,48 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
         static const WindowEventList& getEvents();
 
+        static void onOpen(Window& self)
+        {
+            self.setWidgets(widgets);
+            const auto* vehicle = Common::getVehicle(self);
+            if (vehicle == nullptr)
+            {
+                return;
+            }
+            self.owner = vehicle->owner;
+            self.rowHeight = rowHeights[static_cast<uint8_t>(vehicle->vehicleType)];
+            self.currentTab = 0;
+            self.frameNo = 0;
+            resetDisabledWidgets(self);
+            self.minWidth = kMinWindowSize.width;
+            self.minHeight = kMinWindowSize.height;
+            self.maxWidth = kMaxWindowSize.width;
+            self.maxHeight = kMaxWindowSize.height;
+            self.var_85C = -1;
+            WindowManager::close(WindowType::dragVehiclePart, 0);
+
+            const auto* skin = ObjectManager::get<InterfaceSkinObject>();
+            self.setColour(WindowColour::secondary, skin->windowPlayerColor);
+
+            self.savedView.clear();
+
+            self.currentTab = 0;
+            self.invalidate();
+            self.setWidgets(widgets);
+            self.holdableWidgets = holdableWidgets;
+            self.eventHandlers = &getEvents();
+            self.activatedWidgets = 0;
+            resetDisabledWidgets(self);
+            self.initScrollWidgets();
+            createViewport(self);
+        }
+
         // 0x004B60DC
         static Window* create(const EntityId head)
         {
             auto* const self = WindowManager::createWindow(WindowType::vehicle, kWindowSize, WindowFlags::lighterFrame | WindowFlags::viewportNoShiftPixels | WindowFlags::resizable, Main::getEvents());
-            self->setWidgets(widgets);
             self->number = enumValue(head);
-            const auto* vehicle = Common::getVehicle(*self);
-            if (vehicle == nullptr)
-            {
-                return self;
-            }
-            self->owner = vehicle->owner;
-            self->rowHeight = rowHeights[static_cast<uint8_t>(vehicle->vehicleType)];
-            self->currentTab = 0;
-            self->frameNo = 0;
-            resetDisabledWidgets(*self);
-            self->minWidth = kMinWindowSize.width;
-            self->minHeight = kMinWindowSize.height;
-            self->maxWidth = kMaxWindowSize.width;
-            self->maxHeight = kMaxWindowSize.height;
-            self->var_85C = -1;
-            WindowManager::close(WindowType::dragVehiclePart, 0);
-
-            const auto* skin = ObjectManager::get<InterfaceSkinObject>();
-            self->setColour(WindowColour::secondary, skin->windowPlayerColor);
+            self->callOnOpen();
             return self;
         }
 
@@ -1177,6 +1196,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             .tooltip = tooltip,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()

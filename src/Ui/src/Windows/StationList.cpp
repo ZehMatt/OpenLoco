@@ -97,6 +97,8 @@ namespace OpenLoco::Ui::Windows::StationList
 
     );
 
+    REGISTER_WINDOW(WindowType::stationList, kWindowSize, WindowFlags::lighterFrame);
+
     struct TabDetails
     {
         widx widgetIndex;
@@ -297,20 +299,7 @@ namespace OpenLoco::Ui::Windows::StationList
                 getEvents());
 
             window->number = enumValue(companyId);
-            window->owner = companyId;
-            window->currentTab = 0;
-            window->frameNo = 0;
-            window->sortMode = 0;
-            window->rowCount = 0;
-            window->rowHover = -1;
-
-            populateStationList(*window);
-
-            window->setSizeBounds(kMinDimensions, kMaxDimensions);
-            window->flags |= WindowFlags::resizable;
-
-            auto interface = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::secondary, interface->windowPlayerColor);
+            window->callOnOpen();
         }
 
         window->currentTab = 0;
@@ -748,6 +737,35 @@ namespace OpenLoco::Ui::Windows::StationList
         return args;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.owner = CompanyId(self.number);
+        self.currentTab = 0;
+        self.frameNo = 0;
+        self.sortMode = 0;
+        self.rowCount = 0;
+        self.rowHover = -1;
+
+        populateStationList(self);
+
+        self.setSizeBounds(kMinDimensions, kMaxDimensions);
+        self.flags |= WindowFlags::resizable;
+
+        auto interface = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::secondary, interface->windowPlayerColor);
+
+        self.currentTab = 0;
+        self.invalidate();
+
+        self.setWidgets(_widgets);
+        self.activatedWidgets = 0;
+        self.holdableWidgets = 0;
+
+        self.callOnResize();
+        self.callPrepareDraw();
+        self.initScrollWidgets();
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onMouseDown = onMouseDown,
@@ -763,6 +781,7 @@ namespace OpenLoco::Ui::Windows::StationList
         .prepareDraw = prepareDraw,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

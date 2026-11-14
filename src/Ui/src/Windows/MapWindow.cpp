@@ -141,6 +141,8 @@ namespace OpenLoco::Ui::Windows::MapWindow
 
     );
 
+    REGISTER_WINDOW(WindowType::map, Ui::Size(350, 272), WindowFlags::none);
+
     static Pos2 mapWindowPosToLocation(Point pos)
     {
         pos.x = ((pos.x + 8) - kMapColumns) / 2;
@@ -2210,6 +2212,8 @@ namespace OpenLoco::Ui::Windows::MapWindow
         }
     }
 
+    static void onOpen(Window& self);
+
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
         .onMouseUp = onMouseUp,
@@ -2222,6 +2226,7 @@ namespace OpenLoco::Ui::Windows::MapWindow
         .prepareDraw = prepareDraw,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()
@@ -2388,6 +2393,40 @@ namespace OpenLoco::Ui::Windows::MapWindow
 
     static const WindowEventList& getEvents();
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(kWidgets);
+        self.callOnResize();
+        self.initScrollWidgets();
+        self.frameNo = 0;
+
+        if (Ui::getLastMapWindowAttributes().flags != WindowFlags::none)
+        {
+            self.var_88A = Ui::getLastMapWindowAttributes().var88A;
+            self.var_88C = Ui::getLastMapWindowAttributes().var88C;
+            self.flags |= (Ui::getLastMapWindowAttributes().flags & WindowFlags::maximised);
+        }
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, skin->windowMapColour);
+
+        self.var_846 = getCurrentRotation();
+
+        clearMap();
+
+        centerOnViewPoint();
+
+        self.currentTab = 0;
+        self.showTownNames = true;
+        self.var_854 = 0;
+
+        assignIndustryColours();
+        assignRouteColours();
+
+        mapFrameNumber = 0;
+    }
+
     // 0x0046B490
     void open()
     {
@@ -2416,36 +2455,7 @@ namespace OpenLoco::Ui::Windows::MapWindow
         }
 
         window = WindowManager::createWindow(WindowType::map, size, WindowFlags::none, getEvents());
-        window->setWidgets(kWidgets);
-        window->callOnResize();
-        window->initScrollWidgets();
-        window->frameNo = 0;
-
-        if (Ui::getLastMapWindowAttributes().flags != WindowFlags::none)
-        {
-            window->var_88A = Ui::getLastMapWindowAttributes().var88A;
-            window->var_88C = Ui::getLastMapWindowAttributes().var88C;
-            window->flags |= (Ui::getLastMapWindowAttributes().flags & WindowFlags::maximised);
-        }
-
-        auto skin = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, skin->windowMapColour);
-
-        window->var_846 = getCurrentRotation();
-
-        clearMap();
-
-        centerOnViewPoint();
-
-        window->currentTab = 0;
-        window->showTownNames = true;
-        window->var_854 = 0;
-
-        assignIndustryColours();
-        assignRouteColours();
-
-        mapFrameNumber = 0;
+        window->callOnOpen();
     }
 
     // 0x0046B5C0

@@ -122,6 +122,8 @@ namespace OpenLoco::Ui::Windows::VehicleList
 
     );
 
+    REGISTER_WINDOW(WindowType::vehicleList, kWindowSize, WindowFlags::lighterFrame);
+
     // clang-format off
     constexpr uint16_t _tabWidgets = (1 << widx::tab_trains) | (1 << widx::tab_buses) | (1 << widx::tab_trucks) | (1 << widx::tab_trams) | (1 << widx::tab_aircraft) | (1 << widx::tab_ships);
     // clang-format on
@@ -428,15 +430,8 @@ namespace OpenLoco::Ui::Windows::VehicleList
             WindowFlags::lighterFrame,
             getEvents());
 
-        self->setWidgets(_widgets);
         self->number = enumValue(companyId);
-        self->owner = companyId;
-        self->frameNo = 0;
-
-        auto skin = ObjectManager::get<InterfaceSkinObject>();
-        self->setColour(WindowColour::secondary, skin->windowPlayerColor);
-
-        disableUnavailableVehicleTypes(*self);
+        self->callOnOpen();
 
         return self;
     }
@@ -1178,6 +1173,30 @@ namespace OpenLoco::Ui::Windows::VehicleList
         self.widgets[widx::status_bar].right = self.width - kResizeHandleSize - 1;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.owner = CompanyId(self.number);
+        self.frameNo = 0;
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::secondary, skin->windowPlayerColor);
+
+        disableUnavailableVehicleTypes(self);
+
+        self.currentTab = 0;
+        self.rowHeight = row_heights[0];
+        self.setSize(kWindowSize);
+        self.sortMode = 0;
+        self.rowHover = -1;
+        self.var_850 = static_cast<int16_t>(FilterMode::allVehicles);
+        self.var_852 = 0xFFFF;
+
+        populateVehicleList(self);
+
+        self.invalidate();
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onResize = onResize,
@@ -1194,6 +1213,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
         .prepareDraw = prepareDraw,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

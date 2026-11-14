@@ -47,6 +47,8 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
 
     );
 
+    REGISTER_WINDOW(WindowType::keyboardShortcuts, kWindowSize, WindowFlags::resizable);
+
     static constexpr std::array kSeparatorPositions = std::to_array<Shortcut>({
         Shortcut::rotateConstructionObject,
         Shortcut::toggleDirArrowsonTracks,
@@ -98,18 +100,7 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
         // 0x004BF833 (create_options_window)
         window = WindowManager::createWindowCentred(WindowType::keyboardShortcuts, kWindowSize, WindowFlags::resizable, getEvents());
 
-        window->setWidgets(_widgets);
-        window->initScrollWidgets();
-
-        auto skin = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, skin->windowOptionsColour);
-
-        repopulateShortcutList();
-        window->rowCount = static_cast<int16_t>(_shortcutList.size());
-        window->rowHover = -1;
-
-        window->setSizeBounds(kWindowSize, kMaxWindowSize);
+        window->callOnOpen();
 
         return *window;
     }
@@ -347,6 +338,22 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
         self.widgets[widx::reset_keys_btn].bottom = self.height - 4;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, skin->windowOptionsColour);
+
+        repopulateShortcutList();
+        self.rowCount = static_cast<int16_t>(_shortcutList.size());
+        self.rowHover = -1;
+
+        self.setSizeBounds(kWindowSize, kMaxWindowSize);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onResize = onResize,
@@ -356,6 +363,7 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
         .tooltip = tooltip,
         .draw = draw,
         .drawScroll = drawScroll,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

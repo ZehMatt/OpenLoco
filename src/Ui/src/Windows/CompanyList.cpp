@@ -101,6 +101,8 @@ namespace OpenLoco::Ui::Windows::CompanyList
         static void drawGraphAndLegend(Window& self, Gfx::DrawingContext& drawingCtx);
     }
 
+    static void onOpen(Window& self);
+
     namespace CompanyList
     {
         static constexpr Ui::Size kWindowSize = { 640, 272 };
@@ -137,6 +139,8 @@ namespace OpenLoco::Ui::Windows::CompanyList
             Widgets::Label(Widx::kStatusBar, { 3, kWindowSize.height - 17 }, { kWindowSize.width - kResizeHandleSize, 10 }, WindowColour::secondary, ContentAlign::left, StringIds::black_stringid)
 
         );
+
+        REGISTER_WINDOW(WindowType::companyList, kWindowSize, WindowFlags::none);
 
         enum SortMode : uint16_t
         {
@@ -532,12 +536,42 @@ namespace OpenLoco::Ui::Windows::CompanyList
             .prepareDraw = prepareDraw,
             .draw = draw,
             .drawScroll = drawScroll,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
         {
             return kEvents;
         }
+    }
+
+    static void onOpen(Window& self)
+    {
+        self.frameNo = 0;
+        self.savedView.clear();
+        self.flags |= WindowFlags::resizable;
+        self.sortMode = 2;
+        self.rowCount = 0;
+        self.rowHover = -1;
+
+        Common::populateCompanyList(self);
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, skin->windowColour);
+
+        self.var_854 = 0;
+
+        self.currentTab = 0;
+        self.setSizeBounds(Common::kMinWindowSize, Common::kMaxWindowSize);
+
+        self.invalidate();
+
+        self.setWidgets(CompanyList::widgets);
+        self.holdableWidgets = 0;
+        self.eventHandlers = &CompanyList::getEvents();
+        self.activatedWidgets = 0;
+        self.initScrollWidgets();
     }
 
     // 0x00435BC8
@@ -560,20 +594,7 @@ namespace OpenLoco::Ui::Windows::CompanyList
 
             window = WindowManager::createWindow(WindowType::companyList, kWindowSize, WindowFlags::none, CompanyList::getEvents());
 
-            window->frameNo = 0;
-            window->savedView.clear();
-            window->flags |= WindowFlags::resizable;
-            window->sortMode = 2;
-            window->rowCount = 0;
-            window->rowHover = -1;
-
-            Common::populateCompanyList(*window);
-
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-            window->setColour(WindowColour::secondary, skin->windowColour);
-
-            window->var_854 = 0;
+            window->callOnOpen();
         }
 
         window->currentTab = 0;

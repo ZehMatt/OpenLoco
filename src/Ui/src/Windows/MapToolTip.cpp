@@ -33,6 +33,8 @@ namespace OpenLoco::Ui::Windows::MapToolTip
 
     );
 
+    REGISTER_WINDOW(WindowType::mapTooltip, Ui::Size(240, 55), WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground);
+
     static const WindowEventList& getEvents();
 
     // 0x004CEEA7
@@ -85,10 +87,7 @@ namespace OpenLoco::Ui::Windows::MapToolTip
         else
         {
             window = WindowManager::createWindow(WindowType::mapTooltip, { x, y }, { width, height }, WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground, getEvents());
-            window->setWidgets(_widgets);
-            auto* skin = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::secondary, skin->mapTooltipObjectColour);
-            window->setColour(WindowColour::tertiary, skin->mapTooltipCargoColour);
+            window->callOnOpen();
         }
     }
 
@@ -152,9 +151,18 @@ namespace OpenLoco::Ui::Windows::MapToolTip
         }
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        auto* skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::secondary, skin->mapTooltipObjectColour);
+        self.setColour(WindowColour::tertiary, skin->mapTooltipCargoColour);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onTick = tick,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

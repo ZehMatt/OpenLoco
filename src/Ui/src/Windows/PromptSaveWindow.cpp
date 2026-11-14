@@ -53,6 +53,8 @@ namespace OpenLoco::Ui::Windows::PromptSaveWindow
 
     );
 
+    REGISTER_WINDOW(WindowType::saveGamePrompt, Ui::Size(260, 48), WindowFlags::notScrollView | WindowFlags::stickToFront);
+
     static const WindowEventList& getEvents();
 
     // 0x0043C27E
@@ -72,12 +74,7 @@ namespace OpenLoco::Ui::Windows::PromptSaveWindow
                 return nullptr;
             }
 
-            window->setWidgets(_widgets);
-            window->initScrollWidgets();
-            window->setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
-            window->flags |= Ui::WindowFlags::transparent;
-
-            SceneManager::setPauseFlag(PauseFlags::promptSave);
+            window->callOnOpen();
         }
 
         _savePromptType = savePromptType;
@@ -158,10 +155,21 @@ namespace OpenLoco::Ui::Windows::PromptSaveWindow
         SceneManager::unsetPauseFlag(PauseFlags::promptSave);
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.initScrollWidgets();
+        self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
+        self.flags |= Ui::WindowFlags::transparent;
+
+        SceneManager::setPauseFlag(PauseFlags::promptSave);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
         .onMouseUp = onMouseUp,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

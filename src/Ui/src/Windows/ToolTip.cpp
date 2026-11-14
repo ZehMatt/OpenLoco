@@ -125,6 +125,8 @@ namespace OpenLoco::Ui::Windows::ToolTip
 
     );
 
+    REGISTER_WINDOW(WindowType::tooltip, Ui::Size(200, 32), WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::ignoreInFindAt);
+
     static const WindowEventList& getEvents();
 
     static void common([[maybe_unused]] const Window* window, [[maybe_unused]] int32_t widgetIndex, StringId stringId, int16_t cursorX, int16_t cursorY, FormatArguments& args)
@@ -160,11 +162,9 @@ namespace OpenLoco::Ui::Windows::ToolTip
             { width, height },
             WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::ignoreInFindAt,
             getEvents());
-        tooltip->setWidgets(_widgets);
+        tooltip->callOnOpen();
         tooltip->widgets[widx::text].right = width;
         tooltip->widgets[widx::text].bottom = height;
-
-        Ui::ToolTip::setNotShownTicks(0);
     }
 
     // 0x004C906B
@@ -282,10 +282,18 @@ namespace OpenLoco::Ui::Windows::ToolTip
         Ui::ToolTip::set_52336E(false);
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+
+        Ui::ToolTip::setNotShownTicks(0);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
         .onTick = tick,
         .draw = draw,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

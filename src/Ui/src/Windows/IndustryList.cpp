@@ -86,6 +86,8 @@ namespace OpenLoco::Ui::Windows::IndustryList
         static void switchTab(Window& self, WidgetIndex_t widgetIndex);
     }
 
+    static void onOpen(Window& self);
+
     namespace IndustryList
     {
         static constexpr Ui::Size kWindowSize = { 759, 197 };
@@ -124,6 +126,8 @@ namespace OpenLoco::Ui::Windows::IndustryList
             Widgets::Label(Widx::kStatusBar, { 4, kWindowSize.height - 17 }, { kWindowSize.width - kResizeHandleSize, 10 }, WindowColour::secondary, ContentAlign::left, StringIds::black_stringid)
 
         );
+
+        REGISTER_WINDOW(WindowType::industryList, kWindowSize, WindowFlags::viewportNoShiftPixels);
 
         enum SortMode : uint16_t
         {
@@ -542,12 +546,48 @@ namespace OpenLoco::Ui::Windows::IndustryList
             .prepareDraw = prepareDraw,
             .draw = draw,
             .drawScroll = drawScroll,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
         {
             return kEvents;
         }
+    }
+
+    static void onOpen(Window& self)
+    {
+        self.number = 0;
+        self.currentTab = 0;
+        self.frameNo = 0;
+        self.sortMode = 0;
+        self.rowCount = 0;
+        self.rowHover = -1;
+
+        Common::populateIndustryList(self);
+
+        WindowManager::moveOtherWindowsDown(self);
+
+        self.setSizeBounds(IndustryList::kMinDimensions, IndustryList::kMaxDimensions);
+        self.flags |= WindowFlags::resizable;
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, skin->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, skin->windowColour);
+
+        // 0x00457878 end
+
+        self.setSize(IndustryList::kWindowSize);
+
+        self.invalidate();
+
+        self.setWidgets(IndustryList::widgets);
+        self.activatedWidgets = 0;
+        self.holdableWidgets = 0;
+
+        self.callOnResize();
+        self.callPrepareDraw();
+        self.initScrollWidgets();
     }
 
     // 0x004577FF
@@ -570,37 +610,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
                 WindowFlags::viewportNoShiftPixels,
                 IndustryList::getEvents());
 
-            window->number = 0;
-            window->currentTab = 0;
-            window->frameNo = 0;
-            window->sortMode = 0;
-            window->rowCount = 0;
-            window->rowHover = -1;
-
-            Common::populateIndustryList(*window);
-
-            WindowManager::moveOtherWindowsDown(*window);
-
-            window->setSizeBounds(IndustryList::kMinDimensions, IndustryList::kMaxDimensions);
-            window->flags |= WindowFlags::resizable;
-
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::primary, skin->windowTitlebarColour);
-            window->setColour(WindowColour::secondary, skin->windowColour);
-
-            // 0x00457878 end
-
-            window->setSize(IndustryList::kWindowSize);
-
-            window->invalidate();
-
-            window->setWidgets(IndustryList::widgets);
-            window->activatedWidgets = 0;
-            window->holdableWidgets = 0;
-
-            window->callOnResize();
-            window->callPrepareDraw();
-            window->initScrollWidgets();
+            window->callOnOpen();
         }
         return window;
     }

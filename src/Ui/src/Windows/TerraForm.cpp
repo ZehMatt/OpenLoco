@@ -141,6 +141,8 @@ namespace OpenLoco::Ui::Windows::Terraform
     static uint32_t _lowerWaterCost;                            // 0x01136528
     static uint32_t _raiseWaterCost;                            // 0x0113652C
 
+    static void onOpen(Window& self);
+
     namespace PlantTrees
     {
         static constexpr Ui::Size kWindowSize = { 634, 162 };
@@ -178,6 +180,8 @@ namespace OpenLoco::Ui::Windows::Terraform
             Widgets::ImageButton(Widx::kPlantClusterRandom, { 609, 118 }, { 24, 24 }, WindowColour::secondary, ImageIds::plant_cluster_random_tree, StringIds::plant_cluster_random_tree)
 
         );
+
+        REGISTER_WINDOW(WindowType::terraform, kWindowSize, WindowFlags::lighterFrame);
 
         enum treeCluster
         {
@@ -899,12 +903,59 @@ namespace OpenLoco::Ui::Windows::Terraform
             .prepareDraw = prepareDraw,
             .draw = draw,
             .drawScroll = drawScroll,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
         {
             return kEvents;
         }
+    }
+
+    static void onOpen(Window& self)
+    {
+        self.number = 0;
+        self.currentTab = Common::widx::tab_plant_trees - Common::widx::tab_clear_area;
+        self.frameNo = 0;
+        _terraformGhostPlacedFlags = Common::GhostPlacedFlags::none;
+        _lastTreeCost = GameCommands::kFailure;
+        self.owner = CompanyManager::getControllingId();
+        self.var_846 = 0xFFFF;
+        self.expandContentCounter = 0;
+        _treeClusterType = PlantTrees::treeCluster::none;
+
+        WindowManager::moveOtherWindowsDown(self);
+
+        self.setSizeFixed(PlantTrees::kWindowSize);
+
+        auto skin = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::secondary, skin->windowTerraFormColour);
+
+        // End of 0x004BB586
+
+        Ui::Windows::Main::showGridlines();
+        _treeRotation = 2;
+
+        self.invalidate();
+
+        self.setWidgets(PlantTrees::widgets);
+        self.holdableWidgets = 0;
+        self.activatedWidgets = 0;
+
+        self.disabledWidgets = 0;
+
+        self.callOnResize();
+        self.callPrepareDraw();
+        self.initScrollWidgets();
+
+        self.rowCount = 0;
+        self.rowHover = -1;
+
+        PlantTrees::refreshTreeList(self);
+
+        ToolManager::toolSet(self, Common::widx::panel, CursorId::landTool);
+
+        Input::setFlag(Input::Flags::flag6);
     }
 
     // 0x004BB4A3
@@ -925,48 +976,7 @@ namespace OpenLoco::Ui::Windows::Terraform
                 WindowFlags::lighterFrame,
                 PlantTrees::getEvents());
 
-            window->number = 0;
-            window->currentTab = Common::widx::tab_plant_trees - Common::widx::tab_clear_area;
-            window->frameNo = 0;
-            _terraformGhostPlacedFlags = Common::GhostPlacedFlags::none;
-            _lastTreeCost = GameCommands::kFailure;
-            window->owner = CompanyManager::getControllingId();
-            window->var_846 = 0xFFFF;
-            window->expandContentCounter = 0;
-            _treeClusterType = PlantTrees::treeCluster::none;
-
-            WindowManager::moveOtherWindowsDown(*window);
-
-            window->setSizeFixed(PlantTrees::kWindowSize);
-
-            auto skin = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::secondary, skin->windowTerraFormColour);
-
-            // End of 0x004BB586
-
-            Ui::Windows::Main::showGridlines();
-            _treeRotation = 2;
-
-            window->invalidate();
-
-            window->setWidgets(PlantTrees::widgets);
-            window->holdableWidgets = 0;
-            window->activatedWidgets = 0;
-
-            window->disabledWidgets = 0;
-
-            window->callOnResize();
-            window->callPrepareDraw();
-            window->initScrollWidgets();
-
-            window->rowCount = 0;
-            window->rowHover = -1;
-
-            PlantTrees::refreshTreeList(*window);
-
-            ToolManager::toolSet(*window, Common::widx::panel, CursorId::landTool);
-
-            Input::setFlag(Input::Flags::flag6);
+            window->callOnOpen();
         }
         return window;
     }

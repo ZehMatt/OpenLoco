@@ -292,6 +292,8 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
 
     );
 
+    REGISTER_WINDOW(WindowType::buildVehicle, kWindowSize, WindowFlags::lighterFrame);
+
     static constexpr uint32_t widxToTrackTypeTab(WidgetIndex_t widgetIndex)
     {
         return widgetIndex - widx::tab_track_type_0;
@@ -356,16 +358,8 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
     static Window* create(CompanyId company)
     {
         auto window = WindowManager::createWindow(WindowType::buildVehicle, kWindowSize, WindowFlags::lighterFrame, getEvents());
-        window->setWidgets(_widgets);
         window->number = enumValue(company);
-        window->owner = CompanyManager::getControllingId();
-        window->frameNo = 0;
-        auto skin = OpenLoco::ObjectManager::get<InterfaceSkinObject>();
-        if (skin != nullptr)
-        {
-            window->setColour(WindowColour::secondary, skin->windowPlayerColor);
-        }
-        setDisabledTransportTabs(*window);
+        window->callOnOpen();
         return window;
     }
 
@@ -2017,6 +2011,19 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         return true;
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(_widgets);
+        self.owner = CompanyManager::getControllingId();
+        self.frameNo = 0;
+        auto skin = OpenLoco::ObjectManager::get<InterfaceSkinObject>();
+        if (skin != nullptr)
+        {
+            self.setColour(WindowColour::secondary, skin->windowPlayerColor);
+        }
+        setDisabledTransportTabs(self);
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onResize = onResize,
@@ -2032,6 +2039,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         .draw = draw,
         .drawScroll = drawScroll,
         .keyUp = keyUp,
+        .onOpen = onOpen,
     };
 
     static const WindowEventList& getEvents()

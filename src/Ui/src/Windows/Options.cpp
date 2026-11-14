@@ -259,6 +259,8 @@ namespace OpenLoco::Ui::Windows::Options
         }
     }
 
+    static void onOpen(Window& self);
+
     namespace Display
     {
         static constexpr Ui::Size kWindowSize = { 400, 151 };
@@ -315,6 +317,8 @@ namespace OpenLoco::Ui::Windows::Options
             Widgets::Checkbox(Widx::kShowFps, { 10, 127 }, { 380, 12 }, WindowColour::secondary, StringIds::option_show_fps_counter, StringIds::option_show_fps_counter_tooltip)
 
         );
+
+        REGISTER_WINDOW(WindowType::options, kWindowSize, WindowFlags::none);
 
         // 0x004BFB8C
         static void onMouseUp(Window& self, WidgetIndex_t wi, [[maybe_unused]] const WidgetId id)
@@ -623,6 +627,7 @@ namespace OpenLoco::Ui::Windows::Options
             .onTick = onTick,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onOpen = onOpen,
         };
 
         static const WindowEventList& getEvents()
@@ -2863,6 +2868,28 @@ namespace OpenLoco::Ui::Windows::Options
         }
     }
 
+    static void onOpen(Window& self)
+    {
+        self.setWidgets(Display::_widgets);
+        self.number = 0;
+        self.currentTab = 0;
+        self.frameNo = 0;
+        self.rowHover = -1;
+        self.object = nullptr;
+
+        auto interface = ObjectManager::get<InterfaceSkinObject>();
+        self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+        self.setColour(WindowColour::secondary, interface->windowOptionsColour);
+
+        prepareObjectSelectionList();
+        populateAvailableCurrencies();
+        setPreferredCurrencyNameBuffer();
+
+        self.holdableWidgets = 0;
+        self.eventHandlers = &Display::getEvents();
+        self.activatedWidgets = 0;
+    }
+
     // 0x004BF7B9
     Window* open()
     {
@@ -2879,24 +2906,7 @@ namespace OpenLoco::Ui::Windows::Options
             WindowFlags::none,
             Display::getEvents());
 
-        window->setWidgets(Display::_widgets);
-        window->number = 0;
-        window->currentTab = 0;
-        window->frameNo = 0;
-        window->rowHover = -1;
-        window->object = nullptr;
-
-        auto interface = ObjectManager::get<InterfaceSkinObject>();
-        window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-        window->setColour(WindowColour::secondary, interface->windowOptionsColour);
-
-        prepareObjectSelectionList();
-        populateAvailableCurrencies();
-        setPreferredCurrencyNameBuffer();
-
-        window->holdableWidgets = 0;
-        window->eventHandlers = &Display::getEvents();
-        window->activatedWidgets = 0;
+        window->callOnOpen();
 
         window->callOnResize();
         window->callPrepareDraw();
