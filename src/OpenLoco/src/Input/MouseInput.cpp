@@ -488,20 +488,20 @@ namespace OpenLoco::Input
                             auto veh = _entity->asBase<Vehicles::VehicleBase>();
                             if (veh != nullptr)
                             {
-                                Ui::Windows::Vehicle::Main::open(veh);
+                                WindowManager::open(Ui::WindowType::vehicle, enumValue(veh->getHead()));
                             }
                             break;
                         }
 
                         case InteractionItem::townLabel:
                         {
-                            Ui::Windows::Town::open(interaction.value);
+                            WindowManager::open(Ui::WindowType::town, interaction.value);
                             break;
                         }
 
                         case InteractionItem::stationLabel:
                         {
-                            Ui::Windows::Station::open(StationId(interaction.value));
+                            WindowManager::open(Ui::WindowType::station, enumValue(StationId(interaction.value)));
                             break;
                         }
 
@@ -523,7 +523,7 @@ namespace OpenLoco::Input
                                         && company.headquartersY == pos.y
                                         && company.headquartersZ == pos.z)
                                     {
-                                        Ui::Windows::CompanyWindow::open(company.id());
+                                        WindowManager::open(Ui::WindowType::company, enumValue(company.id()));
                                         break;
                                     }
                                 }
@@ -533,7 +533,7 @@ namespace OpenLoco::Input
 
                         case InteractionItem::industry:
                         {
-                            Ui::Windows::Industry::open(IndustryId(interaction.value));
+                            WindowManager::open(Ui::WindowType::industry, enumValue(IndustryId(interaction.value)));
                             break;
                         }
 

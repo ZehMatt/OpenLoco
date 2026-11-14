@@ -460,7 +460,7 @@ namespace OpenLoco::EditorController
             case Step::objectSelection:
                 if (WindowManager::find(WindowType::objectSelection) == nullptr)
                 {
-                    Windows::ObjectSelectionWindow::open();
+                    WindowManager::open(WindowType::objectSelection);
                 }
                 break;
 

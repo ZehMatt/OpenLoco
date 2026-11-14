@@ -510,6 +510,9 @@ namespace OpenLoco::Ui::Windows::TownList
 
     static void onOpen(Window& self)
     {
+        self.x = Ui::width() - TownList::kWindowSize.width;
+        self.y = 30;
+
         self.number = 0;
         self.currentTab = 0;
         self.frameNo = 0;

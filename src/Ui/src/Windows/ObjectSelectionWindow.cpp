@@ -541,6 +541,9 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
 
     static void onOpen(Window& self)
     {
+        self.x = (Ui::width() / 2) - (kWindowSizeMin.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSizeMin.height / 2));
+
         auto& selection = ObjectManager::prepareSelectionList(true);
 
         self.setWidgets(widgets);

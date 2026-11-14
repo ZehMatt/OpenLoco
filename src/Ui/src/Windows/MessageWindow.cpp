@@ -309,6 +309,9 @@ namespace OpenLoco::Ui::Windows::MessageWindow
 
     static void onOpen(Window& self)
     {
+        self.x = Ui::width() - 366;
+        self.y = 29;
+
         self.number = 0;
         self.currentTab = 0;
         self.frameNo = 0;

@@ -1350,16 +1350,16 @@ namespace OpenLoco::Ui::ViewportInteraction
                         break;
                     }
                     case InteractionItem::townLabel:
-                        Ui::Windows::TownList::open();
+                        WindowManager::open(WindowType::townList);
                         break;
                     case InteractionItem::stationLabel:
                     {
                         auto station = StationManager::get(StationId(item2.value));
-                        Ui::Windows::StationList::open(station->owner);
+                        WindowManager::open(WindowType::stationList, enumValue(station->owner));
                         break;
                     }
                     case InteractionItem::industry:
-                        Ui::Windows::IndustryList::open();
+                        WindowManager::open(WindowType::industryList);
                         break;
                     default:
                         break;
@@ -1379,7 +1379,7 @@ namespace OpenLoco::Ui::ViewportInteraction
                     }
                     else
                     {
-                        Ui::Windows::CompanyWindow::open(track->owner());
+                        WindowManager::open(WindowType::company, enumValue(track->owner()));
                     }
                 }
                 break;
@@ -1398,7 +1398,7 @@ namespace OpenLoco::Ui::ViewportInteraction
                     }
                     else
                     {
-                        Ui::Windows::CompanyWindow::open(owner);
+                        WindowManager::open(WindowType::company, enumValue(owner));
                     }
                 }
                 break;

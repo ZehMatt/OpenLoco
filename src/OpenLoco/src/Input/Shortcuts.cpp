@@ -469,7 +469,7 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::TownList::open();
+        WindowManager::open(WindowType::townList);
     }
 
     // 0x004BF323
@@ -480,7 +480,7 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::IndustryList::open();
+        WindowManager::open(WindowType::industryList);
     }
 
     // 0x004BF33E
@@ -502,7 +502,7 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Ui::Windows::CompanyList::open();
+        WindowManager::open(WindowType::companyList);
     }
 
     // 0x004BF36A
@@ -513,7 +513,7 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Ui::Windows::CompanyWindow::open(CompanyManager::getControllingId());
+        WindowManager::open(WindowType::company, enumValue(CompanyManager::getControllingId()));
     }
 
     // 0x004BF382
@@ -535,17 +535,17 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::MessageWindow::open();
+        WindowManager::open(WindowType::messages);
     }
 
     static void showJukeboxWindow()
     {
-        Windows::MusicJukebox::open();
+        WindowManager::open(WindowType::musicJukebox);
     }
 
     static void showOptionsWindow()
     {
-        Windows::Options::open();
+        WindowManager::open(WindowType::options);
     }
 
     // 0x004BF3AB

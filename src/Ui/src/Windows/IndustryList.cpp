@@ -557,6 +557,9 @@ namespace OpenLoco::Ui::Windows::IndustryList
 
     static void onOpen(Window& self)
     {
+        self.x = Ui::width() - IndustryList::kWindowSize.width;
+        self.y = 30;
+
         self.number = 0;
         self.currentTab = 0;
         self.frameNo = 0;

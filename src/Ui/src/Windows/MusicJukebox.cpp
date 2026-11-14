@@ -314,6 +314,9 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
 
     static void onOpen(Window& self)
     {
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
+
         self.setWidgets(_widgets);
         self.number = 0;
         self.currentTab = 0;

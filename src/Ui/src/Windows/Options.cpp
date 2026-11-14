@@ -2870,6 +2870,9 @@ namespace OpenLoco::Ui::Windows::Options
 
     static void onOpen(Window& self)
     {
+        self.x = (Ui::width() / 2) - (Display::kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (Display::kWindowSize.height / 2));
+
         self.setWidgets(Display::_widgets);
         self.number = 0;
         self.currentTab = 0;
