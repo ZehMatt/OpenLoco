@@ -491,7 +491,7 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::MapWindow::open();
+        WindowManager::open(WindowType::map);
     }
 
     // 0x004BF359

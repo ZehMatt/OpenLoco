@@ -47,11 +47,6 @@ namespace OpenLoco::Ui::Windows::TitleOptions
         self.x = Ui::width() - self.width;
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::titleOptions);
-    }
-
     static void draw(Ui::Window& window, Gfx::DrawingContext& drawingCtx)
     {
         auto tr = Gfx::TextRenderer(drawingCtx);
@@ -80,7 +75,7 @@ namespace OpenLoco::Ui::Windows::TitleOptions
         switch (id)
         {
             case Widx::kOptionsButton:
-                Ui::Windows::Options::open();
+                WindowManager::open(WindowType::options);
                 break;
         }
     }

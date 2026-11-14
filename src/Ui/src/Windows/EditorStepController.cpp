@@ -62,11 +62,6 @@ namespace OpenLoco::Ui::Windows::EditorStepController
         }
     }
 
-    void open(StepDirection direction)
-    {
-        WindowManager::open(WindowType::editorStepController, enumValue(direction));
-    }
-
     static bool isPreviousButton(Window& self)
     {
         return StepDirection(self.number) == StepDirection::previous;

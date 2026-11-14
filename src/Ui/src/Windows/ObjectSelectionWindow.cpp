@@ -539,6 +539,7 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
     static void switchPrimaryTab(Window& self, uint8_t tabIndex);
     static void switchTabByObjectType(Window& self, ObjectType objectType);
 
+    // 0x00472A20
     static void onOpen(Window& self)
     {
         self.x = (Ui::width() / 2) - (kWindowSizeMin.width / 2);
@@ -606,12 +607,6 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
         }
 
         return window;
-    }
-
-    // 0x00472A20
-    Ui::Window* open()
-    {
-        return internalOpen({});
     }
 
     Window& openInTab(ObjectType objectType)

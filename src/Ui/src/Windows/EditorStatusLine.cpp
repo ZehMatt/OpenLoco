@@ -43,11 +43,6 @@ namespace OpenLoco::Ui::Windows::EditorStatusLine
         self.x = (std::max(Ui::width(), 640) - self.width) / 2;
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::editorStatusLine);
-    }
-
     static void draw(Window& self, Gfx::DrawingContext& drawingCtx)
     {
         auto& widget = self.widgets[widx::frame];

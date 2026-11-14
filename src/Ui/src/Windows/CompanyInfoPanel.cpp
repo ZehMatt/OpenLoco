@@ -143,7 +143,7 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
         // If its index is bigger than the list then its the company list extra item
         if (static_cast<uint16_t>(itemIndex) >= _sortedCompanies.size())
         {
-            CompanyList::open();
+            WindowManager::open(WindowType::companyList);
         }
         else
         {
@@ -175,11 +175,6 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
         }
 
         self.y = Ui::height() - self.height;
-    }
-
-    void open()
-    {
-        WindowManager::open(WindowType::companyInfoPanel);
     }
 
     // 0x004393E7

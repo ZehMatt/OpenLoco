@@ -118,27 +118,6 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
 
     static const WindowEventList& getEvents();
 
-    // 0x00443868
-    Window* open()
-    {
-        Window* self = WindowManager::bringToFront(WindowType::scenarioSelect);
-        if (self != nullptr)
-        {
-            return self;
-        }
-
-        self = WindowManager::createWindow(
-            WindowType::scenarioSelect,
-            { width() / 2 - kWindowSize.width / 2, std::max<int16_t>(height() / 2 - kWindowSize.height / 2, 28) },
-            kWindowSize,
-            WindowFlags::stickToFront | WindowFlags::playSoundOnOpen,
-            getEvents());
-
-        self->callOnOpen();
-
-        return self;
-    }
-
     // 0x00443995
     static void prepareDraw(Window& self)
     {
@@ -547,8 +526,12 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
         return args;
     }
 
+    // 0x00443868
     static void onOpen(Window& self)
     {
+        self.x = width() / 2 - kWindowSize.width / 2;
+        self.y = std::max<int16_t>(height() / 2 - kWindowSize.height / 2, 28);
+
         self.setWidgets(_widgets);
         self.initScrollWidgets();
 

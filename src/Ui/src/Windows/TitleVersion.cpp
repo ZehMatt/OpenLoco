@@ -23,11 +23,6 @@ namespace OpenLoco::Ui::Windows::TitleVersion
         self.y = Ui::height() - self.height;
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::openLocoVersion);
-    }
-
     // 0x00439236
     static void draw([[maybe_unused]] Ui::Window& window, Gfx::DrawingContext& drawingCtx)
     {

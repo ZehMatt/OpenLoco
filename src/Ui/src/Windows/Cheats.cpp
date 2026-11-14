@@ -945,25 +945,6 @@ namespace OpenLoco::Ui::Windows::Cheats
         }
     }
 
-    Window* open()
-    {
-        auto window = WindowManager::bringToFront(WindowType::cheats);
-        if (window != nullptr)
-        {
-            return window;
-        }
-
-        window = WindowManager::createWindow(
-            WindowType::cheats,
-            Finances::kWindowSize,
-            WindowFlags::none,
-            Finances::getEvents());
-
-        window->callOnOpen();
-
-        return window;
-    }
-
     namespace Common
     {
         struct TabInformation

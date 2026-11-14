@@ -508,6 +508,7 @@ namespace OpenLoco::Ui::Windows::TownList
         }
     }
 
+    // 0x00499C83
     static void onOpen(Window& self)
     {
         self.x = Ui::width() - TownList::kWindowSize.width;
@@ -553,31 +554,6 @@ namespace OpenLoco::Ui::Windows::TownList
         self.callOnResize();
         self.callPrepareDraw();
         self.initScrollWidgets();
-    }
-
-    // 0x00499C83
-    Window* open()
-    {
-        auto window = WindowManager::bringToFront(WindowType::townList, 0);
-        if (window != nullptr)
-        {
-            window->callOnMouseUp(Common::widx::tab_town_list, window->widgets[Common::widx::tab_town_list].id);
-        }
-        else
-        {
-            // 0x00499CFC
-            auto origin = Ui::Point(Ui::width() - TownList::kWindowSize.width, 30);
-
-            window = WindowManager::createWindow(
-                WindowType::townList,
-                origin,
-                TownList::kWindowSize,
-                WindowFlags::resizable,
-                TownList::getEvents());
-
-            window->callOnOpen();
-        }
-        return window;
     }
 
     void refreshList()

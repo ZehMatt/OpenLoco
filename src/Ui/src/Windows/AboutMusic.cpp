@@ -36,23 +36,6 @@ namespace OpenLoco::Ui::Windows::AboutMusic
 
     REGISTER_WINDOW(WindowType::aboutMusic, kWindowSize, WindowFlags::none);
 
-    // 0x0043B4AF
-    void open()
-    {
-        if (WindowManager::bringToFront(WindowType::aboutMusic) != nullptr)
-        {
-            return;
-        }
-
-        auto window = WindowManager::createWindowCentred(
-            WindowType::aboutMusic,
-            kWindowSize,
-            WindowFlags::none,
-            getEvents());
-
-        window->callOnOpen();
-    }
-
     // 0x0043BFB0
     static void onMouseUp(Ui::Window& window, [[maybe_unused]] const WidgetIndex_t widgetIndex, const WidgetId id)
     {
@@ -152,8 +135,12 @@ namespace OpenLoco::Ui::Windows::AboutMusic
         }
     }
 
+    // 0x0043B4AF
     static void onOpen(Window& self)
     {
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
+
         self.setWidgets(_widgets);
         self.initScrollWidgets();
 

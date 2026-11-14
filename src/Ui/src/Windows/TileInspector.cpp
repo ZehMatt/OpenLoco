@@ -128,25 +128,6 @@ namespace OpenLoco::Ui::Windows::TileInspector
 
     static const WindowEventList& getEvents();
 
-    Window* open()
-    {
-        auto* window = WindowManager::bringToFront(WindowType::tileInspector);
-        if (window != nullptr)
-        {
-            return window;
-        }
-
-        window = WindowManager::createWindow(
-            WindowType::tileInspector,
-            kWindowSize,
-            WindowFlags::none,
-            getEvents());
-
-        window->callOnOpen();
-
-        return window;
-    }
-
     static void prepareDraw(Window& self)
     {
         if (ToolManager::isToolActive(WindowType::tileInspector))

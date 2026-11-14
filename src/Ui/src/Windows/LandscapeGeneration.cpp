@@ -575,11 +575,6 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
         self.initScrollWidgets();
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::landscapeGeneration);
-    }
-
     namespace Land
     {
         enum widx

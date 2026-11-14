@@ -51,11 +51,6 @@ namespace OpenLoco::Ui::Windows::TitleExit
         self.y = Ui::height() - 28;
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::titleExit);
-    }
-
     static void prepareDraw(Ui::Window& self)
     {
         auto exitString = StringManager::getString(StringIds::title_exit_game);

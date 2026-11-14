@@ -139,16 +139,6 @@ namespace OpenLoco::Vehicles
 
 namespace OpenLoco::Ui::Windows
 {
-    namespace About
-    {
-        void open();
-    }
-
-    namespace AboutMusic
-    {
-        void open();
-    }
-
     namespace BuildVehicle
     {
         Window* openByVehicleId(EntityId vehicleId);
@@ -157,19 +147,9 @@ namespace OpenLoco::Ui::Windows
         void sub_4B92A5(Ui::Window& window);
     }
 
-    namespace Cheats
-    {
-        Window* open();
-    }
-
     namespace CompanyFaceSelection
     {
         void open(const CompanyId id, const WindowType callingWindowType);
-    }
-
-    namespace CompanyInfoPanel
-    {
-        void open();
     }
 
     namespace CompanyList
@@ -248,13 +228,6 @@ namespace OpenLoco::Ui::Windows
             previous,
             next,
         };
-
-        void open(StepDirection direction);
-    }
-
-    namespace EditorStatusLine
-    {
-        void open();
     }
 
     namespace Error
@@ -271,20 +244,9 @@ namespace OpenLoco::Ui::Windows
 
     namespace IndustryList
     {
-        Window* open();
         void refreshList();
         void reset();
         void removeIndustry(const IndustryId id);
-    }
-
-    namespace KeyboardShortcuts
-    {
-        Window& open();
-    }
-
-    namespace LandscapeGeneration
-    {
-        void open();
     }
 
     namespace Main
@@ -311,23 +273,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace MapWindow
     {
-        void open();
         void centerOnViewPoint();
-    }
-
-    namespace MessageWindow
-    {
-        void open();
-    }
-
-    namespace MusicJukebox
-    {
-        Window& open();
-    }
-
-    namespace MusicSelection
-    {
-        Window& open();
     }
 
     namespace NetworkStatus
@@ -354,7 +300,6 @@ namespace OpenLoco::Ui::Windows
 
     namespace ObjectSelectionWindow
     {
-        Window* open();
         Window& openInTab(ObjectType objectType);
         bool tryCloseWindow();
     }
@@ -390,16 +335,6 @@ namespace OpenLoco::Ui::Windows
     namespace PromptSaveWindow
     {
         Window* open(LoadOrQuitMode savePromptType);
-    }
-
-    namespace ScenarioOptions
-    {
-        void open();
-    }
-
-    namespace ScenarioSelect
-    {
-        Window* open();
     }
 
     namespace Station
@@ -446,46 +381,14 @@ namespace OpenLoco::Ui::Windows
         void sub_4CE6FF();
     }
 
-    namespace TileInspector
-    {
-        Window* open();
-    }
-
     namespace TimePanel
     {
-        void open();
         void beginSendChatMessage(Window& self);
-    }
-
-    namespace TitleExit
-    {
-        void open();
-    }
-
-    namespace TitleLogo
-    {
-        void open();
     }
 
     namespace TitleMenu
     {
-        void open();
         void beginSendChatMessage(Window& self);
-    }
-
-    namespace TitleOptions
-    {
-        void open();
-    }
-
-    namespace TitleVersion
-    {
-        void open();
-    }
-
-    namespace ToolbarTop
-    {
-        void open();
     }
 
     namespace ToolTip
@@ -502,16 +405,10 @@ namespace OpenLoco::Ui::Windows
 
     namespace TownList
     {
-        Window* open();
         void refreshList();
         void removeTown(TownId);
         void reset();
         bool rotate(Window& self);
-    }
-
-    namespace Tutorial
-    {
-        void open();
     }
 
     namespace Vehicle

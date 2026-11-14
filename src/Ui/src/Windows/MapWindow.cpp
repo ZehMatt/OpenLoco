@@ -2393,8 +2393,32 @@ namespace OpenLoco::Ui::Windows::MapWindow
 
     static const WindowEventList& getEvents();
 
+    // 0x0046B490
     static void onOpen(Window& self)
     {
+        auto ptr = malloc(kRenderedMapSize * 2);
+        if (ptr == nullptr)
+        {
+            _mapPixels = nullptr;
+            WindowManager::close(&self);
+            return;
+        }
+
+        _mapPixels = static_cast<PaletteIndex_t*>(ptr);
+        _mapAltPixels = &_mapPixels[kRenderedMapSize];
+
+        Ui::Size size = { 350, 272 };
+
+        if (Ui::getLastMapWindowAttributes().flags != WindowFlags::none)
+        {
+            size = Ui::getLastMapWindowAttributes().size;
+            size.width = std::clamp<uint16_t>(size.width, 350, Ui::width());
+            size.height = std::clamp<uint16_t>(size.height, 272, Ui::height() - 56);
+        }
+
+        self.width = size.width;
+        self.height = size.height;
+
         self.setWidgets(kWidgets);
         self.callOnResize();
         self.initScrollWidgets();
@@ -2425,37 +2449,6 @@ namespace OpenLoco::Ui::Windows::MapWindow
         assignRouteColours();
 
         mapFrameNumber = 0;
-    }
-
-    // 0x0046B490
-    void open()
-    {
-        auto window = WindowManager::bringToFront(WindowType::map, 0);
-        if (window != nullptr)
-        {
-            return;
-        }
-
-        auto ptr = malloc(kRenderedMapSize * 2);
-        if (ptr == nullptr)
-        {
-            return;
-        }
-
-        _mapPixels = static_cast<PaletteIndex_t*>(ptr);
-        _mapAltPixels = &_mapPixels[kRenderedMapSize];
-
-        Ui::Size size = { 350, 272 };
-
-        if (Ui::getLastMapWindowAttributes().flags != WindowFlags::none)
-        {
-            size = Ui::getLastMapWindowAttributes().size;
-            size.width = std::clamp<uint16_t>(size.width, 350, Ui::width());
-            size.height = std::clamp<uint16_t>(size.height, 272, Ui::height() - 56);
-        }
-
-        window = WindowManager::createWindow(WindowType::map, size, WindowFlags::none, getEvents());
-        window->callOnOpen();
     }
 
     // 0x0046B5C0

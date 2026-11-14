@@ -41,11 +41,6 @@ namespace OpenLoco::Ui::Windows::TitleLogo
         self.setColour(WindowColour::secondary, AdvancedColour(Colour::grey).translucent());
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::title_logo);
-    }
-
     // 0x00439298
     static void draw([[maybe_unused]] Ui::Window& window, Gfx::DrawingContext& drawingCtx)
     {
@@ -58,7 +53,7 @@ namespace OpenLoco::Ui::Windows::TitleLogo
         switch (id)
         {
             case Widx::kLogo:
-                About::open();
+                WindowManager::open(WindowType::about);
                 break;
         }
     }

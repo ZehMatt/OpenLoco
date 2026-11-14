@@ -129,26 +129,6 @@ namespace OpenLoco::Ui::Windows::MusicSelection
         args.push(numTracksSelected);
     }
 
-    // 0x004C1602
-    Window& open()
-    {
-        Window* window = WindowManager::bringToFront(WindowType::musicSelection, 0);
-        if (window != nullptr)
-        {
-            return *window;
-        }
-
-        window = WindowManager::createWindow(
-            WindowType::musicSelection,
-            kWindowSizeDefault,
-            WindowFlags::resizable,
-            getEvents());
-
-        window->callOnOpen();
-
-        return *window;
-    }
-
     static void onResize(Ui::Window& self)
     {
         self.setSizeBounds(kWindowSizeMin, kWindowSizeMax);
@@ -369,6 +349,7 @@ namespace OpenLoco::Ui::Windows::MusicSelection
         return args;
     }
 
+    // 0x004C1602
     static void onOpen(Window& self)
     {
         self.setSizeBounds(kWindowSizeMin, kWindowSizeMax);

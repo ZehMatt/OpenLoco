@@ -307,6 +307,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
         }
     }
 
+    // 0x0042A3FF
     static void onOpen(Window& self)
     {
         self.x = Ui::width() - 366;
@@ -354,62 +355,6 @@ namespace OpenLoco::Ui::Windows::MessageWindow
         self.scrollAreas[0].contentOffsetY = scrollHeight;
 
         Ui::ScrollView::updateThumbs(self, Messages::widx::scrollview);
-    }
-
-    // 0x0042A3FF
-    void open()
-    {
-        auto window = WindowManager::bringToFront(WindowType::messages);
-
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->number))
-            {
-                ToolManager::toolCancel();
-                window = WindowManager::bringToFront(WindowType::messages);
-            }
-        }
-
-        if (window == nullptr)
-        {
-            int16_t y = 29;
-            int16_t x = Ui::width() - 366;
-
-            window = WindowManager::createWindow(
-                WindowType::messages,
-                { x, y },
-                { 366, 217 },
-                WindowFlags::lighterFrame,
-                Messages::getEvents());
-
-            window->callOnOpen();
-        }
-
-        window->currentTab = 0;
-        window->invalidate();
-
-        window->setWidgets(Messages::widgets);
-        window->holdableWidgets = 0;
-        window->eventHandlers = &Messages::getEvents();
-        window->disabledWidgets = 0;
-
-        window->callOnResize();
-        window->callPrepareDraw();
-        window->initScrollWidgets();
-
-        int32_t scrollWidth = 0, scrollHeight = 0;
-        window->callGetScrollSize(0, scrollWidth, scrollHeight);
-
-        scrollHeight -= window->widgets[Messages::widx::scrollview].height();
-
-        if (static_cast<int16_t>(scrollHeight) < 0)
-        {
-            scrollHeight = 0;
-        }
-
-        window->scrollAreas[0].contentOffsetY = scrollHeight;
-
-        Ui::ScrollView::updateThumbs(*window, Messages::widx::scrollview);
     }
 
     namespace Settings

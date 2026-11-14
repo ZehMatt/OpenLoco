@@ -166,11 +166,6 @@ namespace OpenLoco::Ui::Windows::TitleMenu
         self.y = Ui::height() - 117;
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::titleMenu);
-    }
-
     // 0x00438E0B
     static void prepareDraw(Ui::Window& window)
     {
@@ -443,7 +438,7 @@ namespace OpenLoco::Ui::Windows::TitleMenu
 
     static void openScenarioSelect()
     {
-        ScenarioSelect::open();
+        WindowManager::open(WindowType::scenarioSelect);
     }
 
     static void loadGameClick()

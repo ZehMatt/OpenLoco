@@ -54,11 +54,6 @@ namespace OpenLoco::Ui::Windows::Tutorial
         }
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::tutorial);
-    }
-
     // 0x00439B3D
     static void prepareDraw(Window& self)
     {

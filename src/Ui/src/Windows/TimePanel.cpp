@@ -94,11 +94,6 @@ namespace OpenLoco::Ui::Windows::TimePanel
         self.x = std::max(Ui::width(), 640) - self.width;
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::timePanel);
-    }
-
     // 0x004396A4
     static void prepareDraw([[maybe_unused]] Window& window)
     {
@@ -207,7 +202,7 @@ namespace OpenLoco::Ui::Windows::TimePanel
         switch (id)
         {
             case Widx::kDateBtn:
-                MessageWindow::open();
+                WindowManager::open(WindowType::messages);
                 break;
             case Widx::kPauseBtn:
                 GameCommands::doCommand(GameCommands::PauseGameArgs{}, GameCommands::Flags::apply);
@@ -270,7 +265,7 @@ namespace OpenLoco::Ui::Windows::TimePanel
                     beginSendChatMessage(self);
                     break;
                 case 1:
-                    MapWindow::open();
+                    WindowManager::open(WindowType::map);
                     break;
             }
         }
@@ -279,7 +274,7 @@ namespace OpenLoco::Ui::Windows::TimePanel
             switch (itemIndex)
             {
                 case 0:
-                    MapWindow::open();
+                    WindowManager::open(WindowType::map);
                     break;
             }
         }

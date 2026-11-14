@@ -47,23 +47,6 @@ namespace OpenLoco::Ui::Windows::About
 
     static const WindowEventList& getEvents();
 
-    // 0x0043B26C
-    void open()
-    {
-        if (WindowManager::bringToFront(WindowType::about) != nullptr)
-        {
-            return;
-        }
-
-        auto window = WindowManager::createWindowCentred(
-            WindowType::about,
-            kWindowSize,
-            WindowFlags::none,
-            getEvents());
-
-        window->callOnOpen();
-    }
-
     // 0x0043B4AF
     static void onMouseUp(Ui::Window& window, [[maybe_unused]] const WidgetIndex_t widgetIndex, const WidgetId id)
     {
@@ -74,7 +57,7 @@ namespace OpenLoco::Ui::Windows::About
                 break;
 
             case Widx::kMusicAcknowledgementsBtn:
-                AboutMusic::open();
+                WindowManager::open(WindowType::aboutMusic);
                 break;
         }
     }
@@ -89,8 +72,12 @@ namespace OpenLoco::Ui::Windows::About
         drawingCtx.drawImage(ZoomLevel::full, 92, 52, ImageIds::chris_sawyer_logo_small);
     }
 
+    // 0x0043B26C
     static void onOpen(Window& self)
     {
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
+
         self.setWidgets(_widgets);
         self.initScrollWidgets();
 

@@ -149,11 +149,6 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         self.width = std::max(Ui::width(), 640);
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::topToolbar);
-    }
-
     enum class LoadSaveDropdownId
     {
         loadGame,
@@ -333,11 +328,11 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
             }
 
             case LoadSaveDropdownId::about:
-                About::open();
+                WindowManager::open(WindowType::about);
                 break;
 
             case LoadSaveDropdownId::options:
-                Options::open();
+                WindowManager::open(WindowType::options);
                 break;
 
             case LoadSaveDropdownId::screenshot:
@@ -438,7 +433,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
                 break;
 
             case 4:
-                MusicJukebox::open();
+                WindowManager::open(WindowType::musicJukebox);
                 break;
         }
     }
@@ -481,19 +476,19 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         switch (itemIndex)
         {
             case 0:
-                Cheats::open();
+                WindowManager::open(WindowType::cheats);
                 break;
 
             case 1:
-                TileInspector::open();
+                WindowManager::open(WindowType::tileInspector);
                 break;
 
             case 2:
-                ScenarioOptions::open();
+                WindowManager::open(WindowType::scenarioOptions);
                 break;
 
             case 3:
-                ObjectSelectionWindow::open();
+                WindowManager::open(WindowType::objectSelection);
                 break;
 
             case 5:
@@ -558,11 +553,11 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         switch (itemIndex)
         {
             case 0:
-                Windows::LandscapeGeneration::open();
+                WindowManager::open(WindowType::landscapeGeneration);
                 break;
 
             case 1:
-                TileInspector::open();
+                WindowManager::open(WindowType::tileInspector);
                 break;
         }
     }
@@ -632,7 +627,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         }
         else if (itemIndex == 2)
         {
-            MapWindow::open();
+            WindowManager::open(WindowType::map);
         }
     }
 
@@ -1257,12 +1252,12 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
 
         if (itemIndex == 0)
         {
-            TownList::open();
+            WindowManager::open(WindowType::townList);
             _defaultTownObjectId = 0;
         }
         else if (itemIndex == 1)
         {
-            IndustryList::open();
+            WindowManager::open(WindowType::industryList);
             _defaultTownObjectId = 1;
         }
     }

@@ -88,23 +88,6 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
         }
     }
 
-    // 0x004BE6C7
-    Window& open()
-    {
-        Window* window = WindowManager::bringToFront(WindowType::keyboardShortcuts, 0);
-        if (window != nullptr)
-        {
-            return *window;
-        }
-
-        // 0x004BF833 (create_options_window)
-        window = WindowManager::createWindowCentred(WindowType::keyboardShortcuts, kWindowSize, WindowFlags::resizable, getEvents());
-
-        window->callOnOpen();
-
-        return *window;
-    }
-
     // 0x004BE726
     static void draw(Ui::Window& self, Gfx::DrawingContext& drawingCtx)
     {
@@ -338,8 +321,12 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
         self.widgets[widx::reset_keys_btn].bottom = self.height - 4;
     }
 
+    // 0x004BE6C7
     static void onOpen(Window& self)
     {
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
+
         self.setWidgets(_widgets);
         self.initScrollWidgets();
 

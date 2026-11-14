@@ -1199,7 +1199,7 @@ namespace OpenLoco::Ui::Windows::Options
                     return;
 
                 case Widx::kOpenJukebox:
-                    MusicJukebox::open();
+                    WindowManager::open(WindowType::musicJukebox);
                     return;
             }
         }
@@ -2054,7 +2054,7 @@ namespace OpenLoco::Ui::Windows::Options
         // 0x004C118D
         static void openKeyboardShortcuts()
         {
-            KeyboardShortcuts::open();
+            WindowManager::open(WindowType::keyboardShortcuts);
         }
 
         // 0x004C1195

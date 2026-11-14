@@ -555,6 +555,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         }
     }
 
+    // 0x004577FF
     static void onOpen(Window& self)
     {
         self.x = Ui::width() - IndustryList::kWindowSize.width;
@@ -591,31 +592,6 @@ namespace OpenLoco::Ui::Windows::IndustryList
         self.callOnResize();
         self.callPrepareDraw();
         self.initScrollWidgets();
-    }
-
-    // 0x004577FF
-    Window* open()
-    {
-        auto window = WindowManager::bringToFront(WindowType::industryList, 0);
-        if (window != nullptr)
-        {
-            window->callOnMouseUp(Common::widx::tab_industry_list, window->widgets[Common::widx::tab_industry_list].id);
-        }
-        else
-        {
-            // 0x00457878
-            auto origin = Ui::Point(Ui::width() - IndustryList::kWindowSize.width, 30);
-
-            window = WindowManager::createWindow(
-                WindowType::industryList,
-                origin,
-                IndustryList::kWindowSize,
-                WindowFlags::viewportNoShiftPixels,
-                IndustryList::getEvents());
-
-            window->callOnOpen();
-        }
-        return window;
     }
 
     void refreshList()

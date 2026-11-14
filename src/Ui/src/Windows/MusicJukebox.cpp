@@ -176,7 +176,7 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
                 return;
 
             case Widx::kEditSelection:
-                MusicSelection::open();
+                WindowManager::open(WindowType::musicSelection);
                 return;
         }
     }
@@ -312,6 +312,7 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
         WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
     }
 
+    // 0x004BF823
     static void onOpen(Window& self)
     {
         self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
@@ -346,29 +347,5 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
     static const WindowEventList& getEvents()
     {
         return kEvents;
-    }
-
-    // 0x004BF823
-    Window& open()
-    {
-        Window* window = WindowManager::bringToFront(WindowType::musicJukebox);
-        if (window != nullptr)
-        {
-            return *window;
-        }
-
-        window = WindowManager::createWindowCentred(
-            WindowType::musicJukebox,
-            kWindowSize,
-            WindowFlags::none,
-            kEvents);
-
-        window->callOnOpen();
-
-        window->callOnResize();
-        window->callPrepareDraw();
-        window->initScrollWidgets();
-
-        return *window;
     }
 }

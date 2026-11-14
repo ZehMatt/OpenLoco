@@ -580,11 +580,6 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
         self.initScrollWidgets();
     }
 
-    void open()
-    {
-        WindowManager::open(WindowType::scenarioOptions);
-    }
-
     namespace Companies
     {
         enum widx
