@@ -164,7 +164,7 @@ namespace OpenLoco::Ui::Windows::Industry
             Common::drawTabs(self, drawingCtx);
 
             char* buffer = StringManager::getBufferString(StringIds::buffer_1250);
-            auto industry = IndustryManager::get(IndustryId(self.number));
+            auto industry = IndustryManager::get(IndustryId(self.identity));
             industry->getStatusString(buffer);
 
             FormatArguments args{};
@@ -205,7 +205,7 @@ namespace OpenLoco::Ui::Windows::Industry
                 case Widx::kDemolishIndustry:
                 {
                     GameCommands::IndustryRemovalArgs args;
-                    args.industryId = static_cast<IndustryId>(self.number);
+                    args.industryId = static_cast<IndustryId>(self.identity);
                     bool success = GameCommands::doCommand(args, GameCommands::Flags::apply) != GameCommands::kFailure;
 
                     if (!success)
@@ -259,7 +259,7 @@ namespace OpenLoco::Ui::Windows::Industry
             self.callPrepareDraw();
 
             // Figure out the industry's position on the map.
-            auto industry = IndustryManager::get(IndustryId(self.number));
+            auto industry = IndustryManager::get(IndustryId(self.identity));
             int16_t tileZ = World::TileManager::getHeight({ industry->x, industry->y }).landHeight;
 
             // Compute views.
@@ -362,7 +362,7 @@ namespace OpenLoco::Ui::Windows::Industry
         auto window = WindowManager::bringToFront(WindowType::industry, enumValue(industryId));
         if (window != nullptr)
         {
-            if (ToolManager::isToolActive(window->type, window->number))
+            if (ToolManager::isToolActive(window->type, window->identity))
             {
                 ToolManager::toolCancel();
             }
@@ -375,7 +375,7 @@ namespace OpenLoco::Ui::Windows::Industry
             // 0x00456DBC start
             const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::resizable;
             window = WindowManager::createWindow(WindowType::industry, Industry::kWindowSize, newFlags, Industry::getEvents());
-            window->number = enumValue(industryId);
+            window->identity = enumValue(industryId);
             window->callOnOpen();
         }
 
@@ -482,7 +482,7 @@ namespace OpenLoco::Ui::Windows::Industry
             self.draw(drawingCtx);
             Common::drawTabs(self, drawingCtx);
 
-            auto industry = IndustryManager::get(IndustryId(self.number));
+            auto industry = IndustryManager::get(IndustryId(self.identity));
             const auto* industryObj = industry->getObject();
             auto origin = Point(3, 45);
 
@@ -647,7 +647,7 @@ namespace OpenLoco::Ui::Windows::Industry
 
         static void setDisabledWidgets(Window& self)
         {
-            auto industryObj = ObjectManager::get<IndustryObject>(IndustryManager::get(IndustryId(self.number))->objectId);
+            auto industryObj = ObjectManager::get<IndustryObject>(IndustryManager::get(IndustryId(self.identity))->objectId);
             auto disabledWidgets = 0;
 
             if (industryObj->producedCargoType[0] == kCargoTypeNull)
@@ -672,7 +672,7 @@ namespace OpenLoco::Ui::Windows::Industry
             Common::drawTabs(self, drawingCtx);
 
             // Draw Units of Cargo sub title
-            const auto industry = IndustryManager::get(IndustryId(self.number));
+            const auto industry = IndustryManager::get(IndustryId(self.identity));
             const auto industryObj = ObjectManager::get<IndustryObject>(industry->objectId);
             const auto cargoObj = ObjectManager::get<CargoObject>(industryObj->producedCargoType[0]);
 
@@ -792,7 +792,7 @@ namespace OpenLoco::Ui::Windows::Industry
             self.activatedWidgets |= (1ULL << widgetIndex);
 
             // Put industry name in place.
-            auto industry = IndustryManager::get(IndustryId(self.number));
+            auto industry = IndustryManager::get(IndustryId(self.identity));
             auto args = FormatArguments(self.widgets[Common::widx::caption].textArgs);
             args.push(industry->name);
             args.push(industry->town);
@@ -827,7 +827,7 @@ namespace OpenLoco::Ui::Windows::Industry
 
             GameCommands::RenameIndustryArgs args{};
 
-            args.industryId = IndustryId(self.number);
+            args.industryId = IndustryId(self.identity);
             args.nameBufferIndex = 1;
             std::memcpy(args.buffer, input, 36);
 
@@ -846,13 +846,13 @@ namespace OpenLoco::Ui::Windows::Industry
         {
             self.frameNo++;
             self.callPrepareDraw();
-            WindowManager::invalidate(WindowType::industry, self.number);
+            WindowManager::invalidate(WindowType::industry, self.identity);
         }
 
         // 0x00455D81
         static void renameIndustryPrompt(Window& self, WidgetIndex_t widgetIndex)
         {
-            auto industry = IndustryManager::get(IndustryId(self.number));
+            auto industry = IndustryManager::get(IndustryId(self.identity));
             if (!SceneManager::isEditorMode() && !SceneManager::isSandboxMode())
             {
                 if (!industry->hasFlags(IndustryFlags::flag_04))
@@ -879,12 +879,12 @@ namespace OpenLoco::Ui::Windows::Industry
         // 0x00455CC7
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
 
-            TextInput::sub_4CE6C9(self.type, self.number);
+            TextInput::sub_4CE6C9(self.type, self.identity);
 
             self.currentTab = widgetIndex - widx::tab_industry;
             self.frameNo = 0;
@@ -925,7 +925,7 @@ namespace OpenLoco::Ui::Windows::Industry
                 InterfaceSkin::ImageIds::tab_production_frame7,
             };
 
-            auto industry = IndustryManager::get(IndustryId(self.number));
+            auto industry = IndustryManager::get(IndustryId(self.identity));
             auto industryObj = ObjectManager::get<IndustryObject>(industry->objectId);
             auto skin = ObjectManager::get<InterfaceSkinObject>();
 

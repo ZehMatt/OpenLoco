@@ -171,7 +171,7 @@ namespace OpenLoco::Ui::Windows::NewsWindow
                 const auto subjectType = SubjectType(static_cast<uint8_t>(static_cast<int8_t>(_nState.savedView[i].zoomLevel)));
                 if (subjectType == SubjectType::vehicleImage)
                 {
-                    WindowManager::invalidateWidget(WindowType::news, self.number, Common::widx::viewport1 + i);
+                    WindowManager::invalidateWidget(WindowType::news, self.identity, Common::widx::viewport1 + i);
                 }
             }
         }

@@ -70,27 +70,27 @@ namespace OpenLoco::Ui::WindowManager
     Window* getMainWindow();
     Viewport* getMainViewport();
     Window* find(WindowType type);
-    Window* find(WindowType type, WindowNumber_t number);
+    Window* find(WindowType type, WindowIdentity number);
     Window* findWindowForViewport(const Viewport* viewport);
     Window* findAt(int32_t x, int32_t y);
     Window* findAt(Ui::Point point);
     Window* findAtAlt(int32_t x, int32_t y);
     Window* bringToFront(Window& window);
-    Window* bringToFront(WindowType type, WindowNumber_t id = 0);
+    Window* bringToFront(WindowType type, WindowIdentity id = 0);
     void invalidate(WindowType type);
-    void invalidate(WindowType type, WindowNumber_t number);
-    void invalidateWidget(WindowType type, WindowNumber_t number, WidgetIndex_t widgetIndex);
+    void invalidate(WindowType type, WindowIdentity number);
+    void invalidateWidget(WindowType type, WindowIdentity number, WidgetIndex_t widgetIndex);
     void invalidateAllWindowsAfterInput();
     void close(WindowType type);
-    void close(WindowType type, WindowNumber_t id);
+    void close(WindowType type, WindowIdentity id);
     void close(Window* window);
     Window* createWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     Window* createWindow(WindowType type, Ui::Point origin, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     Window* createWindowCentred(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     Window* createWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     void registerWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
-    void postMessage(WindowMessage message, WindowType type, WindowNumber_t number = 0);
-    void open(WindowType type, WindowNumber_t number = 0);
+    void postMessage(WindowMessage message, WindowType type, WindowIdentity number = 0);
+    void open(WindowType type, WindowIdentity number = 0);
     void dispatchTickAll();
     void dispatchUpdateAll();
     void callHandleInputBeginEventOnAllWindows();
@@ -99,7 +99,7 @@ namespace OpenLoco::Ui::WindowManager
     bool callKeyUpEventBackToFront(uint32_t charCode, uint32_t keyCode);
     void relocateWindows();
     void moveOtherWindowsDown(const Window& self);
-    void invalidateOrderPageByVehicleNumber(WindowNumber_t number);
+    void invalidateOrderPageByVehicleNumber(WindowIdentity number);
     void closeConstructionWindows();
     void closeTopmost();
     void wheelInput(int wheel);
@@ -127,7 +127,7 @@ namespace OpenLoco::Ui::WindowManager
     [[maybe_unused]] static const bool _windowRegistered = (WindowManager::registerWindow(windowType, windowSize, windowFlags, windowEvents), true)
 
 #define REGISTER_WINDOW(windowType, windowSize, windowFlags) \
-    static const WindowEventList& getEvents();                \
+    static const WindowEventList& getEvents();               \
     REGISTER_WINDOW_EVENTS(windowType, windowSize, windowFlags, getEvents())
 
 namespace OpenLoco::Vehicles
@@ -376,7 +376,7 @@ namespace OpenLoco::Ui::Windows
     namespace TextInput
     {
         void openTextInput(Window& w, StringId title, StringId message, StringId value, int callingWidget, FormatArgumentsView valueArgs, uint32_t inputSize = StringManager::kUserStringSize - 1);
-        void sub_4CE6C9(WindowType type, WindowNumber_t number);
+        void sub_4CE6C9(WindowType type, WindowIdentity number);
         void cancel();
         void sub_4CE6FF();
     }

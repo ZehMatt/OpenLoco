@@ -10,7 +10,7 @@ using namespace OpenLoco::World;
 
 namespace OpenLoco::ToolManager
 {
-    static Ui::WindowNumber_t _toolWindowNumber = 0;               // 0x00523390
+    static Ui::WindowIdentity _toolWindowIdentity = 0;               // 0x00523390
     static Ui::WindowType _toolWindowType = Ui::WindowType::main;  // 0x00523392
     static Ui::CursorId _toolWindowCursor = Ui::CursorId::pointer; // 0x00523393
     static uint16_t _toolWidgetIndex = 0;                          // 0x00523394
@@ -22,7 +22,7 @@ namespace OpenLoco::ToolManager
             return nullptr;
         }
 
-        return WindowManager::find(_toolWindowType, _toolWindowNumber);
+        return WindowManager::find(_toolWindowType, _toolWindowIdentity);
     }
 
     bool isToolActive(Ui::WindowType type)
@@ -35,17 +35,17 @@ namespace OpenLoco::ToolManager
         return _toolWindowType == type;
     }
 
-    bool isToolActive(Ui::WindowType type, Ui::WindowNumber_t number)
+    bool isToolActive(Ui::WindowType type, Ui::WindowIdentity number)
     {
         if (!isToolActive(type))
         {
             return false;
         }
 
-        return _toolWindowNumber == number;
+        return _toolWindowIdentity == number;
     }
 
-    bool isToolActive(Ui::WindowType type, Ui::WindowNumber_t number, int16_t widgetIndex)
+    bool isToolActive(Ui::WindowType type, Ui::WindowIdentity number, int16_t widgetIndex)
     {
         if (!isToolActive(type, number))
         {
@@ -62,7 +62,7 @@ namespace OpenLoco::ToolManager
     {
         if (Input::hasFlag(Input::Flags::toolActive))
         {
-            if (w.type == _toolWindowType && w.number == _toolWindowNumber && widgetIndex == _toolWidgetIndex)
+            if (w.type == _toolWindowType && w.identity == _toolWindowIdentity && widgetIndex == _toolWidgetIndex)
             {
                 toolCancel();
                 return false;
@@ -77,7 +77,7 @@ namespace OpenLoco::ToolManager
         Input::resetFlag(Input::Flags::flag6);
         ToolManager::setToolCursor(cursorId);
         ToolManager::setToolWindowType(w.type);
-        ToolManager::setToolWindowNumber(w.number);
+        ToolManager::setToolWindowIdentity(w.identity);
         ToolManager::setToolWidgetIndex(widgetIndex);
         return true;
     }
@@ -97,10 +97,10 @@ namespace OpenLoco::ToolManager
             if (ToolManager::getToolWidgetIndex() >= 0)
             {
                 // Invalidate tool widget
-                Ui::WindowManager::invalidateWidget(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber(), ToolManager::getToolWidgetIndex());
+                Ui::WindowManager::invalidateWidget(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity(), ToolManager::getToolWidgetIndex());
 
                 // Abort tool event
-                Window* w = Ui::WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber());
+                Window* w = Ui::WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity());
                 if (w != nullptr)
                 {
                     // TODO: Handle widget ids properly for tools.
@@ -110,7 +110,7 @@ namespace OpenLoco::ToolManager
         }
     }
 
-    void toolCancel(Ui::WindowType type, Ui::WindowNumber_t number)
+    void toolCancel(Ui::WindowType type, Ui::WindowIdentity number)
     {
         if (!isToolActive(type, number))
         {
@@ -120,13 +120,13 @@ namespace OpenLoco::ToolManager
         toolCancel();
     }
 
-    Ui::WindowNumber_t getToolWindowNumber()
+    Ui::WindowIdentity getToolWindowIdentity()
     {
-        return _toolWindowNumber;
+        return _toolWindowIdentity;
     }
-    void setToolWindowNumber(Ui::WindowNumber_t toolWindowNumber)
+    void setToolWindowIdentity(Ui::WindowIdentity toolWindowIdentity)
     {
-        _toolWindowNumber = toolWindowNumber;
+        _toolWindowIdentity = toolWindowIdentity;
     }
 
     Ui::WindowType getToolWindowType()

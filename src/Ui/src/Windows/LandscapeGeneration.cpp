@@ -239,7 +239,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
         {
             window.frameNo++;
             window.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::landscapeGeneration, window.number, window.currentTab + widx::tab_options);
+            WindowManager::invalidateWidget(WindowType::landscapeGeneration, window.identity, window.currentTab + widx::tab_options);
         }
     }
 
@@ -553,7 +553,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
 
         // Start of 0x0043DAEA
         self.setWidgets(Options::widgets);
-        self.number = 0;
+        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.rowHover = -1;
@@ -1786,7 +1786,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
         // 0x0043DC98
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }

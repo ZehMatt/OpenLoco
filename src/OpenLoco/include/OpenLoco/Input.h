@@ -76,21 +76,21 @@ namespace OpenLoco::Input
     Ui::Point getMouseLocation();
     Ui::Point getMouseLocation2();
     bool isHovering(Ui::WindowType);
-    bool isHovering(Ui::WindowType, Ui::WindowNumber_t);
-    bool isHovering(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t widgetIndex);
+    bool isHovering(Ui::WindowType, Ui::WindowIdentity);
+    bool isHovering(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t widgetIndex);
     Ui::WidgetIndex_t getHoveredWidgetIndex();
 
-    bool isDropdownActive(Ui::WindowType type, Ui::WindowNumber_t number);
-    bool isDropdownActive(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t index);
+    bool isDropdownActive(Ui::WindowType type, Ui::WindowIdentity number);
+    bool isDropdownActive(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t index);
 
-    bool isPressed(Ui::WindowType type, Ui::WindowNumber_t number);
-    bool isPressed(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t index);
+    bool isPressed(Ui::WindowType type, Ui::WindowIdentity number);
+    bool isPressed(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t index);
     Ui::WidgetIndex_t getPressedWidgetIndex();
     void setPressedWidgetIndex(Ui::WidgetIndex_t index);
 
-    bool isFocused(Ui::WindowType type, Ui::WindowNumber_t number);
-    bool isFocused(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t index);
-    void setFocus(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t index);
+    bool isFocused(Ui::WindowType type, Ui::WindowIdentity number);
+    bool isFocused(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t index);
+    void setFocus(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t index);
     void resetFocus();
 
     void updateCursorPosition();
@@ -149,8 +149,8 @@ namespace OpenLoco::Input
     Ui::WindowType getPressedWindowType();
     void setPressedWindowType(Ui::WindowType wndType);
 
-    Ui::WindowNumber_t getPressedWindowNumber();
-    void setPressedWindowNumber(Ui::WindowNumber_t wndNumber);
+    Ui::WindowIdentity getPressedWindowIdentity();
+    void setPressedWindowIdentity(Ui::WindowIdentity wndNumber);
 
     bool hasPendingMouseInputUpdate();
     void clearPendingMouseInputUpdate();

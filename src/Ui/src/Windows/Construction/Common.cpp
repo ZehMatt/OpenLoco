@@ -894,7 +894,7 @@ namespace OpenLoco::Ui::Windows::Construction
             cState.modCost = GameCommands::kFailure;
             cState.byte_1136076 = 0;
 
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
@@ -1230,9 +1230,9 @@ namespace OpenLoco::Ui::Windows::Construction
         {
             self.frameNo++;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::construction, self.number, self.currentTab + Common::widx::tab_construction);
+            WindowManager::invalidateWidget(WindowType::construction, self.identity, self.currentTab + Common::widx::tab_construction);
 
-            if (ToolManager::isToolActive(WindowType::construction, self.number))
+            if (ToolManager::isToolActive(WindowType::construction, self.identity))
             {
                 return;
             }
@@ -1250,7 +1250,7 @@ namespace OpenLoco::Ui::Windows::Construction
         {
             if (SceneManager::isNetworkHost())
             {
-                auto window = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber());
+                auto window = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity());
                 if (window != nullptr)
                 {
                     ToolManager::toolCancel();

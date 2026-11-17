@@ -8,8 +8,8 @@ namespace OpenLoco::Ui::ToolTip
     void setWindowType(WindowType wndType);
     WindowType getWindowType();
 
-    void setWindowNumber(WindowNumber_t wndNumber);
-    WindowNumber_t getWindowNumber();
+    void setWindowIdentity(WindowIdentity wndNumber);
+    WindowIdentity getWindowIdentity();
 
     void setWidgetIndex(WidgetIndex_t widx);
     WidgetIndex_t getWidgetIndex();

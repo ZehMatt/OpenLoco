@@ -130,7 +130,7 @@ namespace OpenLoco::Ui::Windows::StationList
 
         for (auto& station : StationManager::stations())
         {
-            if (station.owner != CompanyId(self.number))
+            if (station.owner != CompanyId(self.identity))
             {
                 continue;
             }
@@ -280,7 +280,7 @@ namespace OpenLoco::Ui::Windows::StationList
         Window* window = WindowManager::bringToFront(WindowType::stationList, enumValue(companyId));
         if (window != nullptr)
         {
-            if (ToolManager::isToolActive(window->type, window->number))
+            if (ToolManager::isToolActive(window->type, window->identity))
             {
                 ToolManager::toolCancel();
             }
@@ -298,7 +298,7 @@ namespace OpenLoco::Ui::Windows::StationList
                 WindowFlags::lighterFrame,
                 getEvents());
 
-            window->number = enumValue(companyId);
+            window->identity = enumValue(companyId);
             window->callOnOpen();
         }
 
@@ -356,7 +356,7 @@ namespace OpenLoco::Ui::Windows::StationList
 
         {
             // Set company name
-            auto company = CompanyManager::get(CompanyId(window.number));
+            auto company = CompanyManager::get(CompanyId(window.identity));
             auto args = FormatArguments(window.widgets[widx::caption].textArgs);
             args.push(company->name);
         }
@@ -534,7 +534,7 @@ namespace OpenLoco::Ui::Windows::StationList
     static void drawTabs(Ui::Window& self, Gfx::DrawingContext& drawingCtx)
     {
         auto skin = ObjectManager::get<InterfaceSkinObject>();
-        auto companyColour = CompanyManager::getCompanyColour(CompanyId(self.number));
+        auto companyColour = CompanyManager::getCompanyColour(CompanyId(self.identity));
 
         for (const auto& tab : tabInformationByType)
         {
@@ -551,7 +551,7 @@ namespace OpenLoco::Ui::Windows::StationList
         drawTabs(self, drawingCtx);
 
         // Draw company owner image.
-        auto company = CompanyManager::get(CompanyId(self.number));
+        auto company = CompanyManager::get(CompanyId(self.identity));
         auto competitor = ObjectManager::get<CompetitorObject>(company->competitorId);
         uint32_t image = Gfx::recolour(competitor->images[enumValue(company->ownerEmotion)], company->mainColours.primary);
         uint16_t x = self.widgets[widx::company_select].left + 1;
@@ -588,7 +588,7 @@ namespace OpenLoco::Ui::Windows::StationList
             return;
         }
 
-        window.number = enumValue(companyId);
+        window.identity = enumValue(companyId);
         window.owner = companyId;
         window.sortMode = 0;
         window.rowCount = 0;
@@ -628,7 +628,7 @@ namespace OpenLoco::Ui::Windows::StationList
             case Widx::kTabAirports:
             case Widx::kTabShipPorts:
             {
-                if (ToolManager::isToolActive(window.type, window.number))
+                if (ToolManager::isToolActive(window.type, window.identity))
                 {
                     ToolManager::toolCancel();
                 }
@@ -718,7 +718,7 @@ namespace OpenLoco::Ui::Windows::StationList
         window.frameNo++;
 
         window.callPrepareDraw();
-        WindowManager::invalidateWidget(WindowType::stationList, window.number, window.currentTab + 4);
+        WindowManager::invalidateWidget(WindowType::stationList, window.identity, window.currentTab + 4);
 
         sortStationList(window);
     }
@@ -739,7 +739,7 @@ namespace OpenLoco::Ui::Windows::StationList
 
     static void onOpen(Window& self)
     {
-        self.owner = CompanyId(self.number);
+        self.owner = CompanyId(self.identity);
         self.currentTab = 0;
         self.frameNo = 0;
         self.sortMode = 0;

@@ -25,7 +25,7 @@
 namespace OpenLoco::Ui::Windows::TextInput
 {
     static int16_t _callingWidget;
-    static WindowNumber_t _callingWindowNumber;
+    static WindowIdentity _callingWindowIdentity;
     static WindowType _callingWindowType;
 
     static FormatArgumentsBuffer _formatArgs;
@@ -84,7 +84,7 @@ namespace OpenLoco::Ui::Windows::TextInput
         _message = message;
 
         _callingWindowType = caller.type;
-        _callingWindowNumber = caller.number;
+        _callingWindowIdentity = caller.identity;
         _callingWidget = callingWidget;
 
         // Close any previous text input window
@@ -105,7 +105,7 @@ namespace OpenLoco::Ui::Windows::TextInput
         inputSession = Ui::TextInput::InputSession(temp, inputSize);
         inputSession.calculateTextOffset(window->widgets[widx::input].width() - 2);
 
-        caller = *WindowManager::find(_callingWindowType, _callingWindowNumber);
+        caller = *WindowManager::find(_callingWindowType, _callingWindowIdentity);
 
         window->setColour(WindowColour::primary, caller.getColour(WindowColour::primary));
         window->setColour(WindowColour::secondary, caller.getColour(WindowColour::secondary));
@@ -135,7 +135,7 @@ namespace OpenLoco::Ui::Windows::TextInput
         }
 
         // Focus the textbox element
-        Input::setFocus(window->type, window->number, widx::input);
+        Input::setFocus(window->type, window->identity, widx::input);
     }
 
     /**
@@ -144,7 +144,7 @@ namespace OpenLoco::Ui::Windows::TextInput
      * @param type @<cl>
      * @param number @<dx>
      */
-    void sub_4CE6C9(WindowType type, WindowNumber_t number)
+    void sub_4CE6C9(WindowType type, WindowIdentity number)
     {
         auto window = WindowManager::find(WindowType::textInput, 0);
         if (window == nullptr)
@@ -152,7 +152,7 @@ namespace OpenLoco::Ui::Windows::TextInput
             return;
         }
 
-        if (_callingWindowNumber == number && _callingWindowType == type)
+        if (_callingWindowIdentity == number && _callingWindowType == type)
         {
             cancel();
         }
@@ -177,7 +177,7 @@ namespace OpenLoco::Ui::Windows::TextInput
             return;
         }
 
-        window = WindowManager::find(_callingWindowType, _callingWindowNumber);
+        window = WindowManager::find(_callingWindowType, _callingWindowIdentity);
         if (window == nullptr)
         {
             cancel();
@@ -243,7 +243,7 @@ namespace OpenLoco::Ui::Windows::TextInput
                 strncpy(drawnBuffer, inputSession.buffer.c_str(), inputSession.cursorPosition);
                 drawnBuffer[inputSession.cursorPosition] = '\0';
 
-                if (Input::isFocused(window.type, window.number, widx::input))
+                if (Input::isFocused(window.type, window.identity, widx::input))
                 {
                     auto width = tr.getStringWidth(drawnBuffer);
                     auto cursorPos = Point(inputSession.xOffset + width, 1);
@@ -265,7 +265,7 @@ namespace OpenLoco::Ui::Windows::TextInput
                 break;
             case Widx::kOk:
                 inputSession.sanitizeInput();
-                auto caller = WindowManager::find(_callingWindowType, _callingWindowNumber);
+                auto caller = WindowManager::find(_callingWindowType, _callingWindowIdentity);
                 if (caller != nullptr)
                 {
                     caller->callTextInput(_callingWidget, caller->widgets[_callingWidget].id, inputSession.buffer.c_str());
@@ -298,7 +298,7 @@ namespace OpenLoco::Ui::Windows::TextInput
             w.callOnMouseUp(widx::close, w.widgets[widx::close].id);
             return true;
         }
-        else if (!Input::isFocused(w.type, w.number, widx::input) || !inputSession.handleInput(charCode, keyCode))
+        else if (!Input::isFocused(w.type, w.identity, widx::input) || !inputSession.handleInput(charCode, keyCode))
         {
             return false;
         }

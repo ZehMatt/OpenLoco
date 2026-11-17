@@ -89,7 +89,7 @@ namespace OpenLoco::GameCommands
 
     static void invalidateWindow(EntityId headId)
     {
-        Ui::WindowManager::invalidate(Ui::WindowType::vehicle, static_cast<Ui::WindowNumber_t>(headId));
+        Ui::WindowManager::invalidate(Ui::WindowType::vehicle, static_cast<Ui::WindowIdentity>(headId));
     }
 
     // 0x004B6AEE

@@ -2042,22 +2042,22 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
     {
         self.frameNo++;
         self.callPrepareDraw();
-        WindowManager::invalidate(WindowType::construction, self.number);
+        WindowManager::invalidate(WindowType::construction, self.identity);
 
         auto& cState = getConstructionState();
 
         if (cState.constructionHover)
         {
-            if (!ToolManager::isToolActive(WindowType::construction, self.number, widx::construct)
-                && !ToolManager::isToolActive(WindowType::construction, self.number, widx::copy)
-                && !ToolManager::isToolActive(WindowType::construction, self.number, widx::paste))
+            if (!ToolManager::isToolActive(WindowType::construction, self.identity, widx::construct)
+                && !ToolManager::isToolActive(WindowType::construction, self.identity, widx::copy)
+                && !ToolManager::isToolActive(WindowType::construction, self.identity, widx::paste))
             {
                 WindowManager::close(&self);
             }
         }
         if (!cState.constructionHover)
         {
-            if (ToolManager::isToolActive(WindowType::construction, self.number))
+            if (ToolManager::isToolActive(WindowType::construction, self.identity))
             {
                 ToolManager::toolCancel();
             }

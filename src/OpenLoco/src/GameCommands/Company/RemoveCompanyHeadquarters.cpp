@@ -62,7 +62,7 @@ namespace OpenLoco::GameCommands
         {
             auto* company = CompanyManager::get(targetCompanyId);
             company->headquartersX = -1;
-            Ui::WindowManager::invalidate(Ui::WindowType::company, Ui::WindowNumber_t(targetCompanyId));
+            Ui::WindowManager::invalidate(Ui::WindowType::company, Ui::WindowIdentity(targetCompanyId));
         }
 
         if (hasFlags(flags, Flags::apply) && !hasFlags(flags, Flags::aiAllocated | Flags::ghost))

@@ -93,7 +93,7 @@ namespace OpenLoco::Input
                 continue;
             }
 
-            auto t = EntityManager::get<Vehicles::VehicleBase>(EntityId(w->number));
+            auto t = EntityManager::get<Vehicles::VehicleBase>(EntityId(w->identity));
             if (t == nullptr)
             {
                 continue;
@@ -110,7 +110,7 @@ namespace OpenLoco::Input
             }
 
             GameCommands::VehicleApplyShuntCheatArgs args;
-            args.head = EntityId(w->number);
+            args.head = EntityId(w->identity);
             GameCommands::doCommand(args, GameCommands::Flags::apply);
             Audio::playSound(Audio::SoundId::clickPress, Audio::ChannelId::ui, Ui::width() / 2);
 

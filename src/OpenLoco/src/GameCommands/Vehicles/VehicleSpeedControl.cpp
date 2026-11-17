@@ -41,7 +41,7 @@ namespace OpenLoco::GameCommands
             }
         }
 
-        Ui::WindowManager::invalidate(Ui::WindowType::vehicle, static_cast<Ui::WindowNumber_t>(args.head));
+        Ui::WindowManager::invalidate(Ui::WindowType::vehicle, static_cast<Ui::WindowIdentity>(args.head));
         return 0;
     }
 

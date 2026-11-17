@@ -349,7 +349,7 @@ namespace OpenLoco::GameCommands
             auto companyId = GameCommands::getUpdatingCompanyId();
             auto* company = CompanyManager::get(companyId);
             company->jailStatus = 30;
-            Ui::WindowManager::invalidate(Ui::WindowType::company, static_cast<Ui::WindowNumber_t>(companyId));
+            Ui::WindowManager::invalidate(Ui::WindowType::company, static_cast<Ui::WindowIdentity>(companyId));
             Ui::WindowManager::invalidate(Ui::WindowType::news);
             Ui::WindowManager::invalidate(static_cast<Ui::WindowType>(0x2E));
             MessageManager::post(MessageType::companyCheated, CompanyId::null, enumValue(companyId), 0xFFFF);

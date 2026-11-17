@@ -1432,7 +1432,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
             uint32_t bg_image = Gfx::recolour(interface->img + InterfaceSkin::ImageIds::toolbar_empty_transparent, self.getColour(WindowColour::tertiary).c());
 
             y--;
-            if (Input::isDropdownActive(Ui::WindowType::topToolbar, self.number, widx::railroad_menu))
+            if (Input::isDropdownActive(Ui::WindowType::topToolbar, self.identity, widx::railroad_menu))
             {
                 y++;
                 bg_image++;
@@ -1463,7 +1463,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
             uint32_t bg_image = Gfx::recolour(interface->img + InterfaceSkin::ImageIds::toolbar_empty_transparent, self.getColour(WindowColour::quaternary).c());
 
             y--;
-            if (Input::isDropdownActive(Ui::WindowType::topToolbar, self.number, widx::vehicles_menu))
+            if (Input::isDropdownActive(Ui::WindowType::topToolbar, self.identity, widx::vehicles_menu))
             {
                 y++;
                 bg_image++;
@@ -1493,7 +1493,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
             auto interface = ObjectManager::get<InterfaceSkinObject>();
             uint32_t fg_image = Gfx::recolour(interface->img + kBuildVehicleImages[enumValue(getGameState().defaultBuildVehicleType)], companyColour);
 
-            if (Input::isDropdownActive(Ui::WindowType::topToolbar, self.number, widx::build_vehicles_menu))
+            if (Input::isDropdownActive(Ui::WindowType::topToolbar, self.identity, widx::build_vehicles_menu))
             {
                 fg_image++;
             }
@@ -1536,7 +1536,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
             auto interface = ObjectManager::get<InterfaceSkinObject>();
             uint32_t bgImage = Gfx::recolour(interface->img + InterfaceSkin::ImageIds::toolbar_empty_transparent, self.getColour(WindowColour::tertiary).c());
 
-            if (Input::isDropdownActive(Ui::WindowType::topToolbar, self.number, widx::road_menu))
+            if (Input::isDropdownActive(Ui::WindowType::topToolbar, self.identity, widx::road_menu))
             {
                 y++;
                 bgImage++;

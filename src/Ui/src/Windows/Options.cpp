@@ -468,7 +468,7 @@ namespace OpenLoco::Ui::Windows::Options
             if (drawingEngine.setVSync(config.display.vsync))
             {
                 Config::write();
-                WindowManager::invalidateWidget(self.type, self.number, widx::frame_limit);
+                WindowManager::invalidateWidget(self.type, self.identity, widx::frame_limit);
             }
         }
 
@@ -524,7 +524,7 @@ namespace OpenLoco::Ui::Windows::Options
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
+            WindowManager::invalidateWidget(self.type, self.identity, self.currentTab + 4);
         }
 
         static void applyScreenModeRestrictions(Window& self)
@@ -936,7 +936,7 @@ namespace OpenLoco::Ui::Windows::Options
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
+            WindowManager::invalidateWidget(self.type, self.identity, self.currentTab + 4);
         }
 
         // 0x004BFA04
@@ -1268,7 +1268,7 @@ namespace OpenLoco::Ui::Windows::Options
                     Audio::playMusic(Environment::PathId::css5, config.audio.mainVolume, true);
                 }
 
-                WindowManager::invalidateWidget(self.type, self.number, widx::audio_device);
+                WindowManager::invalidateWidget(self.type, self.identity, widx::audio_device);
             }
         }
 
@@ -1391,7 +1391,7 @@ namespace OpenLoco::Ui::Windows::Options
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
+            WindowManager::invalidateWidget(self.type, self.identity, self.currentTab + 4);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -1872,7 +1872,7 @@ namespace OpenLoco::Ui::Windows::Options
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
+            WindowManager::invalidateWidget(self.type, self.identity, self.currentTab + 4);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -2062,7 +2062,7 @@ namespace OpenLoco::Ui::Windows::Options
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
+            WindowManager::invalidateWidget(self.type, self.identity, self.currentTab + 4);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -2420,7 +2420,7 @@ namespace OpenLoco::Ui::Windows::Options
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
+            WindowManager::invalidateWidget(self.type, self.identity, self.currentTab + 4);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -2717,12 +2717,12 @@ namespace OpenLoco::Ui::Windows::Options
 
                 case Widx::kDisableVehicleLoadPenalty:
                     Config::get().disableVehicleLoadPenaltyCheat = !Config::get().disableVehicleLoadPenaltyCheat;
-                    WindowManager::invalidateWidget(self.type, self.number, widx::disable_vehicle_load_penalty);
+                    WindowManager::invalidateWidget(self.type, self.identity, widx::disable_vehicle_load_penalty);
                     break;
 
                 case Widx::kDisableStationSizeLimit:
                     Config::get().disableStationSizeLimit ^= true;
-                    WindowManager::invalidateWidget(self.type, self.number, widx::disableStationSizeLimit);
+                    WindowManager::invalidateWidget(self.type, self.identity, widx::disableStationSizeLimit);
                     break;
 
                 case Widx::kDisableAICompanies:
@@ -2820,7 +2820,7 @@ namespace OpenLoco::Ui::Windows::Options
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
+            WindowManager::invalidateWidget(self.type, self.identity, self.currentTab + 4);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -2874,7 +2874,7 @@ namespace OpenLoco::Ui::Windows::Options
         self.y = std::max(28, (Ui::height() / 2) - (Display::kWindowSize.height / 2));
 
         self.setWidgets(Display::_widgets);
-        self.number = 0;
+        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.rowHover = -1;
@@ -2950,9 +2950,9 @@ namespace OpenLoco::Ui::Windows::Options
     // 0x004BFC11
     static void tabOnMouseUp(Window& self, WidgetIndex_t wi)
     {
-        ToolManager::toolCancel(self.type, self.number);
+        ToolManager::toolCancel(self.type, self.identity);
 
-        TextInput::sub_4CE6C9(self.type, self.number);
+        TextInput::sub_4CE6C9(self.type, self.identity);
         self.currentTab = wi - Common::widx::tab_display;
         self.frameNo = 0;
         self.flags &= ~(WindowFlags::maximised);

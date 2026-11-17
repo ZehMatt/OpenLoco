@@ -1241,13 +1241,13 @@ namespace OpenLoco::Ui
         }
 
         uint64_t tool_widget = 0;
-        if (ToolManager::isToolActive(this->type, this->number))
+        if (ToolManager::isToolActive(this->type, this->identity))
         {
             tool_widget = 1ULL << ToolManager::getToolWidgetIndex();
         }
 
         uint64_t hovered_widget = 0;
-        if (Input::isHovering(this->type, this->number))
+        if (Input::isHovering(this->type, this->identity))
         {
             hovered_widget = 1ULL << Input::getHoveredWidgetIndex();
         }

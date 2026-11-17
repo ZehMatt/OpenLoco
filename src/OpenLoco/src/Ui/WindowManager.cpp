@@ -63,7 +63,7 @@ namespace OpenLoco::Ui::WindowManager
     {
         WindowMessage message;
         WindowType type;
-        WindowNumber_t number;
+        WindowIdentity number;
     };
 
     static constexpr size_t kNumWindowTypes = std::numeric_limits<std::underlying_type_t<WindowType>>::max() + 1;
@@ -129,7 +129,7 @@ namespace OpenLoco::Ui::WindowManager
         }
     }
 
-    static void handleOpenMessage(WindowType type, WindowNumber_t number)
+    static void handleOpenMessage(WindowType type, WindowIdentity number)
     {
         if (bringToFront(type, number) != nullptr)
         {
@@ -149,7 +149,7 @@ namespace OpenLoco::Ui::WindowManager
             return;
         }
 
-        window->number = number;
+        window->identity = number;
         window->callOnOpen();
 
         window = find(type, number);
@@ -265,10 +265,10 @@ namespace OpenLoco::Ui::WindowManager
     }
 
     // 0x004C9B56
-    Window* find(WindowType type, WindowNumber_t number)
+    Window* find(WindowType type, WindowIdentity number)
     {
         return findImpl([type, number](auto&& w) {
-            return w.type == type && w.number == number;
+            return w.type == type && w.identity == number;
         });
     }
 
@@ -387,7 +387,7 @@ namespace OpenLoco::Ui::WindowManager
     }
 
     // 0x004CB966
-    void invalidate(WindowType type, WindowNumber_t number)
+    void invalidate(WindowType type, WindowIdentity number)
     {
         for (auto& w : _windows)
         {
@@ -396,7 +396,7 @@ namespace OpenLoco::Ui::WindowManager
                 continue;
             }
 
-            if (w.number != number)
+            if (w.identity != number)
             {
                 continue;
             }
@@ -406,7 +406,7 @@ namespace OpenLoco::Ui::WindowManager
     }
 
     // 0x004CB966
-    void invalidateWidget(WindowType type, WindowNumber_t number, WidgetIndex_t widgetIndex)
+    void invalidateWidget(WindowType type, WindowIdentity number, WidgetIndex_t widgetIndex)
     {
         for (auto&& w : _windows)
         {
@@ -415,7 +415,7 @@ namespace OpenLoco::Ui::WindowManager
                 continue;
             }
 
-            if (w.number != number)
+            if (w.identity != number)
             {
                 continue;
             }
@@ -464,7 +464,7 @@ namespace OpenLoco::Ui::WindowManager
     }
 
     // 0x004CC692
-    void close(WindowType type, WindowNumber_t id)
+    void close(WindowType type, WindowIdentity id)
     {
         auto window = find(type, id);
         if (window != nullptr)
@@ -512,7 +512,7 @@ namespace OpenLoco::Ui::WindowManager
     }
 
     // 0x004CD3A9
-    Window* bringToFront(WindowType type, WindowNumber_t id)
+    Window* bringToFront(WindowType type, WindowIdentity id)
     {
         auto window = find(type, id);
         if (window == nullptr)
@@ -989,12 +989,12 @@ namespace OpenLoco::Ui::WindowManager
         _windowTypes[enumValue(type)] = WindowTypeRegistration{ &events, size, flags };
     }
 
-    void postMessage(WindowMessage message, WindowType type, WindowNumber_t number)
+    void postMessage(WindowMessage message, WindowType type, WindowIdentity number)
     {
         _messageQueue.push_back(QueuedWindowMessage{ message, type, number });
     }
 
-    void open(WindowType type, WindowNumber_t number)
+    void open(WindowType type, WindowIdentity number)
     {
         postMessage(WindowMessage::open, type, number);
     }
@@ -1017,7 +1017,7 @@ namespace OpenLoco::Ui::WindowManager
         // Make a copy of the window class and number in case
         // the window order is changed by the close event.
         auto type = window->type;
-        uint16_t number = window->number;
+        uint16_t number = window->identity;
 
         window->callClose();
 
@@ -1156,7 +1156,7 @@ namespace OpenLoco::Ui::WindowManager
     }
 
     // 0x004B93A5
-    void invalidateOrderPageByVehicleNumber(WindowNumber_t number)
+    void invalidateOrderPageByVehicleNumber(WindowIdentity number)
     {
         for (auto& w : _windows)
         {
@@ -1165,7 +1165,7 @@ namespace OpenLoco::Ui::WindowManager
                 continue;
             }
 
-            if (w.number != number)
+            if (w.identity != number)
             {
                 continue;
             }
@@ -1239,7 +1239,7 @@ namespace OpenLoco::Ui::WindowManager
         }
 
         Ui::ScrollView::updateThumbs(window, widgetIndex);
-        invalidateWidget(window.type, window.number, widgetIndex);
+        invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     static bool isStepperGroup(Window& w, WidgetIndex_t index, WidgetType buttonType)

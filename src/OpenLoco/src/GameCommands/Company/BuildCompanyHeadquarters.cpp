@@ -58,7 +58,7 @@ namespace OpenLoco::GameCommands
             company->headquartersX = args.pos.x;
             company->headquartersY = args.pos.y;
             company->headquartersZ = args.pos.z / World::kSmallZStep;
-            Ui::WindowManager::invalidate(Ui::WindowType::company, Ui::WindowNumber_t(targetCompanyId));
+            Ui::WindowManager::invalidate(Ui::WindowType::company, Ui::WindowIdentity(targetCompanyId));
         }
 
         if (hasFlags(flags, Flags::apply) && !hasFlags(flags, Flags::aiAllocated | Flags::ghost))

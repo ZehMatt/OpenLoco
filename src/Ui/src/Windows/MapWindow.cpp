@@ -1122,7 +1122,7 @@ namespace OpenLoco::Ui::Windows::MapWindow
         self.frameNo++;
         self.callPrepareDraw();
 
-        WindowManager::invalidateWidget(WindowType::map, self.number, self.currentTab + widx::tabOverall);
+        WindowManager::invalidateWidget(WindowType::map, self.identity, self.currentTab + widx::tabOverall);
 
         mapFrameNumber++;
 

@@ -680,7 +680,7 @@ namespace OpenLoco::StationManager
     // 0x0048F7D1
     void deallocateStation(const StationId stationId)
     {
-        WindowManager::close(WindowType::station, WindowNumber_t(stationId));
+        WindowManager::close(WindowType::station, WindowIdentity(stationId));
 
         auto station = get(stationId);
         if (station == nullptr)
@@ -694,7 +694,7 @@ namespace OpenLoco::StationManager
             if (town != nullptr)
             {
                 town->numStations--;
-                WindowManager::invalidate(WindowType::town, WindowNumber_t(station->town));
+                WindowManager::invalidate(WindowType::town, WindowIdentity(station->town));
             }
         }
 

@@ -442,7 +442,7 @@ namespace OpenLoco::Ui::Windows::Terraform
             self.frameNo++;
 
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::terraform, self.number, self.currentTab + Common::widx::tab_clear_area);
+            WindowManager::invalidateWidget(WindowType::terraform, self.identity, self.currentTab + Common::widx::tab_clear_area);
         }
 
         // 0x004BBEDF
@@ -914,7 +914,7 @@ namespace OpenLoco::Ui::Windows::Terraform
 
     static void onOpen(Window& self)
     {
-        self.number = 0;
+        self.identity = 0;
         self.currentTab = Common::widx::tab_plant_trees - Common::widx::tab_clear_area;
         self.frameNo = 0;
         _terraformGhostPlacedFlags = Common::GhostPlacedFlags::none;
@@ -2437,7 +2437,7 @@ namespace OpenLoco::Ui::Windows::Terraform
             self.frameNo++;
 
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::terraform, self.number, self.currentTab + Common::widx::tab_clear_area);
+            WindowManager::invalidateWidget(WindowType::terraform, self.identity, self.currentTab + Common::widx::tab_clear_area);
         }
 
         // 0x004BC377
@@ -2789,7 +2789,7 @@ namespace OpenLoco::Ui::Windows::Terraform
 
             self.frameNo++;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::terraform, self.number, self.currentTab + Common::widx::tab_clear_area);
+            WindowManager::invalidateWidget(WindowType::terraform, self.identity, self.currentTab + Common::widx::tab_clear_area);
         }
 
         // 0x004BCD82
@@ -2878,7 +2878,7 @@ namespace OpenLoco::Ui::Windows::Terraform
         // 0x004BBB2B
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }

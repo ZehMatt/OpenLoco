@@ -1028,7 +1028,7 @@ namespace OpenLoco::CompanyManager
                 continue;
             }
 
-            auto* vehicle = EntityManager::get<Vehicles::VehicleBase>(EntityId(w->number));
+            auto* vehicle = EntityManager::get<Vehicles::VehicleBase>(EntityId(w->identity));
             if (vehicle == nullptr)
             {
                 continue;

@@ -170,7 +170,7 @@ namespace OpenLoco::Ui::Windows::Station
             self.widgets[widx::status_bar].right = self.width - 14;
 
             // Set station status
-            auto station = StationManager::get(StationId(self.number));
+            auto station = StationManager::get(StationId(self.identity));
             char* buffer = StringManager::getBufferString(StringIds::buffer_1250);
             station->getStatusString(buffer);
             FormatArguments args{ self.widgets[widx::status_bar].textArgs };
@@ -244,7 +244,7 @@ namespace OpenLoco::Ui::Windows::Station
             self.callPrepareDraw();
 
             // Figure out the station's position on the map.
-            auto station = StationManager::get(StationId(self.number));
+            auto station = StationManager::get(StationId(self.identity));
 
             // Compute views.
 
@@ -325,7 +325,7 @@ namespace OpenLoco::Ui::Windows::Station
 
     static void onOpen(Window& self)
     {
-        auto station = StationManager::get(StationId(self.number));
+        auto station = StationManager::get(StationId(self.identity));
         self.owner = station->owner;
 
         self.setSizeBounds(Common::kMinWindowSize, Common::kMaxWindowSize);
@@ -355,7 +355,7 @@ namespace OpenLoco::Ui::Windows::Station
         auto window = WindowManager::bringToFront(WindowType::station, enumValue(stationId));
         if (window != nullptr)
         {
-            if (ToolManager::isToolActive(window->type, window->number))
+            if (ToolManager::isToolActive(window->type, window->identity))
             {
                 ToolManager::toolCancel();
             }
@@ -368,7 +368,7 @@ namespace OpenLoco::Ui::Windows::Station
             // 0x0048F29F start
             const WindowFlags newFlags = WindowFlags::resizable | WindowFlags::lighterFrame;
             window = WindowManager::createWindow(WindowType::station, Station::kWindowSize, newFlags, Station::getEvents());
-            window->number = enumValue(stationId);
+            window->identity = enumValue(stationId);
 
             window->callOnOpen();
         }
@@ -437,7 +437,7 @@ namespace OpenLoco::Ui::Windows::Station
             Widget::leftAlignTabs(self, Common::widx::tab_station, Common::widx::tab_cargo_ratings);
 
             self.activatedWidgets &= ~(1 << widx::station_catchment);
-            if (StationId(self.number) == _lastSelectedStation)
+            if (StationId(self.identity) == _lastSelectedStation)
             {
                 self.activatedWidgets |= (1 << widx::station_catchment);
             }
@@ -455,7 +455,7 @@ namespace OpenLoco::Ui::Windows::Station
             auto labelWidth = tr.getStringWidth(acceptedLabel);
             auto origin = self.widgets[widx::status_bar].position() + Point{ labelWidth + 2, -1 };
 
-            auto station = StationManager::get(StationId(self.number));
+            auto station = StationManager::get(StationId(self.identity));
             uint8_t cargoTypeCount = 0;
 
             for (uint32_t cargoId = 0; cargoId < kMaxCargoStats; cargoId++)
@@ -488,13 +488,13 @@ namespace OpenLoco::Ui::Windows::Station
             {
                 case Widx::kStationCatchment:
                 {
-                    StationId windowNumber = StationId(self.number);
-                    if (windowNumber == _lastSelectedStation)
+                    StationId identity = StationId(self.identity);
+                    if (identity == _lastSelectedStation)
                     {
-                        windowNumber = StationId::null;
+                        identity = StationId::null;
                     }
 
-                    showStationCatchment(windowNumber);
+                    showStationCatchment(identity);
                     return;
                 }
             }
@@ -513,14 +513,14 @@ namespace OpenLoco::Ui::Windows::Station
         // 0x0048EB64
         static void getScrollSize(Window& self, [[maybe_unused]] uint32_t scrollIndex, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
         {
-            auto station = StationManager::get(StationId(self.number));
+            auto station = StationManager::get(StationId(self.identity));
             scrollHeight = 0;
             for (const auto& cargoStats : station->cargoStats)
             {
                 if (cargoStats.quantity != 0)
                 {
                     scrollHeight += 12;
-                    if (cargoStats.origin != StationId(self.number))
+                    if (cargoStats.origin != StationId(self.identity))
                     {
                         scrollHeight += 10;
                     }
@@ -551,7 +551,7 @@ namespace OpenLoco::Ui::Windows::Station
 
                 // Find out which cargo icon we must be pointing at, if any
                 const auto cargoPointedAt = (relPos.x - labelWidth) / 12;
-                auto* station = StationManager::get(StationId(self.number));
+                auto* station = StationManager::get(StationId(self.identity));
                 auto cargoIndex = 0;
                 for (uint32_t cargoId = 0; cargoId < kMaxCargoStats; cargoId++)
                 {
@@ -585,7 +585,7 @@ namespace OpenLoco::Ui::Windows::Station
 
             drawingCtx.clear(Colours::getShade(self.getColour(WindowColour::secondary).c(), 4));
 
-            const auto station = StationManager::get(StationId(self.number));
+            const auto station = StationManager::get(StationId(self.identity));
             int16_t y = 1;
             auto cargoId = 0;
             for (const auto& cargoStats : station->cargoStats)
@@ -631,7 +631,7 @@ namespace OpenLoco::Ui::Windows::Station
                     args.push<uint32_t>(cargo.quantity);
 
                     auto cargoStr = StringIds::station_cargo;
-                    if (cargo.origin != StationId(self.number))
+                    if (cargo.origin != StationId(self.identity))
                     {
                         cargoStr = StringIds::station_cargo_en_route_start;
                     }
@@ -641,7 +641,7 @@ namespace OpenLoco::Ui::Windows::Station
                     y += 10;
                 }
 
-                if (cargo.origin != StationId(self.number))
+                if (cargo.origin != StationId(self.identity))
                 {
                     auto originStation = StationManager::get(cargo.origin);
                     FormatArguments args{};
@@ -676,7 +676,7 @@ namespace OpenLoco::Ui::Windows::Station
         // 0x0048EC21
         static void onClose(Window& self)
         {
-            if (StationId(self.number) == _lastSelectedStation)
+            if (StationId(self.identity) == _lastSelectedStation)
             {
                 showStationCatchment(StationId::null);
             }
@@ -759,7 +759,7 @@ namespace OpenLoco::Ui::Windows::Station
         // 0x0048EE4A
         static void getScrollSize(Window& self, [[maybe_unused]] uint32_t scrollIndex, [[maybe_unused]] int32_t& scrollWidth, int32_t& scrollHeight)
         {
-            auto station = StationManager::get(StationId(self.number));
+            auto station = StationManager::get(StationId(self.identity));
             scrollHeight = 0;
             for (uint8_t i = 0; i < 32; i++)
             {
@@ -797,7 +797,7 @@ namespace OpenLoco::Ui::Windows::Station
 
             drawingCtx.clear(Colours::getShade(self.getColour(WindowColour::secondary).c(), 4));
 
-            const auto station = StationManager::get(StationId(self.number));
+            const auto station = StationManager::get(StationId(self.identity));
             auto point = Point(0, 0);
             auto cargoId = 0;
             for (const auto& cargoStats : station->cargoStats)
@@ -926,7 +926,7 @@ namespace OpenLoco::Ui::Windows::Station
             auto currentVehicleType = getCurrentVehicleType(self);
             for (auto* vehicle : VehicleManager::VehicleList())
             {
-                if (!vehicleStopsAtActiveStation(vehicle, StationId(self.number)))
+                if (!vehicleStopsAtActiveStation(vehicle, StationId(self.identity)))
                 {
                     continue;
                 }
@@ -1345,7 +1345,7 @@ namespace OpenLoco::Ui::Windows::Station
             self.activatedWidgets |= (1ULL << widgetIndex);
 
             // Put station and town name in place.
-            auto* station = StationManager::get(StationId(self.number));
+            auto* station = StationManager::get(StationId(self.identity));
 
             auto args = FormatArguments(self.widgets[Common::widx::caption].textArgs);
             args.push(station->name);
@@ -1377,7 +1377,7 @@ namespace OpenLoco::Ui::Windows::Station
 
             GameCommands::RenameStationArgs args{};
 
-            args.stationId = StationId(self.number);
+            args.stationId = StationId(self.identity);
             args.nameBufferIndex = 1;
             std::memcpy(args.buffer, input, 36);
 
@@ -1397,13 +1397,13 @@ namespace OpenLoco::Ui::Windows::Station
         {
             self.frameNo++;
             self.callPrepareDraw();
-            WindowManager::invalidate(WindowType::station, self.number);
+            WindowManager::invalidate(WindowType::station, self.identity);
         }
 
         // 0x0048E5E7
         static void renameStationPrompt(Window& self, WidgetIndex_t widgetIndex)
         {
-            auto* station = StationManager::get(StationId(self.number));
+            auto* station = StationManager::get(StationId(self.identity));
             auto args = FormatArguments();
             args.push<int64_t>(0);
             args.push(station->name);
@@ -1420,18 +1420,18 @@ namespace OpenLoco::Ui::Windows::Station
         {
             if (widgetIndex != widx::tab_cargo)
             {
-                if (StationId(self.number) == _lastSelectedStation)
+                if (StationId(self.identity) == _lastSelectedStation)
                 {
                     showStationCatchment(StationId::null);
                 }
             }
 
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
 
-            TextInput::sub_4CE6C9(self.type, self.number);
+            TextInput::sub_4CE6C9(self.type, self.identity);
 
             self.currentTab = widgetIndex - widx::tab_station;
             self.frameNo = 0;
@@ -1465,7 +1465,7 @@ namespace OpenLoco::Ui::Windows::Station
         void drawTabs(Window& self, Gfx::DrawingContext& drawingCtx)
         {
             auto skin = ObjectManager::get<InterfaceSkinObject>();
-            auto station = StationManager::get(StationId(self.number));
+            auto station = StationManager::get(StationId(self.identity));
             auto companyColour = CompanyManager::getCompanyColour(station->owner);
 
             // Station tab
@@ -1620,7 +1620,7 @@ namespace OpenLoco::Ui::Windows::Station
         // 0x0048E32C
         static void enableRenameByCaption(Window& self)
         {
-            auto station = StationManager::get(StationId(self.number));
+            auto station = StationManager::get(StationId(self.identity));
             if (station->owner != CompanyId::null)
             {
                 if (CompanyManager::isPlayerCompany(station->owner))

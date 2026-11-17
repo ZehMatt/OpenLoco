@@ -313,7 +313,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
         self.x = Ui::width() - 366;
         self.y = 29;
 
-        self.number = 0;
+        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.rowHover = -1;
@@ -452,7 +452,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
                 {
                     Config::get().audio.playNewsSounds ^= 1;
                     Config::write();
-                    WindowManager::invalidateWidget(WindowType::messages, self.number, widgetIndex);
+                    WindowManager::invalidateWidget(WindowType::messages, self.identity, widgetIndex);
                     break;
                 }
             }
@@ -615,7 +615,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
         // 0x0042A716
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
@@ -679,7 +679,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
         {
             self.frameNo++;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::messages, self.number, self.currentTab + Common::widx::tab_messages);
+            WindowManager::invalidateWidget(WindowType::messages, self.identity, self.currentTab + Common::widx::tab_messages);
         }
     }
 }

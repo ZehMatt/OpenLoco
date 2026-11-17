@@ -45,7 +45,7 @@ namespace OpenLoco::Ui::ScrollView
         scrollArea.contentOffsetX = std::clamp<int16_t>(newOffset, 0, maxOffset);
 
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C8898
@@ -81,7 +81,7 @@ namespace OpenLoco::Ui::ScrollView
         scrollArea.contentOffsetY = std::clamp<int16_t>(newOffset, 0, maxOffset);
 
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C8CFD
@@ -120,7 +120,7 @@ namespace OpenLoco::Ui::ScrollView
         scrollArea.contentOffsetX = std::clamp<int16_t>(newOffset, 0, maxOffset);
 
         ScrollView::updateThumbs(window, dragWidgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, dragWidgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, dragWidgetIndex);
     }
 
     // 0x004C8E2E
@@ -160,7 +160,7 @@ namespace OpenLoco::Ui::ScrollView
         scrollArea.contentOffsetY = std::clamp<int16_t>(newOffset, 0, maxOffset);
 
         ScrollView::updateThumbs(window, dragWidgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, dragWidgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, dragWidgetIndex);
     }
 
     // 0x004C8EF0
@@ -348,7 +348,7 @@ namespace OpenLoco::Ui::ScrollView
         window.scrollAreas[scrollAreaIndex].flags |= ScrollFlags::hscrollbarLeftPressed;
         window.scrollAreas[scrollAreaIndex].contentOffsetX = std::max(window.scrollAreas[scrollAreaIndex].contentOffsetX - kButtonClickStep, 0);
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C89AE
@@ -363,7 +363,7 @@ namespace OpenLoco::Ui::ScrollView
         int16_t widgetContentWidth = std::max(window.scrollAreas[scrollAreaIndex].contentWidth - trackWidth, 0);
         window.scrollAreas[scrollAreaIndex].contentOffsetX = std::min<int16_t>(window.scrollAreas[scrollAreaIndex].contentOffsetX + kButtonClickStep, widgetContentWidth);
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C8A36
@@ -376,7 +376,7 @@ namespace OpenLoco::Ui::ScrollView
         }
         window.scrollAreas[scrollAreaIndex].contentOffsetX = std::max(window.scrollAreas[scrollAreaIndex].contentOffsetX - trackWidth, 0);
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C8AA6
@@ -390,14 +390,14 @@ namespace OpenLoco::Ui::ScrollView
         int16_t widgetContentWidth = std::max(window.scrollAreas[scrollAreaIndex].contentWidth - trackWidth, 0);
         window.scrollAreas[scrollAreaIndex].contentOffsetX = std::min<int16_t>(window.scrollAreas[scrollAreaIndex].contentOffsetX + trackWidth, widgetContentWidth);
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     void verticalNudgeUp(Ui::Window& window, const size_t scrollAreaIndex, const WidgetIndex_t widgetIndex)
     {
         window.scrollAreas[scrollAreaIndex].contentOffsetY = std::max(window.scrollAreas[scrollAreaIndex].contentOffsetY - kButtonClickStep, 0);
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C8B26
@@ -417,7 +417,7 @@ namespace OpenLoco::Ui::ScrollView
         int16_t widgetContentHeight = std::max(window.scrollAreas[scrollAreaIndex].contentHeight - trackHeight, 0);
         window.scrollAreas[scrollAreaIndex].contentOffsetY = std::min<int16_t>(window.scrollAreas[scrollAreaIndex].contentOffsetY + kButtonClickStep, widgetContentHeight);
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C8B85
@@ -437,7 +437,7 @@ namespace OpenLoco::Ui::ScrollView
         }
         window.scrollAreas[scrollAreaIndex].contentOffsetY = std::max(window.scrollAreas[scrollAreaIndex].contentOffsetY - trackHeight, 0);
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C8C7D
@@ -451,7 +451,7 @@ namespace OpenLoco::Ui::ScrollView
         int16_t widgetContentHeight = std::max(window.scrollAreas[scrollAreaIndex].contentHeight - trackHeight, 0);
         window.scrollAreas[scrollAreaIndex].contentOffsetY = std::min<int16_t>(window.scrollAreas[scrollAreaIndex].contentOffsetY + trackHeight, widgetContentHeight);
         ScrollView::updateThumbs(window, widgetIndex);
-        WindowManager::invalidateWidget(window.type, window.number, widgetIndex);
+        WindowManager::invalidateWidget(window.type, window.identity, widgetIndex);
     }
 
     // 0x004C8689
@@ -513,7 +513,7 @@ namespace OpenLoco::Ui::ScrollView
     }
 
     // 0x004C72ED
-    void clearPressedButtons(const WindowType type, const WindowNumber_t number, const WidgetIndex_t widgetIndex)
+    void clearPressedButtons(const WindowType type, const WindowIdentity number, const WidgetIndex_t widgetIndex)
     {
         auto window = WindowManager::find(type, number);
         if (window == nullptr)
@@ -552,7 +552,7 @@ namespace OpenLoco::Ui::ScrollView
             auto res = getPart(window, widget, x, y);
             if (res.area != _currentScrollArea)
             {
-                clearPressedButtons(window.type, window.number, widgetIndex);
+                clearPressedButtons(window.type, window.identity, widgetIndex);
                 return;
             }
 

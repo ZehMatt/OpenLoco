@@ -23,7 +23,7 @@ namespace OpenLoco::Ui::ScrollView
     void scrollLeftBegin(const int16_t x, const int16_t y, Ui::Window& w, Ui::Widget* const widget, const WidgetIndex_t widgetIndex);
     void scrollLeftContinue(const int16_t x, const int16_t y, Ui::Window& w, Ui::Widget* const widget, const WidgetIndex_t widgetIndex);
     void scrollModalRight(const int16_t x, const int16_t y, Ui::Window& w, Ui::Widget* const widget, const WidgetIndex_t widgetIndex);
-    void clearPressedButtons(const WindowType type, const WindowNumber_t number, const WidgetIndex_t widgetIndex);
+    void clearPressedButtons(const WindowType type, const WindowIdentity number, const WidgetIndex_t widgetIndex);
     void horizontalDragFollow(Ui::Window& w, Ui::Widget* const widget, const WidgetIndex_t dragWidgetIndex, const size_t dragScrollIndex, const int16_t deltaX);
     void verticalDragFollow(Ui::Window& w, Ui::Widget* const widget, const WidgetIndex_t dragWidgetIndex, const size_t dragScrollIndex, const int16_t deltaY);
     void verticalNudgeUp(Ui::Window& w, const size_t scrollAreaIndex, const WidgetIndex_t widgetIndex);

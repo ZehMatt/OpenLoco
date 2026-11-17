@@ -358,7 +358,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
     static Window* create(CompanyId company)
     {
         auto window = WindowManager::createWindow(WindowType::buildVehicle, kWindowSize, WindowFlags::lighterFrame, getEvents());
-        window->number = enumValue(company);
+        window->identity = enumValue(company);
         window->callOnOpen();
         return window;
     }
@@ -756,7 +756,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
                 continue;
             }
 
-            auto vehicle = EntityManager::get<Vehicles::VehicleBase>(EntityId(w->number));
+            auto vehicle = EntityManager::get<Vehicles::VehicleBase>(EntityId(w->identity));
             if (vehicle == nullptr)
             {
                 continue;
@@ -784,7 +784,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         int32_t vehicleId = -1;
         if (w != nullptr)
         {
-            vehicleId = w->number;
+            vehicleId = w->identity;
         }
 
         if (_buildTargetVehicle != vehicleId)
@@ -834,7 +834,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
 
                 if (Input::hasFlag(Input::Flags::toolActive))
                 {
-                    ToolManager::toolCancel(window.type, window.number);
+                    ToolManager::toolCancel(window.type, window.identity);
                 }
 
                 auto newTab = widgetIndex - widx::tab_build_new_trains;
@@ -1174,7 +1174,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
     static void onTick(Window& window)
     {
         // Is the linked vehicle still available?
-        const bool linkedVehicleAvailable = window.number && WindowManager::find(WindowType::vehicle, window.number);
+        const bool linkedVehicleAvailable = window.identity && WindowManager::find(WindowType::vehicle, window.identity);
 
         // Do we need to refresh the component list?
         if (!linkedVehicleAvailable || _lastRefreshYear != getCurrentYear() || _lastDisplayLockedVehiclesState != Config::get().displayLockedVehicles)
@@ -1185,14 +1185,14 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         window.frameNo++;
         window.callPrepareDraw();
 
-        WindowManager::invalidateWidget(WindowType::buildVehicle, window.number, widx::tab_build_new_trains + window.currentTab);
-        WindowManager::invalidateWidget(WindowType::buildVehicle, window.number, widx::tab_track_type_0 + (window.currentSecondaryTab & 0xFF));
-        WindowManager::invalidateWidget(WindowType::buildVehicle, window.number, widx::scrollview_vehicle_preview);
+        WindowManager::invalidateWidget(WindowType::buildVehicle, window.identity, widx::tab_build_new_trains + window.currentTab);
+        WindowManager::invalidateWidget(WindowType::buildVehicle, window.identity, widx::tab_track_type_0 + (window.currentSecondaryTab & 0xFF));
+        WindowManager::invalidateWidget(WindowType::buildVehicle, window.identity, widx::scrollview_vehicle_preview);
 
         inputSession.cursorFrame++;
         if ((inputSession.cursorFrame % 16) == 0)
         {
-            WindowManager::invalidateWidget(WindowType::buildVehicle, window.number, widx::searchBox);
+            WindowManager::invalidateWidget(WindowType::buildVehicle, window.identity, widx::searchBox);
         }
     }
 
@@ -1431,7 +1431,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         tr.drawStringLeft(position, Colour::black, StringIds::black_stringid, args);
 
         // Draw search box cursor, blinking
-        if (Input::isFocused(self.type, self.number, widx::searchBox) && (inputSession.cursorFrame % 32) < 16)
+        if (Input::isFocused(self.type, self.identity, widx::searchBox) && (inputSession.cursorFrame % 32) < 16)
         {
             // We draw the string again to figure out where the cursor should go; position.x will be adjusted
             textBuffer[inputSession.cursorPosition] = '\0';
@@ -1751,7 +1751,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
     // 0x4C28D2
     static void setDisabledTransportTabs(Window& self)
     {
-        auto availableVehicles = CompanyManager::get(CompanyId(self.number))->availableVehicles;
+        auto availableVehicles = CompanyManager::get(CompanyId(self.identity))->availableVehicles;
         auto availableVehiclesTabMask = availableVehicles << widx::tab_build_new_trains;
 
         auto disabledTabs = availableVehiclesTabMask ^ ((1 << widx::tab_build_new_trains) | (1 << widx::tab_build_new_buses) | (1 << widx::tab_build_new_trucks) | (1 << widx::tab_build_new_trams) | (1 << widx::tab_build_new_aircraft) | (1 << widx::tab_build_new_ships));
@@ -1899,7 +1899,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
     static void drawTransportTypeTabs(Ui::Window& window, Gfx::DrawingContext& drawingCtx)
     {
         auto skin = ObjectManager::get<InterfaceSkinObject>();
-        auto companyColour = CompanyManager::getCompanyColour(CompanyId(window.number));
+        auto companyColour = CompanyManager::getCompanyColour(CompanyId(window.identity));
 
         for (const auto& tab : _transportTypeTabInformation)
         {
@@ -1917,7 +1917,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
     static void drawTrackTypeTabs(Ui::Window& window, Gfx::DrawingContext& drawingCtx)
     {
         auto skin = ObjectManager::get<InterfaceSkinObject>();
-        auto companyColour = CompanyManager::getCompanyColour(CompanyId(window.number));
+        auto companyColour = CompanyManager::getCompanyColour(CompanyId(window.identity));
 
         auto left = 0;
         auto top = 69;
@@ -1986,7 +1986,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
 
     static bool keyUp(Window& w, uint32_t charCode, uint32_t keyCode)
     {
-        if (!Input::isFocused(w.type, w.number, widx::searchBox))
+        if (!Input::isFocused(w.type, w.identity, widx::searchBox))
         {
             return false;
         }

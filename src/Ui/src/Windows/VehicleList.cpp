@@ -223,7 +223,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
                 continue;
             }
 
-            if (vehicle->owner != CompanyId(self.number))
+            if (vehicle->owner != CompanyId(self.identity))
             {
                 continue;
             }
@@ -329,7 +329,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
     static void drawTabs(Window& self, Gfx::DrawingContext& drawingCtx)
     {
         auto skin = ObjectManager::get<InterfaceSkinObject>();
-        auto companyColour = CompanyManager::getCompanyColour(CompanyId(self.number));
+        auto companyColour = CompanyManager::getCompanyColour(CompanyId(self.identity));
 
         static constexpr std::pair<WidgetIndex_t, std::array<uint32_t, 8>> tabAnimations[] = {
             { widx::tab_trains, {
@@ -413,7 +413,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
     static void disableUnavailableVehicleTypes(Window& self)
     {
         // The original game looks at all companies here. We only look at the current company instead.
-        auto* company = CompanyManager::get(CompanyId(self.number));
+        auto* company = CompanyManager::get(CompanyId(self.identity));
 
         // Disable the tabs for the vehicles that are _not_ available for this company.
         self.disabledWidgets = (static_cast<uint64_t>(company->availableVehicles ^ 0x3F)) << widx::tab_trains;
@@ -430,7 +430,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
             WindowFlags::lighterFrame,
             getEvents());
 
-        self->number = enumValue(companyId);
+        self->identity = enumValue(companyId);
         self->callOnOpen();
 
         return self;
@@ -511,7 +511,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
         self.activatedWidgets &= ~_tabWidgets;
         self.activatedWidgets |= 1ULL << (self.currentTab + widx::tab_trains);
 
-        auto company = CompanyManager::get(CompanyId(self.number));
+        auto company = CompanyManager::get(CompanyId(self.identity));
 
         {
             // Set company in title
@@ -618,7 +618,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
         drawTabs(self, drawingCtx);
 
         // Draw company owner image.
-        auto company = CompanyManager::get(CompanyId(self.number));
+        auto company = CompanyManager::get(CompanyId(self.identity));
         auto competitorObj = ObjectManager::get<CompetitorObject>(company->competitorId);
         uint32_t image = Gfx::recolour(competitorObj->images[enumValue(company->ownerEmotion)], company->mainColours.primary);
         uint16_t x = self.widgets[widx::company_select].left + 1;
@@ -741,7 +741,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
     // 0x004C24F7
     static void switchTab(Window& self, VehicleType type)
     {
-        if (ToolManager::isToolActive(self.type, self.number))
+        if (ToolManager::isToolActive(self.type, self.identity))
         {
             ToolManager::toolCancel();
         }
@@ -751,7 +751,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
         self.rowHeight = row_heights[tabIndex];
         self.frameNo = 0;
 
-        if (CompanyManager::getControllingId() == CompanyId(self.number) && getGameState().lastVehicleType != type)
+        if (CompanyManager::getControllingId() == CompanyId(self.identity) && getGameState().lastVehicleType != type)
         {
             getGameState().lastVehicleType = type;
             WindowManager::invalidate(WindowType::topToolbar);
@@ -893,7 +893,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
             return;
         }
 
-        self.number = enumValue(companyId);
+        self.identity = enumValue(companyId);
         self.owner = companyId;
 
         disableUnavailableVehicleTypes(self);
@@ -952,7 +952,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
         self.callPrepareDraw();
 
         auto widgetIndex = getTabFromType(static_cast<VehicleType>(self.currentTab));
-        WindowManager::invalidateWidget(WindowType::vehicleList, self.number, widgetIndex);
+        WindowManager::invalidateWidget(WindowType::vehicleList, self.identity, widgetIndex);
 
         sortVehicleList(self);
     }
@@ -1176,7 +1176,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
     static void onOpen(Window& self)
     {
         self.setWidgets(_widgets);
-        self.owner = CompanyId(self.number);
+        self.owner = CompanyId(self.identity);
         self.frameNo = 0;
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();

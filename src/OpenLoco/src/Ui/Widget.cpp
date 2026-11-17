@@ -99,7 +99,7 @@ namespace OpenLoco::Ui
         }
         else if (Input::state() == Input::State::widgetPressed)
         {
-            isActivated = Input::isPressed(w.type, w.number, index);
+            isActivated = Input::isPressed(w.type, w.identity, index);
         }
 
         if (imageId == kContentNull)

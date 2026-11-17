@@ -179,7 +179,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
                 auto& widget = window->widgets[widx::text_filename];
                 inputSession.calculateTextOffset(widget.width());
 
-                Input::setFocus(window->type, window->number, widx::text_filename);
+                Input::setFocus(window->type, window->identity, widx::text_filename);
             }
 
             WindowManager::setCurrentModalType(WindowType::fileBrowserPrompt);
@@ -253,7 +253,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
     // 0x004467E1
     static void onTick(Window& self)
     {
-        if (!Input::isFocused(self.type, self.number, widx::text_filename))
+        if (!Input::isFocused(self.type, self.identity, widx::text_filename))
         {
             return;
         }
@@ -261,7 +261,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         inputSession.cursorFrame++;
         if ((inputSession.cursorFrame & 0x0F) == 0)
         {
-            WindowManager::invalidateWidget(self.type, self.number, widx::text_filename);
+            WindowManager::invalidateWidget(self.type, self.identity, widx::text_filename);
         }
     }
 
@@ -511,7 +511,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
             // Clip to text box
             if (drawingCtx.pushClip(Ui::Rect(filenameBox.left + 1, filenameBox.top + 1, filenameBox.right - filenameBox.left - 1, filenameBox.bottom - filenameBox.top - 1)))
             {
-                bool showCaret = Input::isFocused(window.type, window.number, widx::text_filename) && (inputSession.cursorFrame & 0x10) == 0;
+                bool showCaret = Input::isFocused(window.type, window.identity, widx::text_filename) && (inputSession.cursorFrame & 0x10) == 0;
                 drawTextInput(window, drawingCtx, inputSession.buffer.c_str(), static_cast<int32_t>(inputSession.cursorPosition), showCaret);
 
                 drawingCtx.popClip();
@@ -728,7 +728,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
             w.callOnMouseUp(widx::close_button, w.widgets[widx::close_button].id);
             return true;
         }
-        else if (!Input::isFocused(w.type, w.number, widx::text_filename) || !inputSession.handleInput(charCode, keyCode))
+        else if (!Input::isFocused(w.type, w.identity, widx::text_filename) || !inputSession.handleInput(charCode, keyCode))
         {
             return false;
         }

@@ -439,7 +439,7 @@ namespace OpenLoco::Ui::Windows::TownList
             self.frameNo++;
 
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::townList, self.number, self.currentTab + Common::widx::tab_town_list);
+            WindowManager::invalidateWidget(WindowType::townList, self.identity, self.currentTab + Common::widx::tab_town_list);
 
             sortTownList(self);
         }
@@ -514,7 +514,7 @@ namespace OpenLoco::Ui::Windows::TownList
         self.x = Ui::width() - TownList::kWindowSize.width;
         self.y = 30;
 
-        self.number = 0;
+        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.sortMode = 0;
@@ -677,8 +677,8 @@ namespace OpenLoco::Ui::Windows::TownList
         {
             self.frameNo++;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::townList, self.number, self.currentTab + Common::widx::tab_town_list);
-            if ((!Input::hasFlag(Input::Flags::toolActive)) || self.type != ToolManager::getToolWindowType() || self.number != ToolManager::getToolWindowNumber())
+            WindowManager::invalidateWidget(WindowType::townList, self.identity, self.currentTab + Common::widx::tab_town_list);
+            if ((!Input::hasFlag(Input::Flags::toolActive)) || self.type != ToolManager::getToolWindowType() || self.identity != ToolManager::getToolWindowIdentity())
             {
                 WindowManager::close(&self);
             }
@@ -771,7 +771,7 @@ namespace OpenLoco::Ui::Windows::TownList
         // 0x0049A7C7
         static void onClose(Window& self)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
@@ -978,8 +978,8 @@ namespace OpenLoco::Ui::Windows::TownList
             self.frameNo++;
 
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::townList, self.number, self.currentTab + Common::widx::tab_town_list);
-            if (!ToolManager::isToolActive(self.type, self.number))
+            WindowManager::invalidateWidget(WindowType::townList, self.identity, self.currentTab + Common::widx::tab_town_list);
+            if (!ToolManager::isToolActive(self.type, self.identity))
             {
                 WindowManager::close(&self);
             }
@@ -1357,7 +1357,7 @@ namespace OpenLoco::Ui::Windows::TownList
         // 0x0049ABC5
         static void onClose(Window& self)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
@@ -1659,7 +1659,7 @@ namespace OpenLoco::Ui::Windows::TownList
         // 0x0049A2E2
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }

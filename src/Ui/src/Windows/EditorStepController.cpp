@@ -37,7 +37,7 @@ namespace OpenLoco::Ui::Windows::EditorStepController
     // 0x0043CCCD
     static void onOpen(Window& self)
     {
-        const auto direction = StepDirection(self.number);
+        const auto direction = StepDirection(self.identity);
         const auto xPos = direction == StepDirection::previous ? 0 : Ui::width() - kWindowSize.width;
         const auto origin = Ui::Point(xPos, Ui::height() - kWindowSize.height);
 
@@ -64,7 +64,7 @@ namespace OpenLoco::Ui::Windows::EditorStepController
 
     static bool isPreviousButton(Window& self)
     {
-        return StepDirection(self.number) == StepDirection::previous;
+        return StepDirection(self.identity) == StepDirection::previous;
     }
 
     // 0x0043CE21
@@ -110,7 +110,7 @@ namespace OpenLoco::Ui::Windows::EditorStepController
         drawingCtx.drawImage(ZoomLevel::full, imagePos.x, imagePos.y, layout.image);
 
         auto textColour = self.getColour(WindowColour::secondary).opaque();
-        if (Input::isHovering(self.type, self.number, widx::button))
+        if (Input::isHovering(self.type, self.identity, widx::button))
         {
             textColour = Colour::white;
         }

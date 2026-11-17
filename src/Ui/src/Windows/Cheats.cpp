@@ -329,7 +329,7 @@ namespace OpenLoco::Ui::Windows::Cheats
                     args.subcommand = CheatCommand::clearLoan;
 
                     GameCommands::doCommand(args, GameCommands::Flags::apply);
-                    WindowManager::invalidateWidget(self.type, self.number, widx::loan_value);
+                    WindowManager::invalidateWidget(self.type, self.identity, widx::loan_value);
                     break;
                 }
 
@@ -363,12 +363,12 @@ namespace OpenLoco::Ui::Windows::Cheats
             {
                 case Widx::kCashStepDecrease:
                     _cashIncreaseStep = std::max<currency32_t>(Math::Bound::sub(_cashIncreaseStep, cashStepSize), 0);
-                    WindowManager::invalidateWidget(self.type, self.number, widx::cash_step_value);
+                    WindowManager::invalidateWidget(self.type, self.identity, widx::cash_step_value);
                     break;
 
                 case Widx::kCashStepIncrease:
                     _cashIncreaseStep = std::max<currency32_t>(Math::Bound::add(_cashIncreaseStep, cashStepSize), 0);
-                    WindowManager::invalidateWidget(self.type, self.number, widx::cash_step_value);
+                    WindowManager::invalidateWidget(self.type, self.identity, widx::cash_step_value);
                     break;
 
                 case Widx::kYearStepDecrease:
@@ -404,7 +404,7 @@ namespace OpenLoco::Ui::Windows::Cheats
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, Common::widx::tab_finances);
+            WindowManager::invalidateWidget(self.type, self.identity, Common::widx::tab_finances);
         }
 
         static void initDate()
@@ -619,7 +619,7 @@ namespace OpenLoco::Ui::Windows::Cheats
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, Common::widx::tab_finances);
+            WindowManager::invalidateWidget(self.type, self.identity, Common::widx::tab_finances);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -769,8 +769,8 @@ namespace OpenLoco::Ui::Windows::Cheats
                     }
 
                     Config::write();
-                    WindowManager::invalidateWidget(self.type, self.number, widx::checkbox_build_locked_vehicles);
-                    WindowManager::invalidateWidget(self.type, self.number, widx::checkbox_display_locked_vehicles);
+                    WindowManager::invalidateWidget(self.type, self.identity, widx::checkbox_build_locked_vehicles);
+                    WindowManager::invalidateWidget(self.type, self.identity, widx::checkbox_display_locked_vehicles);
                     WindowManager::invalidate(WindowType::buildVehicle);
                     break;
                 }
@@ -781,7 +781,7 @@ namespace OpenLoco::Ui::Windows::Cheats
                     {
                         Config::get().buildLockedVehicles = !Config::get().buildLockedVehicles;
                         Config::write();
-                        WindowManager::invalidateWidget(self.type, self.number, widx::checkbox_build_locked_vehicles);
+                        WindowManager::invalidateWidget(self.type, self.identity, widx::checkbox_build_locked_vehicles);
                         WindowManager::invalidate(WindowType::buildVehicle);
                     }
                     break;
@@ -791,7 +791,7 @@ namespace OpenLoco::Ui::Windows::Cheats
                 {
                     Config::get().keepCargoModifyPickup = !Config::get().keepCargoModifyPickup;
                     Config::write();
-                    WindowManager::invalidateWidget(self.type, self.number, widx::checkbox_keep_cargo_modify_pickup);
+                    WindowManager::invalidateWidget(self.type, self.identity, widx::checkbox_keep_cargo_modify_pickup);
                     break;
                 }
             }
@@ -801,7 +801,7 @@ namespace OpenLoco::Ui::Windows::Cheats
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, Common::widx::tab_vehicles);
+            WindowManager::invalidateWidget(self.type, self.identity, Common::widx::tab_vehicles);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -929,7 +929,7 @@ namespace OpenLoco::Ui::Windows::Cheats
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, Common::widx::tab_towns);
+            WindowManager::invalidateWidget(self.type, self.identity, Common::widx::tab_towns);
         }
 
         static constexpr WindowEventList kEvents = {

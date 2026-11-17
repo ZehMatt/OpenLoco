@@ -581,7 +581,7 @@ namespace OpenLoco::Ui::Windows::CompanyList
 
         if (window != nullptr)
         {
-            if (ToolManager::isToolActive(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber()))
+            if (ToolManager::isToolActive(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity()))
             {
                 ToolManager::toolCancel();
                 window = WindowManager::bringToFront(WindowType::companyList);
@@ -1426,7 +1426,7 @@ namespace OpenLoco::Ui::Windows::CompanyList
         {
             self.frameNo++;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::companyList, self.number, self.currentTab + Common::widx::tab_company_list);
+            WindowManager::invalidateWidget(WindowType::companyList, self.identity, self.currentTab + Common::widx::tab_company_list);
 
             auto legendX = self.x + self.width - kWindowPadding - kLegendWidth;
             auto legendY = self.y + 52;
@@ -1475,7 +1475,7 @@ namespace OpenLoco::Ui::Windows::CompanyList
         // 0x004360FA
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }

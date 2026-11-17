@@ -19,7 +19,7 @@
 namespace OpenLoco::Ui::ToolTip
 {
     static WindowType _tooltipWindowType;
-    static WindowNumber_t _tooltipWindowNumber;
+    static WindowIdentity _tooltipWindowIdentity;
     static WidgetIndex_t _tooltipWidgetIndex;
     static uint16_t _tooltipNotShownTicks;
     static StringId _currentTooltipStringId;
@@ -36,13 +36,13 @@ namespace OpenLoco::Ui::ToolTip
         return _tooltipWindowType;
     }
 
-    void setWindowNumber(WindowNumber_t wndNumber)
+    void setWindowIdentity(WindowIdentity wndNumber)
     {
-        _tooltipWindowNumber = wndNumber;
+        _tooltipWindowIdentity = wndNumber;
     }
-    WindowNumber_t getWindowNumber()
+    WindowIdentity getWindowIdentity()
     {
-        return _tooltipWindowNumber;
+        return _tooltipWindowIdentity;
     }
 
     void setWidgetIndex(WidgetIndex_t widx)
@@ -183,7 +183,7 @@ namespace OpenLoco::Ui::Windows::ToolTip
         }
 
         Ui::ToolTip::setWindowType(window->type);
-        Ui::ToolTip::setWindowNumber(window->number);
+        Ui::ToolTip::setWindowIdentity(window->identity);
         Ui::ToolTip::setWidgetIndex(widgetIndex);
 
         auto toolArgs = window->callTooltip(widgetIndex, window->widgets[widgetIndex].id);
@@ -209,7 +209,7 @@ namespace OpenLoco::Ui::Windows::ToolTip
         WindowManager::close(WindowType::tooltip, 0);
 
         Ui::ToolTip::setWindowType(window->type);
-        Ui::ToolTip::setWindowNumber(window->number);
+        Ui::ToolTip::setWindowIdentity(window->identity);
         Ui::ToolTip::setWidgetIndex(widgetIndex);
 
         auto toolArgs = window->callTooltip(widgetIndex, window->widgets[widgetIndex].id);

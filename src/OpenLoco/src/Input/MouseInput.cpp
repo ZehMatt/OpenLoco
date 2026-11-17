@@ -70,11 +70,11 @@ namespace OpenLoco::Input
     static Ui::Point _cursor2;
 
     static Ui::WindowType _pressedWindowType;       // 0x0052336F
-    static Ui::WindowNumber_t _pressedWindowNumber; // 0x00523370
+    static Ui::WindowIdentity _pressedWindowIdentity; // 0x00523370
     static int32_t _pressedWidgetIndex;             // 0x00523372
     static uint16_t _clickRepeatTicks;              // 0x00523376
     static Ui::Point _dragLast;                     // 0x00523378
-    static Ui::WindowNumber_t _dragWindowNumber;    // 0x0052337C
+    static Ui::WindowIdentity _dragWindowIdentity;    // 0x0052337C
     static Ui::WindowType _dragWindowType;          // 0x0052337E
     static uint8_t _dragWidgetIndex;                // 0x0052337F
     static uint8_t _dragScrollIndex;                // 0x00523380
@@ -84,7 +84,7 @@ namespace OpenLoco::Input
     static Ui::Point _scrollLast;                 // 0x005233A4
     static Ui::WindowType _hoverWindowType;       // 0x005233A8
     static bool _windowMoved;                     // 0x005233A9
-    static Ui::WindowNumber_t _hoverWindowNumber; // 0x005233AA
+    static Ui::WindowIdentity _hoverWindowIdentity; // 0x005233AA
     static Ui::WidgetIndex_t _hoverWidgetIdx;     // 0x005233AC
 
     static int32_t _mouseDeltaX; // 0x0114084C
@@ -93,7 +93,7 @@ namespace OpenLoco::Input
     static int32_t _mousePosY;   // 0x005233B2
 
     static Ui::WindowType _focusedWindowType;
-    static Ui::WindowNumber_t _focusedWindowNumber;
+    static Ui::WindowIdentity _focusedWindowIdentity;
     static Ui::WidgetIndex_t _focusedWidgetIndex;
 
     static bool _rightMouseButtonDown;
@@ -156,14 +156,14 @@ namespace OpenLoco::Input
         return _hoverWindowType == type;
     }
 
-    bool isHovering(Ui::WindowType type, Ui::WindowNumber_t number)
+    bool isHovering(Ui::WindowType type, Ui::WindowIdentity number)
     {
-        return (_hoverWindowType == type) && (_hoverWindowNumber == number);
+        return (_hoverWindowType == type) && (_hoverWindowIdentity == number);
     }
 
-    bool isHovering(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t widgetIndex)
+    bool isHovering(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t widgetIndex)
     {
-        return _hoverWindowType == type && _hoverWindowNumber == number && _hoverWidgetIdx == widgetIndex;
+        return _hoverWindowType == type && _hoverWindowIdentity == number && _hoverWidgetIdx == widgetIndex;
     }
 
     Ui::WidgetIndex_t getHoveredWidgetIndex()
@@ -171,7 +171,7 @@ namespace OpenLoco::Input
         return _hoverWidgetIdx;
     }
 
-    bool isDropdownActive(Ui::WindowType type, Ui::WindowNumber_t number)
+    bool isDropdownActive(Ui::WindowType type, Ui::WindowIdentity number)
     {
         if (state() != State::dropdownActive)
         {
@@ -188,7 +188,7 @@ namespace OpenLoco::Input
             return false;
         }
 
-        if (_pressedWindowNumber != number)
+        if (_pressedWindowIdentity != number)
         {
             return false;
         }
@@ -196,7 +196,7 @@ namespace OpenLoco::Input
         return true;
     }
 
-    bool isDropdownActive(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t index)
+    bool isDropdownActive(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t index)
     {
         if (!isDropdownActive(type, number))
         {
@@ -206,14 +206,14 @@ namespace OpenLoco::Input
         return _pressedWidgetIndex == index;
     }
 
-    bool isPressed(Ui::WindowType type, Ui::WindowNumber_t number)
+    bool isPressed(Ui::WindowType type, Ui::WindowIdentity number)
     {
         if (_pressedWindowType != type)
         {
             return false;
         }
 
-        if (_pressedWindowNumber != number)
+        if (_pressedWindowIdentity != number)
         {
             return false;
         }
@@ -226,7 +226,7 @@ namespace OpenLoco::Input
         return true;
     }
 
-    bool isPressed(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t index)
+    bool isPressed(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t index)
     {
         return isPressed(type, number) && _pressedWidgetIndex == index;
     }
@@ -241,7 +241,7 @@ namespace OpenLoco::Input
         _pressedWidgetIndex = index;
     }
 
-    bool isFocused(Ui::WindowType type, Ui::WindowNumber_t number)
+    bool isFocused(Ui::WindowType type, Ui::WindowIdentity number)
     {
         if (!hasFlag(Flags::widgetFocused))
         {
@@ -253,7 +253,7 @@ namespace OpenLoco::Input
             return false;
         }
 
-        if (_focusedWindowNumber != number)
+        if (_focusedWindowIdentity != number)
         {
             return false;
         }
@@ -261,15 +261,15 @@ namespace OpenLoco::Input
         return true;
     }
 
-    bool isFocused(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t index)
+    bool isFocused(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t index)
     {
         return isFocused(type, number) && _focusedWidgetIndex == index;
     }
 
-    void setFocus(Ui::WindowType type, Ui::WindowNumber_t number, Ui::WidgetIndex_t index)
+    void setFocus(Ui::WindowType type, Ui::WindowIdentity number, Ui::WidgetIndex_t index)
     {
         _focusedWindowType = type;
-        _focusedWindowNumber = number;
+        _focusedWindowIdentity = number;
         _focusedWidgetIndex = index;
 
         setFlag(Flags::widgetFocused);
@@ -420,7 +420,7 @@ namespace OpenLoco::Input
     // Left-clicking on a view of the game world (e.g. using terraforming tools, clicking vehicles, buildings, labels)
     static void stateViewportLeft(const MouseButton button, const int32_t x, const int32_t y)
     {
-        auto window = WindowManager::find(_dragWindowType, _dragWindowNumber);
+        auto window = WindowManager::find(_dragWindowType, _dragWindowIdentity);
         if (window == nullptr)
         {
             Input::state(State::reset);
@@ -443,12 +443,12 @@ namespace OpenLoco::Input
                     return;
                 }
 
-                if (window->type == _dragWindowType && window->number == _dragWindowNumber)
+                if (window->type == _dragWindowType && window->identity == _dragWindowIdentity)
                 {
 
                     if (Input::hasFlag(Flags::toolActive))
                     {
-                        auto tool = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber());
+                        auto tool = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity());
                         if (tool != nullptr)
                         {
                             // TODO: Handle widget id properly for tools.
@@ -463,14 +463,14 @@ namespace OpenLoco::Input
             {
                 // 0x4C73C2
                 Input::state(State::reset);
-                if (window->type != _dragWindowType || window->number != _dragWindowNumber)
+                if (window->type != _dragWindowType || window->identity != _dragWindowIdentity)
                 {
                     return;
                 }
 
                 if (hasFlag(Flags::toolActive))
                 {
-                    auto tool = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber());
+                    auto tool = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity());
                     if (tool != nullptr)
                     {
                         // TODO: Handle widget id properly for tools.
@@ -552,7 +552,7 @@ namespace OpenLoco::Input
     // Right mouse dragging in viewports, such as the main display of the game world.
     static void stateViewportRight(const MouseButton button, const int32_t x, const int32_t y)
     {
-        auto window = WindowManager::find(_dragWindowType, _dragWindowNumber);
+        auto window = WindowManager::find(_dragWindowType, _dragWindowIdentity);
         if (window == nullptr)
         {
             Input::state(State::reset);
@@ -645,9 +645,9 @@ namespace OpenLoco::Input
         {
             case MouseButton::released:
             {
-                if (widgetIndex != _pressedWidgetIndex || window->type != _pressedWindowType || window->number != _pressedWindowNumber)
+                if (widgetIndex != _pressedWidgetIndex || window->type != _pressedWindowType || window->identity != _pressedWindowIdentity)
                 {
-                    ScrollView::clearPressedButtons(_pressedWindowType, _pressedWindowNumber, _pressedWidgetIndex);
+                    ScrollView::clearPressedButtons(_pressedWindowType, _pressedWindowIdentity, _pressedWidgetIndex);
                     return;
                 }
                 ScrollView::scrollLeftContinue(x, y, *window, widget, widgetIndex);
@@ -658,7 +658,7 @@ namespace OpenLoco::Input
             case MouseButton::leftReleased:
             {
                 Input::state(State::reset);
-                ScrollView::clearPressedButtons(_pressedWindowType, _pressedWindowNumber, _pressedWidgetIndex);
+                ScrollView::clearPressedButtons(_pressedWindowType, _pressedWindowIdentity, _pressedWidgetIndex);
                 break;
             }
 
@@ -674,7 +674,7 @@ namespace OpenLoco::Input
     // Right mouse dragging in scrollview widgets.
     static void stateScrollRight(const MouseButton button)
     {
-        auto window = WindowManager::find(_dragWindowType, _dragWindowNumber);
+        auto window = WindowManager::find(_dragWindowType, _dragWindowIdentity);
         if (window == nullptr)
         {
             Input::state(State::reset);
@@ -722,7 +722,7 @@ namespace OpenLoco::Input
     // 0x004C7722
     static void stateResizing(MouseButton button, int32_t x, int32_t y)
     {
-        auto w = WindowManager::find(_dragWindowType, _dragWindowNumber);
+        auto w = WindowManager::find(_dragWindowType, _dragWindowIdentity);
         if (w == nullptr)
         {
             state(State::reset);
@@ -742,7 +742,7 @@ namespace OpenLoco::Input
                 Ui::ToolTip::setTooltipTimeout(0);
                 Ui::ToolTip::setWidgetIndex(_pressedWidgetIndex);
                 Ui::ToolTip::setWindowType(_dragWindowType);
-                Ui::ToolTip::setWindowNumber(_dragWindowNumber);
+                Ui::ToolTip::setWindowIdentity(_dragWindowIdentity);
 
                 // Do not toggle maximised if the window has been resized.
                 if (w->hasFlags(Ui::WindowFlags::hasBeenResized))
@@ -832,7 +832,7 @@ namespace OpenLoco::Input
     // 0x004C7903
     static void statePositioningWindow(MouseButton button, int32_t x, int32_t y, [[maybe_unused]] Ui::Window* window, [[maybe_unused]] Ui::Widget* widget, [[maybe_unused]] Ui::WidgetIndex_t widgetIndex)
     {
-        auto w = WindowManager::find(_dragWindowType, _dragWindowNumber);
+        auto w = WindowManager::find(_dragWindowType, _dragWindowIdentity);
         if (w == nullptr)
         {
             state(State::reset);
@@ -876,7 +876,7 @@ namespace OpenLoco::Input
 
                 if (_windowMoved == false)
                 {
-                    auto dragWindow = WindowManager::find(_dragWindowType, _dragWindowNumber);
+                    auto dragWindow = WindowManager::find(_dragWindowType, _dragWindowIdentity);
                     if (dragWindow != nullptr)
                     {
                         if (dragWindow->isEnabled(_pressedWidgetIndex))
@@ -900,20 +900,20 @@ namespace OpenLoco::Input
 
     static void dropdownRegisterSelection(int16_t item)
     {
-        auto window = WindowManager::find(_pressedWindowType, _pressedWindowNumber);
+        auto window = WindowManager::find(_pressedWindowType, _pressedWindowIdentity);
         if (window == nullptr)
         {
             return;
         }
 
         WindowManager::close(Ui::WindowType::dropdown, 0);
-        window = WindowManager::find(_pressedWindowType, _pressedWindowNumber);
+        window = WindowManager::find(_pressedWindowType, _pressedWindowIdentity);
 
         bool flagSet = hasFlag(Flags::widgetPressed);
         resetFlag(Flags::widgetPressed);
         if (flagSet)
         {
-            WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowNumber, _pressedWidgetIndex);
+            WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowIdentity, _pressedWidgetIndex);
         }
 
         Input::state(State::normal);
@@ -921,7 +921,7 @@ namespace OpenLoco::Input
         Ui::ToolTip::setTooltipTimeout(0);
         Ui::ToolTip::setWidgetIndex(_pressedWidgetIndex);
         Ui::ToolTip::setWindowType(_pressedWindowType);
-        Ui::ToolTip::setWindowNumber(_pressedWindowNumber);
+        Ui::ToolTip::setWindowIdentity(_pressedWindowIdentity);
 
         if (WindowManager::getCurrentModalType() == Ui::WindowType::undefined || WindowManager::getCurrentModalType() == window->type)
         {
@@ -934,7 +934,7 @@ namespace OpenLoco::Input
     {
         _cursorPressed = { x, y };
 
-        auto pressedWindow = WindowManager::find(_pressedWindowType, _pressedWindowNumber);
+        auto pressedWindow = WindowManager::find(_pressedWindowType, _pressedWindowIdentity);
         if (pressedWindow == nullptr)
         {
             Input::state(State::reset);
@@ -945,7 +945,7 @@ namespace OpenLoco::Input
         {
             if (Ui::Dropdown::hasFlags(Ui::Dropdown::Flags::unk1))
             {
-                if (widgetIndex == -1 || _pressedWindowType != window->type || _pressedWindowNumber != window->number || _pressedWidgetIndex != widgetIndex)
+                if (widgetIndex == -1 || _pressedWindowType != window->type || _pressedWindowIdentity != window->identity || _pressedWidgetIndex != widgetIndex)
                 {
                     if (widgetIndex == -1 || window->type != Ui::WindowType::dropdown)
                     {
@@ -953,7 +953,7 @@ namespace OpenLoco::Input
 
                         if (_pressedWindowType != Ui::WindowType::undefined)
                         {
-                            WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowNumber, _pressedWidgetIndex);
+                            WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowIdentity, _pressedWidgetIndex);
                         }
 
                         _pressedWindowType = Ui::WindowType::undefined;
@@ -975,7 +975,7 @@ namespace OpenLoco::Input
                     break;
                 }
 
-                if (window->type == _pressedWindowType && window->number == _pressedWindowNumber && widgetIndex == _pressedWidgetIndex)
+                if (window->type == _pressedWindowType && window->identity == _pressedWindowIdentity && widgetIndex == _pressedWidgetIndex)
                 {
                     if (!window->isDisabled(widgetIndex))
                     {
@@ -1003,7 +1003,7 @@ namespace OpenLoco::Input
                         Input::setFlag(Flags::widgetPressed);
                         if (!flagSet)
                         {
-                            WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowNumber, widgetIndex);
+                            WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowIdentity, widgetIndex);
                         }
 
                         return;
@@ -1061,7 +1061,7 @@ namespace OpenLoco::Input
                     }
                     else
                     {
-                        if (window->type == _pressedWindowType && window->number == _pressedWindowNumber && widgetIndex == _pressedWidgetIndex)
+                        if (window->type == _pressedWindowType && window->identity == _pressedWindowIdentity && widgetIndex == _pressedWidgetIndex)
                         {
                             if (hasFlag(Flags::flag1))
                             {
@@ -1080,7 +1080,7 @@ namespace OpenLoco::Input
 
                 // 0x4C7DA0
                 WindowManager::close(Ui::WindowType::dropdown, 0);
-                window = WindowManager::find(_pressedWindowType, _pressedWindowNumber);
+                window = WindowManager::find(_pressedWindowType, _pressedWindowIdentity);
             }
 
             Input::state(State::normal);
@@ -1088,16 +1088,16 @@ namespace OpenLoco::Input
             Ui::ToolTip::setTooltipTimeout(0);
             Ui::ToolTip::setWidgetIndex(_pressedWidgetIndex);
             Ui::ToolTip::setWindowType(_pressedWindowType);
-            Ui::ToolTip::setWindowNumber(_pressedWindowNumber);
+            Ui::ToolTip::setWindowIdentity(_pressedWindowIdentity);
 
             if (window != nullptr)
             {
                 Audio::playSound(Audio::SoundId::clickUp, Audio::ChannelId::ui, window->x + widget->midX());
             }
 
-            if (window != nullptr && window->type == _pressedWindowType && window->number == _pressedWindowNumber && widgetIndex == _pressedWidgetIndex && !window->isDisabled(widgetIndex))
+            if (window != nullptr && window->type == _pressedWindowType && window->identity == _pressedWindowIdentity && widgetIndex == _pressedWidgetIndex && !window->isDisabled(widgetIndex))
             {
-                WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowNumber, _pressedWidgetIndex);
+                WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowIdentity, _pressedWidgetIndex);
                 window->callOnMouseUp(widgetIndex, window->widgets[widgetIndex].id);
                 return;
             }
@@ -1111,7 +1111,7 @@ namespace OpenLoco::Input
             resetFlag(Flags::widgetPressed);
             if (flagSet)
             {
-                WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowNumber, _pressedWidgetIndex);
+                WindowManager::invalidateWidget(_pressedWindowType, _pressedWindowIdentity, _pressedWidgetIndex);
             }
         }
 
@@ -1153,19 +1153,19 @@ namespace OpenLoco::Input
     static void stateNormalHover(int32_t x, int32_t y, Ui::Window* window, Ui::Widget* widget, Ui::WidgetIndex_t widgetIndex)
     {
         Ui::WindowType windowType = Ui::WindowType::undefined;
-        Ui::WindowNumber_t windowNumber = 0;
+        Ui::WindowIdentity identity = 0;
 
         if (window != nullptr)
         {
             windowType = window->type;
-            windowNumber = window->number;
+            identity = window->identity;
         }
 
-        if (windowType != _hoverWindowType || windowNumber != _hoverWindowNumber || widgetIndex != _hoverWidgetIdx)
+        if (windowType != _hoverWindowType || identity != _hoverWindowIdentity || widgetIndex != _hoverWidgetIdx)
         {
             widgetOverFlatbuttonInvalidate();
             _hoverWindowType = windowType;
-            _hoverWindowNumber = windowNumber;
+            _hoverWindowIdentity = identity;
             _hoverWidgetIdx = widgetIndex;
             widgetOverFlatbuttonInvalidate();
         }
@@ -1208,7 +1208,7 @@ namespace OpenLoco::Input
 
         if (Ui::ToolTip::getWindowType() != Ui::WindowType::undefined)
         {
-            if (window != nullptr && Ui::ToolTip::getWindowType() == window->type && Ui::ToolTip::getWindowNumber() == window->number && Ui::ToolTip::getWidgetIndex() == widgetIndex)
+            if (window != nullptr && Ui::ToolTip::getWindowType() == window->type && Ui::ToolTip::getWindowIdentity() == window->identity && Ui::ToolTip::getWidgetIndex() == widgetIndex)
             {
                 auto tooltipTimeout = Ui::ToolTip::getTooltipTimeout();
                 tooltipTimeout += getInputTimeDelta();
@@ -1264,19 +1264,19 @@ namespace OpenLoco::Input
     static void stateNormalLeft(int32_t x, int32_t y, Ui::Window* window, Ui::WidgetIndex_t widgetIndex)
     {
         Ui::WindowType windowType = Ui::WindowType::undefined;
-        Ui::WindowNumber_t windowNumber = 0;
+        Ui::WindowIdentity identity = 0;
 
         if (window != nullptr)
         {
             windowType = window->type;
-            windowNumber = window->number;
+            identity = window->identity;
         }
 
         WindowManager::close(Ui::WindowType::error);
         WindowManager::close(Ui::WindowType::tooltip);
 
         // Window might have changed position in the list, therefore find it again
-        window = WindowManager::find(windowType, windowNumber);
+        window = WindowManager::find(windowType, identity);
         if (window == nullptr)
         {
             return;
@@ -1293,8 +1293,8 @@ namespace OpenLoco::Input
         // Handle text input focus
         if (widget->type == WidgetType::textbox)
         {
-            setFocus(window->type, window->number, widgetIndex);
-            WindowManager::invalidateWidget(_focusedWindowType, _focusedWindowNumber, _focusedWidgetIndex);
+            setFocus(window->type, window->identity, widgetIndex);
+            WindowManager::invalidateWidget(_focusedWindowType, _focusedWindowIdentity, _focusedWidgetIndex);
         }
         else
         {
@@ -1326,10 +1326,10 @@ namespace OpenLoco::Input
                 _dragLast.x = x;
                 _dragLast.y = y;
                 _dragWindowType = window->type;
-                _dragWindowNumber = window->number;
+                _dragWindowIdentity = window->identity;
                 if (hasFlag(Flags::toolActive))
                 {
-                    auto w = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber());
+                    auto w = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity());
                     if (w != nullptr)
                     {
                         // TODO: Handle the WidgetId properly for tools.
@@ -1343,7 +1343,7 @@ namespace OpenLoco::Input
                 state(State::scrollLeft);
                 _pressedWidgetIndex = widgetIndex;
                 _pressedWindowType = window->type;
-                _pressedWindowNumber = window->number;
+                _pressedWindowIdentity = window->identity;
                 Ui::ToolTip::setTooltipMouseLocation({ x, y });
                 Ui::ScrollView::scrollLeftBegin(x, y, *window, widget, widgetIndex);
                 break;
@@ -1356,12 +1356,12 @@ namespace OpenLoco::Input
                     // Set new cursor down widget
                     _pressedWidgetIndex = widgetIndex;
                     _pressedWindowType = window->type;
-                    _pressedWindowNumber = window->number;
+                    _pressedWindowIdentity = window->identity;
                     setFlag(Flags::widgetPressed);
                     state(State::widgetPressed);
                     _clickRepeatTicks = 1;
 
-                    WindowManager::invalidateWidget(window->type, window->number, widgetIndex);
+                    WindowManager::invalidateWidget(window->type, window->identity, widgetIndex);
                     window->callOnMouseDown(widgetIndex, window->widgets[widgetIndex].id);
                 }
 
@@ -1373,18 +1373,18 @@ namespace OpenLoco::Input
     static void stateNormalRight(int32_t x, int32_t y, Ui::Window* window, Ui::WidgetIndex_t widgetIndex)
     {
         Ui::WindowType windowType = Ui::WindowType::undefined;
-        Ui::WindowNumber_t windowNumber = 0;
+        Ui::WindowIdentity identity = 0;
 
         if (window != nullptr)
         {
             windowType = window->type;
-            windowNumber = window->number;
+            identity = window->identity;
         }
 
         WindowManager::close(Ui::WindowType::tooltip);
 
         // Window might have changed position in the list, therefore find it again
-        window = WindowManager::find(windowType, windowNumber);
+        window = WindowManager::find(windowType, identity);
         if (window == nullptr)
         {
             return;
@@ -1453,7 +1453,7 @@ namespace OpenLoco::Input
         _dragLast.x = x;
         _dragLast.y = y;
         _dragWindowType = window->type;
-        _dragWindowNumber = window->number;
+        _dragWindowIdentity = window->identity;
         _windowMoved = false;
     }
 
@@ -1463,7 +1463,7 @@ namespace OpenLoco::Input
         Ui::ToolTip::setTooltipTimeout(0);
         Ui::ToolTip::setWidgetIndex(_pressedWidgetIndex);
         Ui::ToolTip::setWindowType(_dragWindowType);
-        Ui::ToolTip::setWindowNumber(_dragWindowNumber);
+        Ui::ToolTip::setWindowIdentity(_dragWindowIdentity);
     }
 
 #pragma mark - Window resizing
@@ -1476,7 +1476,7 @@ namespace OpenLoco::Input
         _dragLast.x = x;
         _dragLast.y = y;
         _dragWindowType = window->type;
-        _dragWindowNumber = window->number;
+        _dragWindowIdentity = window->identity;
         window->flags &= ~Ui::WindowFlags::hasBeenResized;
     }
 
@@ -1487,7 +1487,7 @@ namespace OpenLoco::Input
         w->flags &= ~Ui::WindowFlags::scrollingToLocation;
         state(State::viewportRight);
         _dragWindowType = w->type;
-        _dragWindowNumber = w->number;
+        _dragWindowIdentity = w->identity;
         _ticksSinceDragStart = 0;
     }
 
@@ -1499,7 +1499,7 @@ namespace OpenLoco::Input
         _dragLast.x = x;
         _dragLast.y = y;
         _dragWindowType = window->type;
-        _dragWindowNumber = window->number;
+        _dragWindowIdentity = window->identity;
         _dragWidgetIndex = widgetIndex;
         _ticksSinceDragStart = 0;
 
@@ -1515,15 +1515,15 @@ namespace OpenLoco::Input
     {
         Ui::WindowType windowType = _hoverWindowType;
         Ui::WidgetIndex_t widgetIdx = _hoverWidgetIdx;
-        Ui::WindowNumber_t windowNumber = _hoverWindowNumber;
+        Ui::WindowIdentity identity = _hoverWindowIdentity;
 
         if (windowType == Ui::WindowType::undefined)
         {
-            WindowManager::invalidateWidget(windowType, windowNumber, widgetIdx);
+            WindowManager::invalidateWidget(windowType, identity, widgetIdx);
             return;
         }
 
-        Ui::Window* oldWindow = WindowManager::find(windowType, windowNumber);
+        Ui::Window* oldWindow = WindowManager::find(windowType, identity);
 
         if (oldWindow != nullptr)
         {
@@ -1533,7 +1533,7 @@ namespace OpenLoco::Input
             if (oldWidget != nullptr
                 && (oldWidget->type == Ui::WidgetType::buttonWithColour || oldWidget->type == Ui::WidgetType::buttonWithImage))
             {
-                WindowManager::invalidateWidget(windowType, windowNumber, widgetIdx);
+                WindowManager::invalidateWidget(windowType, identity, widgetIdx);
             }
         }
     }
@@ -1612,7 +1612,7 @@ namespace OpenLoco::Input
                         {
                             // 3
                             cursorId = ToolManager::getToolCursor();
-                            auto wnd = Ui::WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber());
+                            auto wnd = Ui::WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity());
                             if (wnd)
                             {
                                 bool out = false;
@@ -1959,14 +1959,14 @@ namespace OpenLoco::Input
         _pressedWindowType = wndType;
     }
 
-    Ui::WindowNumber_t getPressedWindowNumber()
+    Ui::WindowIdentity getPressedWindowIdentity()
     {
-        return _pressedWindowNumber;
+        return _pressedWindowIdentity;
     }
 
-    void setPressedWindowNumber(Ui::WindowNumber_t wndNumber)
+    void setPressedWindowIdentity(Ui::WindowIdentity wndNumber)
     {
-        _pressedWindowNumber = wndNumber;
+        _pressedWindowIdentity = wndNumber;
     }
 
     bool hasPendingMouseInputUpdate()

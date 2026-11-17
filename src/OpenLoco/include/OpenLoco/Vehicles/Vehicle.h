@@ -348,7 +348,7 @@ namespace OpenLoco::Vehicles
         uint16_t drivingSoundFrequency; // channel attribute frequency
         uint16_t objectId;              // vehicle object (used for sound)
         SoundFlags soundFlags;
-        Ui::WindowNumber_t soundWindowNumber;
+        Ui::WindowIdentity soundWindowNumber;
         Ui::WindowType soundWindowType;
         Audio::AudioHandle audioHandle;
         SoundObjectId_t activeSoundId;

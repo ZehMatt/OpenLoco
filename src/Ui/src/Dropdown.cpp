@@ -704,13 +704,13 @@ namespace OpenLoco::Ui::Dropdown
 
         if (Input::getPressedWindowType() != WindowType::undefined)
         {
-            WindowManager::invalidateWidget(Input::getPressedWindowType(), Input::getPressedWindowNumber(), Input::getPressedWidgetIndex());
+            WindowManager::invalidateWidget(Input::getPressedWindowType(), Input::getPressedWindowIdentity(), Input::getPressedWidgetIndex());
         }
 
         Input::setPressedWidgetIndex(widgetIndex);
         Input::setPressedWindowType(window->type);
-        Input::setPressedWindowNumber(window->number);
-        WindowManager::invalidateWidget(window->type, window->number, widgetIndex);
+        Input::setPressedWindowIdentity(window->identity);
+        WindowManager::invalidateWidget(window->type, window->identity, widgetIndex);
 
         auto widget = window->widgets[widgetIndex];
         auto colour = window->getColour(widget.windowColour).translucent();

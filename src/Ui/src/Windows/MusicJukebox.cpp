@@ -309,7 +309,7 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
     {
         self.frameNo += 1;
         self.callPrepareDraw();
-        WindowManager::invalidateWidget(self.type, self.number, self.currentTab + 4);
+        WindowManager::invalidateWidget(self.type, self.identity, self.currentTab + 4);
     }
 
     // 0x004BF823
@@ -319,7 +319,7 @@ namespace OpenLoco::Ui::Windows::MusicJukebox
         self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
 
         self.setWidgets(_widgets);
-        self.number = 0;
+        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.rowHover = -1;

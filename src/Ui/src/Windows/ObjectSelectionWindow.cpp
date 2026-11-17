@@ -1021,7 +1021,7 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
         tr.drawStringLeft(position, Colour::black, StringIds::black_stringid, args);
 
         // Draw search box cursor, blinking
-        if (Input::isFocused(self.type, self.number, widx::textInput) && (inputSession.cursorFrame % 32) < 16)
+        if (Input::isFocused(self.type, self.identity, widx::textInput) && (inputSession.cursorFrame % 32) < 16)
         {
             // We draw the string again to figure out where the cursor should go; position.x will be adjusted
             textBuffer[inputSession.cursorPosition] = '\0';
@@ -1673,18 +1673,18 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
     // 0x00473A04
     static void onTick(Window& self)
     {
-        WindowManager::invalidateWidget(WindowType::objectSelection, self.number, widx::objectImage);
+        WindowManager::invalidateWidget(WindowType::objectSelection, self.identity, widx::objectImage);
 
         inputSession.cursorFrame++;
         if ((inputSession.cursorFrame % 16) == 0)
         {
-            WindowManager::invalidateWidget(WindowType::objectSelection, self.number, widx::textInput);
+            WindowManager::invalidateWidget(WindowType::objectSelection, self.identity, widx::textInput);
         }
     }
 
     static bool keyUp(Window& w, uint32_t charCode, uint32_t keyCode)
     {
-        if (!Input::isFocused(w.type, w.number, widx::textInput))
+        if (!Input::isFocused(w.type, w.identity, widx::textInput))
         {
             return false;
         }

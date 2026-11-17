@@ -82,7 +82,7 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
         {
             window.frameNo++;
             window.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::scenarioOptions, window.number, window.currentTab + widx::tab_challenge);
+            WindowManager::invalidateWidget(WindowType::scenarioOptions, window.identity, window.currentTab + widx::tab_challenge);
         }
 
         // 0x004400A4
@@ -553,7 +553,7 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
 
         // 0x0043EEFF start
         self.setWidgets(Challenge::widgets);
-        self.number = 0;
+        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
 
@@ -1310,12 +1310,12 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
         // 0x0043F16B
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
 
-            TextInput::sub_4CE6C9(self.type, self.number);
+            TextInput::sub_4CE6C9(self.type, self.identity);
 
             self.currentTab = widgetIndex - widx::tab_challenge;
             self.frameNo = 0;

@@ -868,7 +868,7 @@ namespace OpenLoco::Ui
             return;
         }
 
-        auto toolWindow = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowNumber());
+        auto toolWindow = WindowManager::find(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity());
         if (toolWindow != nullptr)
         {
             // TODO: Use widget ids properly for tools.

@@ -141,10 +141,10 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
         static Vehicles::VehicleHead* getVehicle(const Window& self)
         {
-            auto* veh = EntityManager::get<Vehicles::VehicleHead>(EntityId(self.number));
+            auto* veh = EntityManager::get<Vehicles::VehicleHead>(EntityId(self.identity));
             if (veh == nullptr)
             {
-                WindowManager::close(WindowType::vehicle, self.number);
+                WindowManager::close(WindowType::vehicle, self.identity);
                 return nullptr;
             }
             return veh;
@@ -580,7 +580,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         static Window* create(const EntityId head)
         {
             auto* const self = WindowManager::createWindow(WindowType::vehicle, kWindowSize, WindowFlags::lighterFrame | WindowFlags::viewportNoShiftPixels | WindowFlags::resizable, Main::getEvents());
-            self->number = enumValue(head);
+            self->identity = enumValue(head);
             self->callOnOpen();
             return self;
         }
@@ -596,7 +596,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             auto* self = WindowManager::find(WindowType::vehicle, enumValue(head));
             if (self != nullptr)
             {
-                if (ToolManager::isToolActive(self->type, self->number))
+                if (ToolManager::isToolActive(self->type, self->identity))
                 {
                     ToolManager::toolCancel();
                 }
@@ -622,14 +622,14 @@ namespace OpenLoco::Ui::Windows::Vehicle
         // 0x004B288F
         static void onChangeDirection(Window& self)
         {
-            if (ToolManager::isToolActive(self.type, self.number, widx::pickup))
+            if (ToolManager::isToolActive(self.type, self.identity, widx::pickup))
             {
                 getGameState().pickupDirection = getGameState().pickupDirection ^ 1;
                 return;
             }
             GameCommands::setErrorTitle(StringIds::cant_reverse_train);
             GameCommands::VehicleReverseArgs args{};
-            args.head = static_cast<EntityId>(self.number);
+            args.head = static_cast<EntityId>(self.identity);
             GameCommands::doCommand(args, GameCommands::Flags::apply);
         }
 
@@ -679,7 +679,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 case Widx::kPassSignal:
                 {
                     GameCommands::VehiclePassSignalArgs args{};
-                    args.head = EntityId(self.number);
+                    args.head = EntityId(self.identity);
 
                     GameCommands::setErrorTitle(StringIds::cant_pass_signal_at_danger);
                     GameCommands::doCommand(args, GameCommands::Flags::apply);
@@ -694,15 +694,15 @@ namespace OpenLoco::Ui::Windows::Vehicle
             self.frameNo += 1;
             self.callPrepareDraw();
 
-            WindowManager::invalidateWidget(WindowType::vehicle, self.number, Common::widx::tabMain);
-            WindowManager::invalidateWidget(WindowType::vehicle, self.number, widx::status);
-            WindowManager::invalidateWidget(WindowType::vehicle, self.number, widx::pickup);
-            WindowManager::invalidateWidget(WindowType::vehicle, self.number, widx::passSignal);
-            WindowManager::invalidateWidget(WindowType::vehicle, self.number, widx::changeDirection);
+            WindowManager::invalidateWidget(WindowType::vehicle, self.identity, Common::widx::tabMain);
+            WindowManager::invalidateWidget(WindowType::vehicle, self.identity, widx::status);
+            WindowManager::invalidateWidget(WindowType::vehicle, self.identity, widx::pickup);
+            WindowManager::invalidateWidget(WindowType::vehicle, self.identity, widx::passSignal);
+            WindowManager::invalidateWidget(WindowType::vehicle, self.identity, widx::changeDirection);
 
             if (self.isDisabled(widx::pickup))
             {
-                ToolManager::toolCancel(WindowType::vehicle, self.number);
+                ToolManager::toolCancel(WindowType::vehicle, self.identity);
                 return;
             }
 
@@ -727,7 +727,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 return;
             }
 
-            if (!ToolManager::isToolActive(WindowType::vehicle, self.number))
+            if (!ToolManager::isToolActive(WindowType::vehicle, self.identity))
             {
                 Common::onPickup(self, widx::pickup);
             }
@@ -820,7 +820,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             speed = -(std::clamp(speed, -40, 40));
 
             GameCommands::VehicleSpeedControlArgs args{};
-            args.head = EntityId(self.number);
+            args.head = EntityId(self.identity);
             args.speed = speed;
             GameCommands::doCommand(args, GameCommands::Flags::apply);
         }
@@ -871,7 +871,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             args.push(head->ordinalNumber);
 
             VehicleChangeRunningModeArgs vargs{};
-            vargs.head = EntityId(self.number);
+            vargs.head = EntityId(self.identity);
             vargs.mode = mode;
             GameCommands::doCommand(vargs, GameCommands::Flags::apply);
         }
@@ -1012,7 +1012,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             if (head->tileX == -1)
             {
                 self.disabledWidgets |= (1 << widx::stopStart) | (1 << widx::passSignal) | (1 << widx::changeDirection) | (1 << widx::centreViewport);
-                if (ToolManager::isToolActive(WindowType::vehicle, self.number))
+                if (ToolManager::isToolActive(WindowType::vehicle, self.identity))
                 {
                     self.disabledWidgets &= ~(1 << widx::changeDirection); //???
                 }
@@ -1170,7 +1170,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 drawingCtx.drawImage(ZoomLevel::full, speedWidget.left + 1, speedWidget.top + 57 - veh->manualPower, Gfx::recolour(ImageIds::speed_control_thumb, self.getColour(WindowColour::secondary).c()));
             }
 
-            if (self.viewports[0] == nullptr && ToolManager::isToolActive(self.type, self.number))
+            if (self.viewports[0] == nullptr && ToolManager::isToolActive(self.type, self.identity))
             {
                 FormatArguments args = {};
                 args.push(StringIds::getVehicleType(veh->vehicleType));
@@ -1353,7 +1353,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             {
                 if (itemIndex <= 0)
                 {
-                    BuildVehicle::openByVehicleId(EntityId(self.number));
+                    BuildVehicle::openByVehicleId(EntityId(self.identity));
                 }
                 else if (itemIndex == 1)
                 {
@@ -1397,17 +1397,17 @@ namespace OpenLoco::Ui::Windows::Vehicle
             self.frameNo += 1;
             self.callPrepareDraw();
 
-            WindowManager::invalidateWidget(WindowType::vehicle, self.number, Common::widx::tabDetails);
+            WindowManager::invalidateWidget(WindowType::vehicle, self.identity, Common::widx::tabDetails);
 
             if (WindowManager::find(WindowType::dragVehiclePart) == nullptr && self.isActivated(widx::remove))
             {
                 self.activatedWidgets &= ~(1ULL << widx::remove);
-                WindowManager::invalidateWidget(WindowType::vehicle, self.number, widx::remove);
+                WindowManager::invalidateWidget(WindowType::vehicle, self.identity, widx::remove);
             }
 
             if (self.isDisabled(widx::pickup))
             {
-                ToolManager::toolCancel(WindowType::vehicle, self.number);
+                ToolManager::toolCancel(WindowType::vehicle, self.identity);
                 return;
             }
 
@@ -1431,7 +1431,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 return;
             }
 
-            if (!ToolManager::isToolActive(WindowType::vehicle, self.number))
+            if (!ToolManager::isToolActive(WindowType::vehicle, self.identity))
             {
                 Common::onPickup(self, widx::pickup);
             }
@@ -1801,7 +1801,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         {
             GameCommands::VehicleRepaintArgs args{};
             args.paintFlags = GameCommands::VehicleRepaintFlags::paintFromVehicleUi | GameCommands::VehicleRepaintFlags::applyToEntireTrain;
-            args.head = EntityId(self.number);
+            args.head = EntityId(self.identity);
             args.setColours(getPaintToolColour(self));
             GameCommands::doCommand(args, GameCommands::Flags::apply);
             self.invalidate();
@@ -1820,7 +1820,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 auto _entity = reinterpret_cast<EntityBase*>(interaction.object);
                 auto veh = _entity->asBase<Vehicles::VehicleBase>();
 
-                if (veh->getHead() != EntityId(self.number))
+                if (veh->getHead() != EntityId(self.identity))
                 {
                     return;
                 }
@@ -1888,7 +1888,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
         static bool isPaintToolActive(Window& self)
         {
-            return ToolManager::isToolActive(self.type, self.number, widx::paintBrush);
+            return ToolManager::isToolActive(self.type, self.identity, widx::paintBrush);
         }
 
         static void paintToolBegin(Window& self)
@@ -1901,7 +1901,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
         static void paintToolAbort(Window& self)
         {
-            ToolManager::toolCancel(self.type, self.number);
+            ToolManager::toolCancel(self.type, self.identity);
             self.activatedWidgets &= ~(1U << widx::paintBrush);
             self.invalidate();
         }
@@ -2118,7 +2118,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                     if (!vehicleWindow->isActivated(widx::remove))
                     {
                         vehicleWindow->activatedWidgets |= (1 << widx::remove);
-                        WindowManager::invalidateWidget(WindowType::vehicle, vehicleWindow->number, widx::remove);
+                        WindowManager::invalidateWidget(WindowType::vehicle, vehicleWindow->identity, widx::remove);
                     }
                     return;
                 }
@@ -2150,7 +2150,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             if (vehicleWindow->isActivated(widx::remove))
             {
                 vehicleWindow->activatedWidgets &= ~(1ULL << widx::remove);
-                WindowManager::invalidateWidget(WindowType::vehicle, vehicleWindow->number, widx::remove);
+                WindowManager::invalidateWidget(WindowType::vehicle, vehicleWindow->identity, widx::remove);
             }
         }
 
@@ -2505,7 +2505,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                     }
 
                     GameCommands::VehicleRefitArgs args{};
-                    args.head = static_cast<EntityId>(self.number);
+                    args.head = static_cast<EntityId>(self.identity);
                     args.cargoType = Dropdown::getItemArgument(dropdownIndex, 3);
 
                     if (Common::confirmComponentChange(args.head, StringIds::confirm_vehicle_component_refit_cargo_warning_title, StringIds::confirm_vehicle_component_refit_cargo_warning_message, StringIds::confirm_vehicle_component_refit_cargo_warning_confirm, false))
@@ -2689,7 +2689,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, 6);
+            WindowManager::invalidateWidget(self.type, self.identity, 6);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -2885,7 +2885,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         {
             self.frameNo += 1;
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(self.type, self.number, Common::widx::tabFinances);
+            WindowManager::invalidateWidget(self.type, self.identity, Common::widx::tabFinances);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -2913,7 +2913,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         // 0x004B509B
         static void close(Window& self)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
@@ -3104,7 +3104,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 {
                     GameCommands::setErrorTitle(StringIds::empty);
                     GameCommands::VehicleOrderSkipArgs args{};
-                    args.head = EntityId(self.number);
+                    args.head = EntityId(self.identity);
                     GameCommands::doCommand(args, GameCommands::Flags::apply);
                     break;
                 }
@@ -3264,7 +3264,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             self.frameNo += 1;
             self.callPrepareDraw();
 
-            WindowManager::invalidateWidget(WindowType::vehicle, self.number, 8);
+            WindowManager::invalidateWidget(WindowType::vehicle, self.identity, 8);
 
             if (!WindowManager::isInFront(&self))
             {
@@ -3280,7 +3280,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 return;
             }
 
-            if (!ToolManager::isToolActive(WindowType::vehicle, self.number))
+            if (!ToolManager::isToolActive(WindowType::vehicle, self.identity))
             {
                 if (ToolManager::toolSet(self, widx::tool, CursorId::crosshair))
                 {
@@ -3698,7 +3698,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
             auto* toolWindow = ToolManager::toolGetActiveWindow();
             // If another vehicle window is open and has focus (tool)
-            if (toolWindow != nullptr && toolWindow->type == self.type && toolWindow->number != self.number)
+            if (toolWindow != nullptr && toolWindow->type == self.type && toolWindow->identity != self.identity)
             {
                 if (item == -1)
                 {
@@ -3797,7 +3797,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 return fallback;
             }
 
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 return CursorId::inwardArrows;
             }
@@ -3834,7 +3834,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 args.push(head->ordinalNumber);
             }
 
-            self.widgets[widx::routeList].tooltip = ToolManager::isToolActive(self.type, self.number) ? StringIds::tooltip_route_scrollview_copy : StringIds::tooltip_route_scrollview;
+            self.widgets[widx::routeList].tooltip = ToolManager::isToolActive(self.type, self.identity) ? StringIds::tooltip_route_scrollview_copy : StringIds::tooltip_route_scrollview;
 
             self.widgets[Common::widx::frame].right = self.width - 1;
             self.widgets[Common::widx::frame].bottom = self.height - 1;
@@ -3924,7 +3924,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             self.draw(drawingCtx);
             Common::drawTabs(self, drawingCtx);
 
-            if (ToolManager::isToolActive(WindowType::vehicle, self.number))
+            if (ToolManager::isToolActive(WindowType::vehicle, self.identity))
             {
                 // Location at bottom left edge of window
                 auto loc = Point(3, self.height - 13);
@@ -4025,7 +4025,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
             if (order.hasFlags(Vehicles::OrderFlags::HasNumber))
             {
-                if (ToolManager::isToolActive(self.type, self.number))
+                if (ToolManager::isToolActive(self.type, self.identity))
                 {
                     auto imageId = kNumberCircle[orderNumber - 1];
                     drawingCtx.drawImage(ZoomLevel::full, labelWidth + 8 + 3, y, Gfx::recolour(imageId, Colour::white));
@@ -4225,7 +4225,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         // NB: not a vanilla function
         static void onClose(Window& self)
         {
-            if (ToolManager::isToolActive(WindowType::vehicle, self.number))
+            if (ToolManager::isToolActive(WindowType::vehicle, self.identity))
             {
                 ToolManager::toolCancel();
             }
@@ -4246,7 +4246,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
             GameCommands::setErrorTitle(StringIds::cant_rename_this_vehicle);
             GameCommands::VehicleRenameArgs args{};
-            args.head = EntityId(self.number);
+            args.head = EntityId(self.identity);
             std::memcpy(args.buffer, input, 36);
             args.i = 1;
             GameCommands::doCommand(args, GameCommands::Flags::apply);
@@ -4963,7 +4963,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         static void pickupToolAbort(Window& self)
         {
             // TODO: refactor to use removeAirplaneGhost family of functions
-            auto* head = EntityManager::get<Vehicles::VehicleHead>(EntityId(self.number));
+            auto* head = EntityManager::get<Vehicles::VehicleHead>(EntityId(self.identity));
             if (head == nullptr)
             {
                 return;
@@ -5026,8 +5026,8 @@ namespace OpenLoco::Ui::Windows::Vehicle
         // 0x004B2566
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            ToolManager::toolCancel(self.type, self.number);
-            TextInput::sub_4CE6C9(self.type, self.number);
+            ToolManager::toolCancel(self.type, self.identity);
+            TextInput::sub_4CE6C9(self.type, self.identity);
 
             self.currentTab = widgetIndex - Common::widx::tabMain;
             self.frameNo = 0;
@@ -5287,7 +5287,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
     {
         if (ToolManager::isToolActive(WindowType::vehicle))
         {
-            auto* w = WindowManager::find(WindowType::vehicle, ToolManager::getToolWindowNumber());
+            auto* w = WindowManager::find(WindowType::vehicle, ToolManager::getToolWindowIdentity());
             if (w->currentTab == (Common::widx::tabMain - Common::widx::tabMain))
             {
                 w->callOnMouseUp(Common::widx::tabDetails, w->widgets[Common::widx::tabDetails].id);

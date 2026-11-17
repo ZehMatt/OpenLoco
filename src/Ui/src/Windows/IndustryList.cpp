@@ -401,7 +401,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
             self.frameNo++;
 
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::industryList, self.number, self.currentTab + Common::widx::tab_industry_list);
+            WindowManager::invalidateWidget(WindowType::industryList, self.identity, self.currentTab + Common::widx::tab_industry_list);
 
             sortIndustryList(self);
         }
@@ -561,7 +561,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         self.x = Ui::width() - IndustryList::kWindowSize.width;
         self.y = 30;
 
-        self.number = 0;
+        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.sortMode = 0;
@@ -910,9 +910,9 @@ namespace OpenLoco::Ui::Windows::IndustryList
             self.frameNo++;
 
             self.callPrepareDraw();
-            WindowManager::invalidateWidget(WindowType::industryList, self.number, self.currentTab + Common::widx::tab_industry_list);
+            WindowManager::invalidateWidget(WindowType::industryList, self.identity, self.currentTab + Common::widx::tab_industry_list);
 
-            if (!ToolManager::isToolActive(self.type, self.number))
+            if (!ToolManager::isToolActive(self.type, self.identity))
             {
                 WindowManager::close(&self);
             }
@@ -1136,7 +1136,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         // 0x0045845F
         static void onClose(Window& self)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
@@ -1314,7 +1314,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         // 0x00457F27
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }

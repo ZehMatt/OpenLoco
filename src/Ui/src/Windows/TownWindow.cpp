@@ -183,7 +183,7 @@ namespace OpenLoco::Ui::Windows::Town
             self.draw(drawingCtx);
             Common::drawTabs(self, drawingCtx);
 
-            auto town = TownManager::get(TownId(self.number));
+            auto town = TownManager::get(TownId(self.identity));
 
             FormatArguments args{};
             args.push(town->getTownSizeString());
@@ -223,7 +223,7 @@ namespace OpenLoco::Ui::Windows::Town
                 // 0x004990B9
                 case Widx::kExpandTown:
                 {
-                    auto town = TownManager::get(TownId(self.number));
+                    auto town = TownManager::get(TownId(self.identity));
 
                     const uint32_t ebx = (town->numBuildings >> 3) + 5;
                     const int16_t currentYear = getCurrentYear();
@@ -260,7 +260,7 @@ namespace OpenLoco::Ui::Windows::Town
                     GameCommands::setErrorTitle(StringIds::cant_remove_town);
 
                     GameCommands::TownRemovalArgs args{};
-                    args.townId = static_cast<TownId>(self.number);
+                    args.townId = static_cast<TownId>(self.identity);
 
                     if (GameCommands::doCommand(args, GameCommands::Flags::apply) != GameCommands::kFailure)
                     {
@@ -314,7 +314,7 @@ namespace OpenLoco::Ui::Windows::Town
             self.callPrepareDraw();
 
             // Figure out the town's position on the map.
-            auto town = TownManager::get(TownId(self.number));
+            auto town = TownManager::get(TownId(self.identity));
             int16_t tileZ = World::TileManager::getHeight({ town->x, town->y }).landHeight;
 
             // Compute views.
@@ -416,7 +416,7 @@ namespace OpenLoco::Ui::Windows::Town
         auto window = WindowManager::bringToFront(WindowType::town, townId);
         if (window != nullptr)
         {
-            if (ToolManager::isToolActive(window->type, window->number))
+            if (ToolManager::isToolActive(window->type, window->identity))
             {
                 ToolManager::toolCancel();
             }
@@ -429,7 +429,7 @@ namespace OpenLoco::Ui::Windows::Town
             // 0x00499C0D start
             const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::resizable;
             window = WindowManager::createWindow(WindowType::town, Town::kWindowSize, newFlags, Town::getEvents());
-            window->number = townId;
+            window->identity = townId;
             window->callOnOpen();
         }
 
@@ -476,7 +476,7 @@ namespace OpenLoco::Ui::Windows::Town
                 return;
             }
 
-            auto town = TownManager::get(TownId(self.number));
+            auto town = TownManager::get(TownId(self.identity));
 
             // Draw Y label and grid lines.
             int32_t yTick = town->historyMinPopulation;
@@ -619,7 +619,7 @@ namespace OpenLoco::Ui::Windows::Town
             point.x += 4;
             point.y += 14;
             auto companiesServingTown = 0;
-            auto town = TownManager::get(TownId(self.number));
+            auto town = TownManager::get(TownId(self.identity));
             for (uint8_t i = 0; i < std::size(town->companyRatings); i++)
             {
                 if ((town->companiesWithRating & (1 << i)) == 0)
@@ -738,7 +738,7 @@ namespace OpenLoco::Ui::Windows::Town
             self.draw(drawingCtx);
             Common::drawTabs(self, drawingCtx);
 
-            auto town = TownManager::get(TownId(self.number));
+            auto town = TownManager::get(TownId(self.identity));
 
             auto point = Point(4, 46);
 
@@ -856,7 +856,7 @@ namespace OpenLoco::Ui::Windows::Town
 
             // Put town name in place.
             auto args = FormatArguments(self.widgets[Common::widx::caption].textArgs);
-            args.push(TownManager::get(TownId(self.number))->name);
+            args.push(TownManager::get(TownId(self.identity))->name);
 
             // Resize common widgets.
             self.widgets[Common::widx::frame].right = self.width - 1;
@@ -888,7 +888,7 @@ namespace OpenLoco::Ui::Windows::Town
 
             GameCommands::RenameTownArgs args{};
 
-            args.townId = TownId(self.number);
+            args.townId = TownId(self.identity);
             args.nameBufferIndex = 1;
             std::memcpy(args.buffer, input, 36);
 
@@ -907,12 +907,12 @@ namespace OpenLoco::Ui::Windows::Town
         {
             self.frameNo++;
             self.callPrepareDraw();
-            WindowManager::invalidate(WindowType::town, self.number);
+            WindowManager::invalidate(WindowType::town, self.identity);
         }
 
         static void renameTownPrompt(Window& self, WidgetIndex_t widgetIndex)
         {
-            auto town = TownManager::get(TownId(self.number));
+            auto town = TownManager::get(TownId(self.identity));
 
             FormatArguments args{};
             args.skip(8);
@@ -925,12 +925,12 @@ namespace OpenLoco::Ui::Windows::Town
         // 0x004991BC
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
 
-            TextInput::sub_4CE6C9(self.type, self.number);
+            TextInput::sub_4CE6C9(self.type, self.identity);
 
             self.currentTab = widgetIndex - widx::tab_town;
             self.frameNo = 0;

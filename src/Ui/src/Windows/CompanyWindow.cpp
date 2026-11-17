@@ -117,7 +117,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void disableChallengeTab(Window& self)
         {
             self.disabledWidgets = 0;
-            if (CompanyId(self.number) != CompanyManager::getControllingId())
+            if (CompanyId(self.identity) != CompanyManager::getControllingId())
             {
                 self.disabledWidgets |= (1 << widx::tab_challenge);
             }
@@ -126,7 +126,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         // 0x00431E9B
         static void enableRenameByCaption(Window& self)
         {
-            if (SceneManager::isEditorMode() || CompanyId(self.number) == CompanyManager::getControllingId())
+            if (SceneManager::isEditorMode() || CompanyId(self.identity) == CompanyManager::getControllingId())
             {
                 self.disabledWidgets &= ~(1ULL << caption);
             }
@@ -196,7 +196,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             }
 
             // No changing other player's faces, unless we're editing a scenario.
-            if (CompanyId(self.number) != CompanyManager::getControllingId() && !SceneManager::isEditorMode())
+            if (CompanyId(self.identity) != CompanyManager::getControllingId() && !SceneManager::isEditorMode())
             {
                 self.disabledWidgets |= (1 << widx::face);
             }
@@ -214,7 +214,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             self.widgets[widx::face].right = self.width - 28;
             self.widgets[widx::face].left = self.width - 93;
 
-            self.widgets[widx::change_owner_name].hidden = CompanyId(self.number) != CompanyManager::getControllingId();
+            self.widgets[widx::change_owner_name].hidden = CompanyId(self.identity) != CompanyManager::getControllingId();
 
             self.widgets[widx::centre_on_viewport].right = self.widgets[widx::viewport].right - 1;
             self.widgets[widx::centre_on_viewport].bottom = self.widgets[widx::viewport].bottom - 1;
@@ -230,7 +230,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             self.draw(drawingCtx);
             Common::drawTabs(self, drawingCtx);
             Common::drawCompanySelect(self, drawingCtx);
-            const auto company = CompanyManager::get(CompanyId(self.number));
+            const auto company = CompanyManager::get(CompanyId(self.identity));
             const auto competitor = ObjectManager::get<CompetitorObject>(company->competitorId);
 
             // Draw 'owner' label
@@ -280,11 +280,11 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 // TODO: df fix this
                 // Until format arguments can allow pushing to the front we will have to call twice once for the status
                 FormatArguments args{};
-                StringId status = CompanyManager::getOwnerStatus(CompanyId(self.number), args);
+                StringId status = CompanyManager::getOwnerStatus(CompanyId(self.identity), args);
                 args = FormatArguments{};
                 args.push(status);
                 // and once for the args
-                CompanyManager::getOwnerStatus(CompanyId(self.number), args);
+                CompanyManager::getOwnerStatus(CompanyId(self.identity), args);
 
                 auto& widget = self.widgets[widx::unk_11];
                 auto point = Point(widget.left - 1, widget.top - 1);
@@ -324,12 +324,12 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                     break;
 
                 case Widx::kFace:
-                    CompanyFaceSelection::open(CompanyId(self.number), self.type);
+                    CompanyFaceSelection::open(CompanyId(self.identity), self.type);
                     break;
 
                 case Widx::kChangeOwnerName:
                 {
-                    auto* company = CompanyManager::get(CompanyId(self.number));
+                    auto* company = CompanyManager::get(CompanyId(self.identity));
                     TextInput::openTextInput(self, StringIds::title_name_owner, StringIds::prompt_enter_new_name_for_owner, company->ownerName, widgetIndex, {});
                     break;
                 }
@@ -368,7 +368,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             {
                 GameCommands::ChangeCompanyOwnerNameArgs args{};
 
-                args.companyId = CompanyId(self.number);
+                args.companyId = CompanyId(self.identity);
                 args.bufferIndex = 1;
                 std::memcpy(args.newName, input, 36);
 
@@ -390,7 +390,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             }
 
             // Only name company after owner if this is a new company.
-            const auto& company = CompanyManager::get(CompanyId(self.number));
+            const auto& company = CompanyManager::get(CompanyId(self.identity));
             if (company->name != StringIds::new_company)
             {
                 return;
@@ -425,7 +425,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void onTick(Window& self)
         {
             self.frameNo += 1;
-            WindowManager::invalidateWidget(WindowType::company, self.number, Common::widx::tab_challenge);
+            WindowManager::invalidateWidget(WindowType::company, self.identity, Common::widx::tab_challenge);
         }
 
         // 0x00432724
@@ -512,7 +512,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
 
             self.callPrepareDraw();
 
-            const auto* company = CompanyManager::get(CompanyId(self.number));
+            const auto* company = CompanyManager::get(CompanyId(self.identity));
 
             if (company->observationEntity == EntityId::null)
             {
@@ -624,7 +624,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
 
     static void onOpen(Window& self)
     {
-        self.owner = CompanyId(self.number);
+        self.owner = CompanyId(self.identity);
         self.currentTab = 0;
         self.frameNo = 0;
         self.savedView.clear();
@@ -654,7 +654,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
     {
         const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::lighterFrame;
         auto* window = WindowManager::createWindow(WindowType::company, Status::kWindowSize, newFlags, Status::getEvents());
-        window->number = enumValue(companyId);
+        window->identity = enumValue(companyId);
         window->callOnOpen();
 
         return window;
@@ -666,7 +666,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         auto* window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
         if (window != nullptr)
         {
-            if (ToolManager::isToolActive(window->type, window->number))
+            if (ToolManager::isToolActive(window->type, window->identity))
             {
                 ToolManager::toolCancel();
                 window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
@@ -749,12 +749,12 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         {
             Common::prepareDraw(self);
 
-            auto companyColour = CompanyManager::getCompanyColour(CompanyId(self.number));
+            auto companyColour = CompanyManager::getCompanyColour(CompanyId(self.identity));
             auto* skin = ObjectManager::get<InterfaceSkinObject>();
             uint32_t image = skin->img + InterfaceSkin::ImageIds::build_headquarters;
             self.widgets[widx::build_hq].image = Gfx::recolour(image, companyColour) | Widget::kImageIdColourSet;
 
-            auto* company = CompanyManager::get(CompanyId(self.number));
+            auto* company = CompanyManager::get(CompanyId(self.identity));
 
             self.disabledWidgets &= ~(1 << widx::centre_on_viewport);
             if (company->headquartersX == -1)
@@ -765,8 +765,8 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             self.widgets[widx::viewport].right = self.width - 26;
             self.widgets[widx::viewport].bottom = self.height - 14;
 
-            self.widgets[widx::build_hq].hidden = CompanyId(self.number) != CompanyManager::getControllingId();
-            self.widgets[widx::rotate_hq].hidden = !ToolManager::isToolActive(self.type, self.number, build_hq);
+            self.widgets[widx::build_hq].hidden = CompanyId(self.identity) != CompanyManager::getControllingId();
+            self.widgets[widx::rotate_hq].hidden = !ToolManager::isToolActive(self.type, self.identity, build_hq);
 
             self.widgets[widx::centre_on_viewport].right = self.widgets[widx::viewport].right - 1;
             self.widgets[widx::centre_on_viewport].bottom = self.widgets[widx::viewport].bottom - 1;
@@ -828,7 +828,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             Common::drawTabs(self, drawingCtx);
             Common::drawCompanySelect(self, drawingCtx);
 
-            auto* company = CompanyManager::get(CompanyId(self.number));
+            auto* company = CompanyManager::get(CompanyId(self.identity));
             auto x = 3;
             auto y = 48;
             {
@@ -868,7 +868,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 y += 10;
             }
 
-            if (!CompanyManager::isPlayerCompany(CompanyId(self.number)))
+            if (!CompanyManager::isPlayerCompany(CompanyId(self.identity)))
             {
                 drawAIdetails(drawingCtx, x + 5, y, *company);
             }
@@ -1117,7 +1117,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
 
         static void onClose(Window& self)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
@@ -1127,7 +1127,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void onTick(Window& self)
         {
             self.frameNo += 1;
-            WindowManager::invalidateWidget(WindowType::company, self.number, Common::widx::tab_details);
+            WindowManager::invalidateWidget(WindowType::company, self.identity, Common::widx::tab_details);
         }
 
         // 0x00432D9F
@@ -1162,7 +1162,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             }
 
             self.callPrepareDraw();
-            auto* company = CompanyManager::get(CompanyId(self.number));
+            auto* company = CompanyManager::get(CompanyId(self.identity));
             if (company->headquartersX == -1)
             {
                 // If headquarters not placed destroy the viewport
@@ -1406,7 +1406,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         {
             Common::prepareDraw(self);
 
-            auto* company = CompanyManager::get(CompanyId(self.number));
+            auto* company = CompanyManager::get(CompanyId(self.identity));
 
             // Set company's main colour
             self.widgets[widx::main_colour_scheme].image = Widget::kImageIdColourSet | Gfx::recolour(ImageIds::colour_swatch_recolourable, company->mainColours.primary);
@@ -1459,7 +1459,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 }
             }
 
-            if (CompanyId(self.number) == CompanyManager::getControllingId())
+            if (CompanyId(self.identity) == CompanyManager::getControllingId())
             {
                 self.disabledWidgets &= ~(allColourChecks | allMainColours | allSecondaryColours);
             }
@@ -1529,7 +1529,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 case Widx::kCheckShips:
                     // customVehicleColoursSet reserves first bit for main colour scheme even though it can't be changed, so skip it.
                     const auto vehicleType = widgetIndex - widx::check_steam_locomotives + 1;
-                    const auto* company = CompanyManager::get(CompanyId(self.number));
+                    const auto* company = CompanyManager::get(CompanyId(self.identity));
                     const auto newMode = (company->customVehicleColoursSet & (1 << vehicleType)) == 0 ? 1 : 0;
 
                     GameCommands::setErrorTitle(StringIds::error_cant_change_colour_scheme);
@@ -1539,7 +1539,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                     args.value = newMode;
                     args.colourType = vehicleType;
                     args.setColourMode = 1;
-                    args.companyId = CompanyId(self.number);
+                    args.companyId = CompanyId(self.identity);
 
                     GameCommands::doCommand(args, GameCommands::Flags::apply);
 
@@ -1568,7 +1568,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 case Widx::kMainColourAircraft:
                 case Widx::kMainColourShips:
                 {
-                    auto* company = CompanyManager::get(CompanyId(self.number));
+                    auto* company = CompanyManager::get(CompanyId(self.identity));
                     Colour selectedColour;
                     if (widgetIndex != main_colour_scheme)
                     {
@@ -1580,7 +1580,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                         selectedColour = company->mainColours.primary;
                     }
 
-                    auto availableColours = 0x7FFFFFFF & ~(CompanyManager::competingColourMask(CompanyId(self.number)));
+                    auto availableColours = 0x7FFFFFFF & ~(CompanyManager::competingColourMask(CompanyId(self.identity)));
                     Dropdown::showColour(&self, &self.widgets[widgetIndex], availableColours, selectedColour, self.getColour(WindowColour::secondary));
                     break;
                 }
@@ -1597,7 +1597,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 case Widx::kSecondaryColourAircraft:
                 case Widx::kSecondaryColourShips:
                 {
-                    auto* company = CompanyManager::get(CompanyId(self.number));
+                    auto* company = CompanyManager::get(CompanyId(self.identity));
                     Colour selectedColour;
                     if (widgetIndex != secondary_colour_scheme)
                     {
@@ -1662,7 +1662,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                     args.value = colour;
                     args.colourType = vehicleType;
                     args.setColourMode = 0;
-                    args.companyId = CompanyId(self.number);
+                    args.companyId = CompanyId(self.identity);
 
                     GameCommands::doCommand(args, GameCommands::Flags::apply);
 
@@ -1697,7 +1697,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                     args.value = colour;
                     args.colourType = vehicleType;
                     args.setColourMode = 0;
-                    args.companyId = CompanyId(self.number);
+                    args.companyId = CompanyId(self.identity);
 
                     GameCommands::doCommand(args, GameCommands::Flags::apply);
                     break;
@@ -1709,7 +1709,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void onTick(Window& self)
         {
             self.frameNo += 1;
-            WindowManager::invalidateWidget(WindowType::company, self.number, Common::widx::tab_colour_scheme);
+            WindowManager::invalidateWidget(WindowType::company, self.identity, Common::widx::tab_colour_scheme);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -1767,7 +1767,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         {
             Common::prepareDraw(self);
 
-            auto* company = CompanyManager::get(CompanyId(self.number));
+            auto* company = CompanyManager::get(CompanyId(self.identity));
 
             // Set current loan value
             auto args = FormatArguments(self.widgets[widx::currentLoan].textArgs);
@@ -1801,7 +1801,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             Common::drawTabs(self, drawingCtx);
             Common::drawCompanySelect(self, drawingCtx);
 
-            const auto company = CompanyManager::get(CompanyId(self.number));
+            const auto company = CompanyManager::get(CompanyId(self.identity));
 
             // Draw 'expenditure/income' label
             {
@@ -2024,7 +2024,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 y += 10;
             }
 
-            const auto* company = CompanyManager::get(CompanyId(self.number));
+            const auto* company = CompanyManager::get(CompanyId(self.identity));
 
             uint32_t curYear = getCurrentYear();
             uint8_t expenditureYears = std::min<uint8_t>(company->numExpenditureYears, kExpenditureHistoryCapacity);
@@ -2069,7 +2069,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
 
                 case Widx::kLoanAutopay:
                 {
-                    auto company = CompanyManager::get(CompanyId(self.number));
+                    auto company = CompanyManager::get(CompanyId(self.identity));
                     company->challengeFlags ^= CompanyFlags::autopayLoan;
                     break;
                 }
@@ -2087,7 +2087,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
 
                 case Widx::kLoanDecrease:
                 {
-                    auto* company = CompanyManager::get(CompanyId(self.number));
+                    auto* company = CompanyManager::get(CompanyId(self.identity));
                     if (company->currentLoan == 0)
                     {
                         return;
@@ -2103,7 +2103,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
 
                 case Widx::kLoanIncrease:
                 {
-                    auto* company = CompanyManager::get(CompanyId(self.number));
+                    auto* company = CompanyManager::get(CompanyId(self.identity));
 
                     GameCommands::ChangeLoanArgs args{};
                     args.newLoan = Math::Bound::add(company->currentLoan, Input::getClickRepeatStepSize() * 1'000);
@@ -2163,7 +2163,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         // 0x0043386F
         static void getScrollSize(Window& self, [[maybe_unused]] uint32_t scrollIndex, int32_t& scrollWidth, [[maybe_unused]] int32_t& scrollHeight)
         {
-            const auto& company = CompanyManager::get(CompanyId(self.number));
+            const auto& company = CompanyManager::get(CompanyId(self.identity));
             scrollWidth = company->numExpenditureYears * expenditureColumnWidth;
         }
 
@@ -2179,8 +2179,8 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void onTick(Window& self)
         {
             self.frameNo += 1;
-            WindowManager::invalidateWidget(WindowType::company, self.number, widx::scrollview);
-            WindowManager::invalidateWidget(WindowType::company, self.number, Common::widx::tab_finances);
+            WindowManager::invalidateWidget(WindowType::company, self.identity, widx::scrollview);
+            WindowManager::invalidateWidget(WindowType::company, self.identity, Common::widx::tab_finances);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -2208,7 +2208,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         auto* window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
         if (window != nullptr)
         {
-            if (ToolManager::isToolActive(window->type, window->number))
+            if (ToolManager::isToolActive(window->type, window->identity))
             {
                 ToolManager::toolCancel();
                 window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
@@ -2272,7 +2272,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             y += 10;
 
             uint8_t numPrinted = 0;
-            const auto* company = CompanyManager::get(CompanyId(self.number));
+            const auto* company = CompanyManager::get(CompanyId(self.identity));
             for (uint8_t i = 0; i < static_cast<uint8_t>(std::size(company->cargoDelivered)); i++)
             {
                 auto* cargo = ObjectManager::get<CargoObject>(i);
@@ -2363,14 +2363,14 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void onTick(Window& self)
         {
             self.frameNo += 1;
-            WindowManager::invalidateWidget(WindowType::company, self.number, Common::widx::tab_status);
+            WindowManager::invalidateWidget(WindowType::company, self.identity, Common::widx::tab_status);
         }
 
         // 0x00433C97
         static void onResize(Window& self)
         {
             uint16_t cargoHeight = 0;
-            const auto company = CompanyManager::get(CompanyId(self.number));
+            const auto company = CompanyManager::get(CompanyId(self.identity));
             for (uint8_t i = 0; i < static_cast<uint8_t>(std::size(company->cargoDelivered)); i++)
             {
                 auto cargo = ObjectManager::get<CargoObject>(i);
@@ -2545,7 +2545,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void onTick(Window& self)
         {
             self.frameNo += 1;
-            WindowManager::invalidateWidget(WindowType::company, self.number, Common::widx::tab_challenge);
+            WindowManager::invalidateWidget(WindowType::company, self.identity, Common::widx::tab_challenge);
         }
 
         static constexpr WindowEventList kEvents = {
@@ -2568,7 +2568,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         auto* window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
         if (window != nullptr)
         {
-            if (ToolManager::isToolActive(window->type, window->number))
+            if (ToolManager::isToolActive(window->type, window->identity))
             {
                 ToolManager::toolCancel();
                 window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
@@ -2632,7 +2632,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 return;
             }
 
-            self.number = enumValue(companyId);
+            self.identity = enumValue(companyId);
             self.owner = companyId;
 
             Common::disableChallengeTab(self);
@@ -2642,12 +2642,12 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         // 0x0043230B
         static void switchTab(Window& self, WidgetIndex_t widgetIndex)
         {
-            if (ToolManager::isToolActive(self.type, self.number))
+            if (ToolManager::isToolActive(self.type, self.identity))
             {
                 ToolManager::toolCancel();
             }
 
-            TextInput::sub_4CE6C9(self.type, self.number);
+            TextInput::sub_4CE6C9(self.type, self.identity);
 
             self.currentTab = widgetIndex - widx::tab_status;
             self.frameNo = 0;
@@ -2689,7 +2689,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         // 0x0043252E
         static void renameCompanyPrompt(Window& self, WidgetIndex_t widgetIndex)
         {
-            auto* company = CompanyManager::get(CompanyId(self.number));
+            auto* company = CompanyManager::get(CompanyId(self.identity));
             TextInput::openTextInput(self, StringIds::title_name_company, StringIds::prompt_enter_new_company_name, company->name, widgetIndex, {});
         }
 
@@ -2705,7 +2705,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
 
             GameCommands::ChangeCompanyNameArgs args{};
 
-            args.companyId = CompanyId(self.number);
+            args.companyId = CompanyId(self.identity);
             args.bufferIndex = 1;
             std::memcpy(args.buffer, input, 36);
 
@@ -2722,7 +2722,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
 
         static void drawCompanySelect(const Window& self, Gfx::DrawingContext& drawingCtx)
         {
-            const auto* company = CompanyManager::get(CompanyId(self.number));
+            const auto* company = CompanyManager::get(CompanyId(self.identity));
             const auto* competitor = ObjectManager::get<CompetitorObject>(company->competitorId);
 
             // Draw company owner face.
@@ -2737,7 +2737,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             enableRenameByCaption(self);
 
             // Set company name in title
-            auto* company = CompanyManager::get(CompanyId(self.number));
+            auto* company = CompanyManager::get(CompanyId(self.identity));
             auto args = FormatArguments(self.widgets[widx::caption].textArgs);
             args.push(company->name);
 

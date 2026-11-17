@@ -23,7 +23,7 @@ namespace OpenLoco::Gfx
 
 namespace OpenLoco::Ui
 {
-    using WindowNumber_t = uint16_t;
+    using WindowIdentity = uint16_t;
 
     struct Window;
     struct Viewport;
@@ -187,7 +187,7 @@ namespace OpenLoco::Ui
         int16_t expandContentCounter = 0; // Used to delay content expand when hovering over expandable scroll content
         bool showTownNames = false;       // Map window only
         WindowFlags flags;
-        WindowNumber_t number = 0;
+        WindowIdentity identity = 0;
         int32_t x;
         int32_t y;
         int32_t width;
