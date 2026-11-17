@@ -118,7 +118,7 @@ namespace OpenLoco::Ui::Windows::NetworkStatus
         tr.drawStringCentredClipped(origin, width, Colour::black, StringIds::buffer_1250);
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setWidgets(widgets);
         self.initScrollWidgets();

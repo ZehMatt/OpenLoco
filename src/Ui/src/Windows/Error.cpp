@@ -233,7 +233,7 @@ namespace OpenLoco::Ui::Windows::Error
             }
         }
 
-        static void onOpen(Window& self)
+        static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
         {
             if (_errorCompetitorId != CompanyId::null)
             {

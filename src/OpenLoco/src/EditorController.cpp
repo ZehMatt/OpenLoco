@@ -144,8 +144,8 @@ namespace OpenLoco::EditorController
         WindowManager::open(WindowType::topToolbar);
 
         using Windows::EditorStepController::StepDirection;
-        WindowManager::open(WindowType::editorStepController, enumValue(StepDirection::previous));
-        WindowManager::open(WindowType::editorStepController, enumValue(StepDirection::next));
+        WindowManager::open(WindowType::editorStepController, StepDirection::previous);
+        WindowManager::open(WindowType::editorStepController, StepDirection::next);
 
         WindowManager::open(WindowType::editorStatusLine);
 

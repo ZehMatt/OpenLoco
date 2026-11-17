@@ -29,7 +29,7 @@ namespace OpenLoco::Ui::Windows::TitleLogo
 
     static const WindowEventList& getEvents();
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = 0;
         self.y = 0;

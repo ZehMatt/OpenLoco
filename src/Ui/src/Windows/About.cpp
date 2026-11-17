@@ -73,7 +73,7 @@ namespace OpenLoco::Ui::Windows::About
     }
 
     // 0x0043B26C
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
         self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));

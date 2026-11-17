@@ -99,7 +99,7 @@ namespace OpenLoco::Ui::Windows::Town
         static void drawTabs(Window& self, Gfx::DrawingContext& drawingCtx);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     namespace Town
     {
@@ -367,6 +367,11 @@ namespace OpenLoco::Ui::Windows::Town
             }
         }
 
+        static WindowIdentity getIdentity(const std::any& params)
+        {
+            return enumValue(std::get<0>(std::any_cast<const std::tuple<TownId>&>(params)));
+        }
+
         static constexpr WindowEventList kEvents = {
             .onMouseUp = onMouseUp,
             .onResize = onResize,
@@ -376,6 +381,7 @@ namespace OpenLoco::Ui::Windows::Town
             .prepareDraw = prepareDraw,
             .draw = draw,
             .onOpen = onOpen,
+            .getIdentity = getIdentity,
         };
 
         static const WindowEventList& getEvents()
@@ -384,7 +390,7 @@ namespace OpenLoco::Ui::Windows::Town
         }
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setSizeBounds(Town::kMinWindowSize, Town::kMaxWindowSize);
 
@@ -430,7 +436,7 @@ namespace OpenLoco::Ui::Windows::Town
             const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::resizable;
             window = WindowManager::createWindow(WindowType::town, Town::kWindowSize, newFlags, Town::getEvents());
             window->identity = townId;
-            window->callOnOpen();
+            window->callOnOpen(std::make_tuple(TownId(townId)));
         }
 
         window->currentTab = 0;

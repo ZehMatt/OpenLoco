@@ -155,7 +155,7 @@ namespace OpenLoco::Ui::Windows::PromptSaveWindow
         SceneManager::unsetPauseFlag(PauseFlags::promptSave);
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setWidgets(_widgets);
         self.initScrollWidgets();

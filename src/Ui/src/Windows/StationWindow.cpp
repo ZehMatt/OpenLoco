@@ -126,7 +126,7 @@ namespace OpenLoco::Ui::Windows::Station
         static void enableRenameByCaption(Window& self);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, const std::any& params);
 
     namespace Station
     {
@@ -300,6 +300,11 @@ namespace OpenLoco::Ui::Windows::Station
             }
         }
 
+        static WindowIdentity getIdentity(const std::any& params)
+        {
+            return enumValue(std::get<0>(std::any_cast<const std::tuple<StationId>&>(params)));
+        }
+
         static constexpr WindowEventList kEvents = {
             .onMouseUp = onMouseUp,
             .onResize = onResize,
@@ -309,6 +314,7 @@ namespace OpenLoco::Ui::Windows::Station
             .prepareDraw = prepareDraw,
             .draw = draw,
             .onOpen = onOpen,
+            .getIdentity = getIdentity,
         };
 
         static const WindowEventList& getEvents()
@@ -323,9 +329,10 @@ namespace OpenLoco::Ui::Windows::Station
         static void sortVehicleList(Window& self);
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, const std::any& params)
     {
-        auto station = StationManager::get(StationId(self.identity));
+        const auto& [stationId] = std::any_cast<const std::tuple<StationId>&>(params);
+        auto station = StationManager::get(stationId);
         self.owner = station->owner;
 
         self.setSizeBounds(Common::kMinWindowSize, Common::kMaxWindowSize);
@@ -370,7 +377,7 @@ namespace OpenLoco::Ui::Windows::Station
             window = WindowManager::createWindow(WindowType::station, Station::kWindowSize, newFlags, Station::getEvents());
             window->identity = enumValue(stationId);
 
-            window->callOnOpen();
+            window->callOnOpen(std::make_tuple(stationId));
         }
 
         window->currentTab = Common::widx::tab_station - Common::widx::tab_station;
@@ -1182,7 +1189,7 @@ namespace OpenLoco::Ui::Windows::Station
 
             if (head->isPlaced())
             {
-                Ui::Windows::Vehicle::Main::open(head);
+                WindowManager::open(WindowType::vehicle, head->getHead());
             }
             else
             {

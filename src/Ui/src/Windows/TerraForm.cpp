@@ -141,7 +141,7 @@ namespace OpenLoco::Ui::Windows::Terraform
     static uint32_t _lowerWaterCost;                            // 0x01136528
     static uint32_t _raiseWaterCost;                            // 0x0113652C
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     namespace PlantTrees
     {
@@ -912,9 +912,8 @@ namespace OpenLoco::Ui::Windows::Terraform
         }
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
-        self.identity = 0;
         self.currentTab = Common::widx::tab_plant_trees - Common::widx::tab_clear_area;
         self.frameNo = 0;
         _terraformGhostPlacedFlags = Common::GhostPlacedFlags::none;

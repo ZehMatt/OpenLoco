@@ -2212,7 +2212,7 @@ namespace OpenLoco::Ui::Windows::MapWindow
         }
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     static constexpr WindowEventList kEvents = {
         .onClose = onClose,
@@ -2394,7 +2394,7 @@ namespace OpenLoco::Ui::Windows::MapWindow
     static const WindowEventList& getEvents();
 
     // 0x0046B490
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         auto ptr = malloc(kRenderedMapSize * 2);
         if (ptr == nullptr)

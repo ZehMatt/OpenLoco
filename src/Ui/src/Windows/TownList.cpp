@@ -97,7 +97,7 @@ namespace OpenLoco::Ui::Windows::TownList
         static void populateTownList(Window& self);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     namespace TownList
     {
@@ -324,7 +324,7 @@ namespace OpenLoco::Ui::Windows::TownList
                 return;
             }
 
-            Town::open(currentTown);
+            WindowManager::open(WindowType::town, TownId(currentTown));
         }
 
         // 0x0049A532
@@ -509,12 +509,11 @@ namespace OpenLoco::Ui::Windows::TownList
     }
 
     // 0x00499C83
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = Ui::width() - TownList::kWindowSize.width;
         self.y = 30;
 
-        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.sortMode = 0;

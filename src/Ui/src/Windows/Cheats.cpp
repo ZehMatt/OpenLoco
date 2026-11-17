@@ -412,7 +412,7 @@ namespace OpenLoco::Ui::Windows::Cheats
             _date = getCurrentDate();
         }
 
-        static void onOpen(Window& self)
+        static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
         {
             Finances::initDate();
 

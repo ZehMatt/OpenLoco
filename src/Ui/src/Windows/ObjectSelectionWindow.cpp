@@ -540,7 +540,7 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
     static void switchTabByObjectType(Window& self, ObjectType objectType);
 
     // 0x00472A20
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = (Ui::width() / 2) - (kWindowSizeMin.width / 2);
         self.y = std::max(28, (Ui::height() / 2) - (kWindowSizeMin.height / 2));

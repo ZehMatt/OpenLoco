@@ -68,7 +68,7 @@ namespace OpenLoco::Ui::Windows::Construction
         void sub_4CD454();
         void setTrackOptions(const uint8_t trackType);
         void setDisabledWidgets(Window& self);
-        void onOpen(Window& self);
+        void onOpen(Window& self, [[maybe_unused]] const std::any& params);
         void createConstructionWindow();
         void sub_4A3A50();
         void setNextAndPreviousTrackTile(const World::TrackElement& elTrack, const World::Pos2& pos);

@@ -239,7 +239,7 @@ namespace OpenLoco::Ui::Windows::NewsWindow::Ticker
         drawingCtx.popClip();
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setWidgets(getWidgets());
         self.initScrollWidgets();

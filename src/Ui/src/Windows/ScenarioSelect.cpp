@@ -527,7 +527,7 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
     }
 
     // 0x00443868
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = width() / 2 - kWindowSize.width / 2;
         self.y = std::max<int16_t>(height() / 2 - kWindowSize.height / 2, 28);

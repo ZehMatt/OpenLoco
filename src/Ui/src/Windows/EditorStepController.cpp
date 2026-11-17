@@ -35,9 +35,9 @@ namespace OpenLoco::Ui::Windows::EditorStepController
     static const WindowEventList& getEvents();
 
     // 0x0043CCCD
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, const std::any& params)
     {
-        const auto direction = StepDirection(self.identity);
+        const auto& [direction] = std::any_cast<const std::tuple<StepDirection>&>(params);
         const auto xPos = direction == StepDirection::previous ? 0 : Ui::width() - kWindowSize.width;
         const auto origin = Ui::Point(xPos, Ui::height() - kWindowSize.height);
 
@@ -142,11 +142,17 @@ namespace OpenLoco::Ui::Windows::EditorStepController
         }
     }
 
+    static WindowIdentity getIdentity(const std::any& params)
+    {
+        return enumValue(std::get<0>(std::any_cast<const std::tuple<StepDirection>&>(params)));
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .prepareDraw = prepareDraw,
         .draw = draw,
         .onOpen = onOpen,
+        .getIdentity = getIdentity,
     };
 
     static const WindowEventList& getEvents()

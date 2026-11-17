@@ -488,20 +488,20 @@ namespace OpenLoco::Input
                             auto veh = _entity->asBase<Vehicles::VehicleBase>();
                             if (veh != nullptr)
                             {
-                                WindowManager::open(Ui::WindowType::vehicle, enumValue(veh->getHead()));
+                                WindowManager::open(Ui::WindowType::vehicle, veh->getHead());
                             }
                             break;
                         }
 
                         case InteractionItem::townLabel:
                         {
-                            WindowManager::open(Ui::WindowType::town, interaction.value);
+                            WindowManager::open(Ui::WindowType::town, TownId(interaction.value));
                             break;
                         }
 
                         case InteractionItem::stationLabel:
                         {
-                            WindowManager::open(Ui::WindowType::station, enumValue(StationId(interaction.value)));
+                            WindowManager::open(Ui::WindowType::station, StationId(interaction.value));
                             break;
                         }
 
@@ -523,7 +523,7 @@ namespace OpenLoco::Input
                                         && company.headquartersY == pos.y
                                         && company.headquartersZ == pos.z)
                                     {
-                                        WindowManager::open(Ui::WindowType::company, enumValue(company.id()));
+                                        WindowManager::open(Ui::WindowType::company, company.id());
                                         break;
                                     }
                                 }
@@ -533,7 +533,7 @@ namespace OpenLoco::Input
 
                         case InteractionItem::industry:
                         {
-                            WindowManager::open(Ui::WindowType::industry, enumValue(IndustryId(interaction.value)));
+                            WindowManager::open(Ui::WindowType::industry, IndustryId(interaction.value));
                             break;
                         }
 

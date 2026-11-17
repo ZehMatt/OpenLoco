@@ -540,12 +540,14 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
         static const WindowEventList& getEvents();
 
-        static void onOpen(Window& self)
+        static void onOpen(Window& self, const std::any& params)
         {
             self.setWidgets(widgets);
-            const auto* vehicle = Common::getVehicle(self);
+            const auto& [head] = std::any_cast<const std::tuple<EntityId>&>(params);
+            const auto* vehicle = EntityManager::get<Vehicles::VehicleHead>(head);
             if (vehicle == nullptr)
             {
+                WindowManager::close(WindowType::vehicle, enumValue(head));
                 return;
             }
             self.owner = vehicle->owner;
@@ -581,7 +583,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         {
             auto* const self = WindowManager::createWindow(WindowType::vehicle, kWindowSize, WindowFlags::lighterFrame | WindowFlags::viewportNoShiftPixels | WindowFlags::resizable, Main::getEvents());
             self->identity = enumValue(head);
-            self->callOnOpen();
+            self->callOnOpen(std::make_tuple(head));
             return self;
         }
 
@@ -1181,6 +1183,11 @@ namespace OpenLoco::Ui::Windows::Vehicle
             }
         }
 
+        static WindowIdentity getIdentity(const std::any& params)
+        {
+            return enumValue(std::get<0>(std::any_cast<const std::tuple<EntityId>&>(params)));
+        }
+
         static constexpr WindowEventList kEvents = {
             .onClose = Common::onClose,
             .onMouseUp = onMouseUp,
@@ -1197,6 +1204,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             .prepareDraw = prepareDraw,
             .draw = draw,
             .onOpen = onOpen,
+            .getIdentity = getIdentity,
         };
 
         static const WindowEventList& getEvents()

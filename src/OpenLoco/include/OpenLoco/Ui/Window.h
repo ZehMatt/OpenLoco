@@ -13,6 +13,7 @@
 #include <OpenLoco/Viewport.hpp>
 #include <OpenLoco/World/Company.h>
 #include <OpenLoco/ZoomLevel.hpp>
+#include <any>
 #include <optional>
 #include <sfl/small_vector.hpp>
 
@@ -96,7 +97,8 @@ namespace OpenLoco::Ui
         void (*drawScroll)(Window&, Gfx::DrawingContext&, const uint32_t scrollIndex) = nullptr;
         bool (*keyUp)(Window&, uint32_t charCode, uint32_t keyCode) = nullptr;
         void (*onUpdate)(Window&) = nullptr;
-        void (*onOpen)(Window&) = nullptr;
+        void (*onOpen)(Window&, const std::any& params) = nullptr;
+        WindowIdentity (*getIdentity)(const std::any& params) = nullptr;
     };
 
     struct SavedViewSimple
@@ -368,7 +370,7 @@ namespace OpenLoco::Ui
         void callDrawScroll(Gfx::DrawingContext& drawingCtx, uint32_t scrollIndex);                                       // 28
         bool callKeyUp(uint32_t charCode, uint32_t keyCode);                                                              // 29
         void callUpdate();
-        void callOnOpen();
+        void callOnOpen(const std::any& params = {});
 
         WidgetIndex_t firstActivatedWidgetInRange(WidgetIndex_t minIndex, WidgetIndex_t maxIndex);
         WidgetIndex_t prevAvailableWidgetInRange(WidgetIndex_t minIndex, WidgetIndex_t maxIndex);

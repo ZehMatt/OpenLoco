@@ -1355,7 +1355,7 @@ namespace OpenLoco::Ui::ViewportInteraction
                     case InteractionItem::stationLabel:
                     {
                         auto station = StationManager::get(StationId(item2.value));
-                        WindowManager::open(WindowType::stationList, enumValue(station->owner));
+                        WindowManager::open(WindowType::stationList, station->owner);
                         break;
                     }
                     case InteractionItem::industry:
@@ -1379,7 +1379,7 @@ namespace OpenLoco::Ui::ViewportInteraction
                     }
                     else
                     {
-                        WindowManager::open(WindowType::company, enumValue(track->owner()));
+                        WindowManager::open(WindowType::company, track->owner());
                     }
                 }
                 break;
@@ -1398,7 +1398,7 @@ namespace OpenLoco::Ui::ViewportInteraction
                     }
                     else
                     {
-                        WindowManager::open(WindowType::company, enumValue(owner));
+                        WindowManager::open(WindowType::company, owner);
                     }
                 }
                 break;

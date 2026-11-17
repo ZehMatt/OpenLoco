@@ -431,7 +431,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
             getEvents());
 
         self->identity = enumValue(companyId);
-        self->callOnOpen();
+        self->callOnOpen(std::make_tuple(companyId));
 
         return self;
     }
@@ -1081,7 +1081,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
 
         if (head->isPlaced())
         {
-            Ui::Windows::Vehicle::Main::open(head);
+            WindowManager::open(WindowType::vehicle, head->getHead());
         }
         else
         {
@@ -1173,10 +1173,11 @@ namespace OpenLoco::Ui::Windows::VehicleList
         self.widgets[widx::status_bar].right = self.width - kResizeHandleSize - 1;
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, const std::any& params)
     {
         self.setWidgets(_widgets);
-        self.owner = CompanyId(self.identity);
+        const auto& [companyId] = std::any_cast<const std::tuple<CompanyId>&>(params);
+        self.owner = companyId;
         self.frameNo = 0;
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
@@ -1197,6 +1198,11 @@ namespace OpenLoco::Ui::Windows::VehicleList
         self.invalidate();
     }
 
+    static WindowIdentity getIdentity(const std::any& params)
+    {
+        return enumValue(std::get<0>(std::any_cast<const std::tuple<CompanyId>&>(params)));
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onResize = onResize,
@@ -1214,6 +1220,7 @@ namespace OpenLoco::Ui::Windows::VehicleList
         .draw = draw,
         .drawScroll = drawScroll,
         .onOpen = onOpen,
+        .getIdentity = getIdentity,
     };
 
     static const WindowEventList& getEvents()

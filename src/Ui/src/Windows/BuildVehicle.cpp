@@ -359,7 +359,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
     {
         auto window = WindowManager::createWindow(WindowType::buildVehicle, kWindowSize, WindowFlags::lighterFrame, getEvents());
         window->identity = enumValue(company);
-        window->callOnOpen();
+        window->callOnOpen(std::make_tuple(company));
         return window;
     }
 
@@ -2011,10 +2011,11 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         return true;
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [companyId] = std::any_cast<const std::tuple<CompanyId>&>(params);
         self.setWidgets(_widgets);
-        self.owner = CompanyManager::getControllingId();
+        self.owner = companyId;
         self.frameNo = 0;
         auto skin = OpenLoco::ObjectManager::get<InterfaceSkinObject>();
         if (skin != nullptr)
@@ -2022,6 +2023,11 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
             self.setColour(WindowColour::secondary, skin->windowPlayerColor);
         }
         setDisabledTransportTabs(self);
+    }
+
+    static WindowIdentity getIdentity(const std::any& params)
+    {
+        return enumValue(std::get<0>(std::any_cast<const std::tuple<CompanyId>&>(params)));
     }
 
     static constexpr WindowEventList kEvents = {
@@ -2040,6 +2046,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         .drawScroll = drawScroll,
         .keyUp = keyUp,
         .onOpen = onOpen,
+        .getIdentity = getIdentity,
     };
 
     static const WindowEventList& getEvents()

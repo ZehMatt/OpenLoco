@@ -513,7 +513,7 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        WindowManager::open(WindowType::company, enumValue(CompanyManager::getControllingId()));
+        WindowManager::open(WindowType::company, CompanyManager::getControllingId());
     }
 
     // 0x004BF382

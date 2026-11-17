@@ -150,7 +150,7 @@ namespace OpenLoco::Ui::Windows::TitleMenu
     static void multiplayerConnect(std::string_view host);
     static const WindowEventList& getEvents();
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = (Ui::width() - kWW) / 2;
         self.y = Ui::height() - kWH - 25;

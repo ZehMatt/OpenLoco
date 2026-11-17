@@ -1325,7 +1325,7 @@ namespace OpenLoco::Ui::Windows::Construction
         }
 
         // 0x004A0963
-        void onOpen(Window& self)
+        void onOpen(Window& self, [[maybe_unused]] const std::any& params)
         {
             self.setWidgets(Construction::getWidgets());
             self.currentTab = 0;

@@ -123,7 +123,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
     static const WindowEventList& getEvents();
 
     // 0x00438B26
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = 0;
         self.y = 0;

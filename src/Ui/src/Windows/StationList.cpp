@@ -299,7 +299,7 @@ namespace OpenLoco::Ui::Windows::StationList
                 getEvents());
 
             window->identity = enumValue(companyId);
-            window->callOnOpen();
+            window->callOnOpen(std::make_tuple(companyId));
         }
 
         window->currentTab = 0;
@@ -323,7 +323,7 @@ namespace OpenLoco::Ui::Windows::StationList
             throw Exception::RuntimeError("Unexpected station type");
         }
 
-        Window* stationList = open(companyId);
+        WindowManager::open(WindowType::stationList, companyId);
         widx target = tabInformationByType[type].widgetIndex;
         stationList->callOnMouseUp(target, stationList->widgets[target].id);
 
@@ -687,7 +687,7 @@ namespace OpenLoco::Ui::Windows::StationList
             return;
         }
 
-        Station::open(currentStation);
+        WindowManager::open(WindowType::station, currentStation);
     }
 
     // 0x004919D1
@@ -737,9 +737,10 @@ namespace OpenLoco::Ui::Windows::StationList
         return args;
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, const std::any& params)
     {
-        self.owner = CompanyId(self.identity);
+        const auto& [companyId] = std::any_cast<const std::tuple<CompanyId>&>(params);
+        self.owner = companyId;
         self.currentTab = 0;
         self.frameNo = 0;
         self.sortMode = 0;
@@ -766,6 +767,11 @@ namespace OpenLoco::Ui::Windows::StationList
         self.initScrollWidgets();
     }
 
+    static WindowIdentity getIdentity(const std::any& params)
+    {
+        return enumValue(std::get<0>(std::any_cast<const std::tuple<CompanyId>&>(params)));
+    }
+
     static constexpr WindowEventList kEvents = {
         .onMouseUp = onMouseUp,
         .onMouseDown = onMouseDown,
@@ -782,6 +788,7 @@ namespace OpenLoco::Ui::Windows::StationList
         .draw = draw,
         .drawScroll = drawScroll,
         .onOpen = onOpen,
+        .getIdentity = getIdentity,
     };
 
     static const WindowEventList& getEvents()

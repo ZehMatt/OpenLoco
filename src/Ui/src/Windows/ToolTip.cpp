@@ -282,7 +282,7 @@ namespace OpenLoco::Ui::Windows::ToolTip
         Ui::ToolTip::set_52336E(false);
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setWidgets(_widgets);
 

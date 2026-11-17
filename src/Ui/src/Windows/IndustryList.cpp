@@ -86,7 +86,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
         static void switchTab(Window& self, WidgetIndex_t widgetIndex);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     namespace IndustryList
     {
@@ -242,7 +242,7 @@ namespace OpenLoco::Ui::Windows::IndustryList
                 return;
             }
 
-            Industry::open(currentIndustry);
+            WindowManager::open(WindowType::industry, currentIndustry);
         }
 
         // 0x00458140
@@ -556,12 +556,11 @@ namespace OpenLoco::Ui::Windows::IndustryList
     }
 
     // 0x004577FF
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = Ui::width() - IndustryList::kWindowSize.width;
         self.y = 30;
 
-        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.sortMode = 0;

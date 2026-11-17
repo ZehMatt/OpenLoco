@@ -15,7 +15,7 @@ namespace OpenLoco::Ui::Windows::TitleVersion
 
     REGISTER_WINDOW(WindowType::openLocoVersion, Ui::Size(kWidth, kHeight), WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground | WindowFlags::framedWidgets);
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = 8;
         self.y = Ui::height() - kHeight;

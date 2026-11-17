@@ -74,7 +74,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
         static void drawTabs(Window& self, Gfx::DrawingContext& drawingCtx);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     namespace Messages
     {
@@ -308,12 +308,11 @@ namespace OpenLoco::Ui::Windows::MessageWindow
     }
 
     // 0x0042A3FF
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = Ui::width() - 366;
         self.y = 29;
 
-        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
         self.rowHover = -1;

@@ -36,7 +36,7 @@ namespace OpenLoco::Ui::Windows::Tutorial
     static const WindowEventList& getEvents();
 
     // 0x00438CAE
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = kWindowSize.width;
         self.y = Ui::height() - 27;

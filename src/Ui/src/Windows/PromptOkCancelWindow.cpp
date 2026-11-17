@@ -151,7 +151,7 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
         tr.drawStringCentredWrapped(origin, self.width, Colour::black, StringIds::wcolour2_stringid, args);
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setWidgets(_widgets);
         self.initScrollWidgets();

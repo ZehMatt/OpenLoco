@@ -146,7 +146,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void drawTabs(Window& self, Gfx::DrawingContext& drawingCtx);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, const std::any& params);
 
     namespace Status
     {
@@ -603,6 +603,11 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             }
         }
 
+        static WindowIdentity getIdentity(const std::any& params)
+        {
+            return enumValue(std::get<0>(std::any_cast<const std::tuple<CompanyId>&>(params)));
+        }
+
         static constexpr WindowEventList kEvents = {
             .onMouseUp = onMouseUp,
             .onResize = onResize,
@@ -614,6 +619,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
             .prepareDraw = prepareDraw,
             .draw = draw,
             .onOpen = onOpen,
+            .getIdentity = getIdentity,
         };
 
         static const WindowEventList& getEvents()
@@ -622,9 +628,10 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         }
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, const std::any& params)
     {
-        self.owner = CompanyId(self.identity);
+        const auto& [companyId] = std::any_cast<const std::tuple<CompanyId>&>(params);
+        self.owner = companyId;
         self.currentTab = 0;
         self.frameNo = 0;
         self.savedView.clear();
@@ -655,7 +662,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::lighterFrame;
         auto* window = WindowManager::createWindow(WindowType::company, Status::kWindowSize, newFlags, Status::getEvents());
         window->identity = enumValue(companyId);
-        window->callOnOpen();
+        window->callOnOpen(std::make_tuple(companyId));
 
         return window;
     }
@@ -706,8 +713,6 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         {
             Status::onMouseUp(*self, Status::widx::change_owner_name, Status::Widx::kChangeOwnerName);
         }
-
-        return self;
     }
 
     namespace Details

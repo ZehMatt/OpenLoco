@@ -33,7 +33,7 @@ namespace OpenLoco::Ui::Windows::TitleOptions
 
     static const WindowEventList& getEvents();
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = Ui::width() - kWindowSize.width;
         self.y = 0;

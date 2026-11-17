@@ -373,13 +373,13 @@ namespace OpenLoco::Ui
     void Window::invalidatePressedImageButtons()
     {
         WidgetIndex_t pressedWidgetIndex = kWidgetIndexNull;
-        if (Input::isPressed(type, number) || Input::isDropdownActive(type, number))
+        if (Input::isPressed(type, identity) || Input::isDropdownActive(type, identity))
         {
             pressedWidgetIndex = Input::getPressedWidgetIndex();
         }
 
         int16_t toolWidgetIndex = -1;
-        if (ToolManager::isToolActive(type, number))
+        if (ToolManager::isToolActive(type, identity))
         {
             toolWidgetIndex = ToolManager::getToolWidgetIndex();
         }
@@ -536,7 +536,7 @@ namespace OpenLoco::Ui
         for (auto widx = Numerics::bitScanForward(changedWidgets); widx != -1; widx = Numerics::bitScanForward(changedWidgets))
         {
             changedWidgets &= ~(1ULL << widx);
-            WindowManager::invalidateWidget(type, number, widx);
+            WindowManager::invalidateWidget(type, identity, widx);
         }
     }
 
@@ -951,14 +951,14 @@ namespace OpenLoco::Ui
         eventHandlers->onUpdate(*this);
     }
 
-    void Window::callOnOpen()
+    void Window::callOnOpen(const std::any& params)
     {
         if (eventHandlers->onOpen == nullptr)
         {
             return;
         }
 
-        eventHandlers->onOpen(*this);
+        eventHandlers->onOpen(*this, params);
     }
 
     void Window::callHandleInputBegin()
@@ -1233,7 +1233,7 @@ namespace OpenLoco::Ui
         uint64_t pressedWidget = 0;
         if (Input::state() == Input::State::dropdownActive || Input::state() == Input::State::widgetPressed)
         {
-            if (Input::isPressed(type, number))
+            if (Input::isPressed(type, identity))
             {
                 const WidgetIndex_t widgetIndex = Input::getPressedWidgetIndex();
                 pressedWidget = 1ULL << widgetIndex;

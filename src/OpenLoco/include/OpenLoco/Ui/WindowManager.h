@@ -5,9 +5,12 @@
 #include <OpenLoco/Localisation/FormatArguments.hpp>
 #include <OpenLoco/Localisation/StringManager.h>
 #include <OpenLoco/Map/Track/TrackModSection.h>
+#include <any>
 #include <cstddef>
 #include <functional>
 #include <string_view>
+#include <tuple>
+#include <utility>
 
 namespace OpenLoco
 {
@@ -89,8 +92,14 @@ namespace OpenLoco::Ui::WindowManager
     Window* createWindowCentred(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     Window* createWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     void registerWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
-    void postMessage(WindowMessage message, WindowType type, WindowIdentity number = 0);
-    void open(WindowType type, WindowIdentity number = 0);
+    void postMessage(WindowMessage message, WindowType type, WindowIdentity number = 0, std::any params = {});
+
+    template<typename... TArgs>
+    void open(WindowType type, TArgs&&... args)
+    {
+        postMessage(WindowMessage::open, type, 0, std::any(std::make_tuple(std::forward<TArgs>(args)...)));
+    }
+
     void dispatchTickAll();
     void dispatchUpdateAll();
     void callHandleInputBeginEventOnAllWindows();

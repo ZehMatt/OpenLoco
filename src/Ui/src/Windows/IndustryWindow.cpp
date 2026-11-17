@@ -87,7 +87,7 @@ namespace OpenLoco::Ui::Windows::Industry
         static void onMouseUp(Window& self, WidgetIndex_t widgetIndex, [[maybe_unused]] const WidgetId id);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     namespace Industry
     {
@@ -311,6 +311,11 @@ namespace OpenLoco::Ui::Windows::Industry
             }
         }
 
+        static WindowIdentity getIdentity(const std::any& params)
+        {
+            return enumValue(std::get<0>(std::any_cast<const std::tuple<IndustryId>&>(params)));
+        }
+
         static constexpr WindowEventList kEvents = {
             .onMouseUp = onMouseUp,
             .onResize = onResize,
@@ -320,6 +325,7 @@ namespace OpenLoco::Ui::Windows::Industry
             .prepareDraw = prepareDraw,
             .draw = draw,
             .onOpen = onOpen,
+            .getIdentity = getIdentity,
         };
 
         static const WindowEventList& getEvents()
@@ -328,7 +334,7 @@ namespace OpenLoco::Ui::Windows::Industry
         }
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setSizeBounds(Industry::kMinWindowSize, Industry::kMaxWindowSize);
 
@@ -376,7 +382,7 @@ namespace OpenLoco::Ui::Windows::Industry
             const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::resizable;
             window = WindowManager::createWindow(WindowType::industry, Industry::kWindowSize, newFlags, Industry::getEvents());
             window->identity = enumValue(industryId);
-            window->callOnOpen();
+            window->callOnOpen(std::make_tuple(industryId));
         }
 
         window->currentTab = Common::widx::tab_industry - Common::widx::tab_industry;

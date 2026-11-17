@@ -350,7 +350,7 @@ namespace OpenLoco::Ui::Windows::MusicSelection
     }
 
     // 0x004C1602
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setSizeBounds(kWindowSizeMin, kWindowSizeMax);
         self.setWidgets(_widgets);

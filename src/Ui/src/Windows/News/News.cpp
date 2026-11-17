@@ -111,27 +111,29 @@ namespace OpenLoco::Ui::Windows::NewsWindow
                         switch (itemType)
                         {
                             case MessageItemArgumentType::industry:
-                                Ui::Windows::Industry::open(IndustryId(itemId));
+                                WindowManager::open(WindowType::industry, IndustryId(itemId));
                                 break;
 
                             case MessageItemArgumentType::station:
-                                Ui::Windows::Station::open(StationId(itemId));
+                                WindowManager::open(WindowType::station, StationId(itemId));
                                 break;
 
                             case MessageItemArgumentType::town:
-                                Ui::Windows::Town::open(itemId);
+                                WindowManager::open(WindowType::town, TownId(itemId));
                                 break;
 
                             case MessageItemArgumentType::vehicle:
                             {
                                 auto vehicle = EntityManager::get<Vehicles::VehicleBase>(EntityId(itemId));
-
-                                Ui::Windows::Vehicle::Main::open(vehicle);
+                                if (vehicle != nullptr)
+                                {
+                                    WindowManager::open(WindowType::vehicle, vehicle->getHead());
+                                }
                                 break;
                             }
 
                             case MessageItemArgumentType::company:
-                                Ui::Windows::CompanyWindow::open(CompanyId(itemId));
+                                WindowManager::open(WindowType::company, CompanyId(itemId));
                                 break;
 
                             case MessageItemArgumentType::location:
@@ -772,7 +774,7 @@ namespace OpenLoco::Ui::Windows::NewsWindow
             }
         }
 
-        static void onOpen(Window& self)
+        static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
         {
             _nState.savedView[0].clear();
             _nState.savedView[1].clear();

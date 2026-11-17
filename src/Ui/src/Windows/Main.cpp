@@ -153,7 +153,7 @@ namespace OpenLoco::Ui::Windows::Main
         main.viewportCentreOnTile(entity->position);
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         const int32_t uiWidth = Ui::width();
         const int32_t uiHeight = Ui::height();

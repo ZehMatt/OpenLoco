@@ -101,7 +101,7 @@ namespace OpenLoco::Ui::Windows::CompanyList
         static void drawGraphAndLegend(Window& self, Gfx::DrawingContext& drawingCtx);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     namespace CompanyList
     {
@@ -313,7 +313,7 @@ namespace OpenLoco::Ui::Windows::CompanyList
                 return;
             }
 
-            CompanyWindow::open(currentCompany);
+            WindowManager::open(WindowType::company, currentCompany);
         }
 
         // 0x00436361
@@ -545,7 +545,7 @@ namespace OpenLoco::Ui::Windows::CompanyList
         }
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.frameNo = 0;
         self.savedView.clear();

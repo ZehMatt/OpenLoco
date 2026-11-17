@@ -151,7 +151,7 @@ namespace OpenLoco::Ui::Windows::MapToolTip
         }
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setWidgets(_widgets);
         auto* skin = ObjectManager::get<InterfaceSkinObject>();

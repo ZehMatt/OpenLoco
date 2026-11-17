@@ -183,7 +183,7 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
         static void switchTab(Window& self, WidgetIndex_t widgetIndex);
     }
 
-    static void onOpen(Window& self);
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params);
 
     namespace Challenge
     {
@@ -546,14 +546,13 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
     }
 
     // 0x0043EE58
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = (Ui::width() / 2) - (kOtherWindowSize.width / 2);
         self.y = std::max(28, (Ui::height() / 2) - (kOtherWindowSize.height / 2));
 
         // 0x0043EEFF start
         self.setWidgets(Challenge::widgets);
-        self.identity = 0;
         self.currentTab = 0;
         self.frameNo = 0;
 

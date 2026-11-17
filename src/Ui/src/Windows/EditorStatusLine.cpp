@@ -28,7 +28,7 @@ namespace OpenLoco::Ui::Windows::EditorStatusLine
 
     static const WindowEventList& getEvents();
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = (Ui::width() - kWindowSize.width) / 2;
         self.y = Ui::height() - kWindowSize.height;

@@ -150,7 +150,7 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
             auto company = _sortedCompanies[itemIndex];
             if (!company->empty())
             {
-                CompanyWindow::open(company->id());
+                WindowManager::open(WindowType::company, company->id());
             }
         }
     }
@@ -158,7 +158,7 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
     static const WindowEventList& getEvents();
 
     // 0x00438BC7
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.x = 0;
         self.y = Ui::height() - kWindowSize.height;

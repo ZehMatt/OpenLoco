@@ -64,6 +64,7 @@ namespace OpenLoco::Ui::WindowManager
         WindowMessage message;
         WindowType type;
         WindowIdentity number;
+        std::any params;
     };
 
     static constexpr size_t kNumWindowTypes = std::numeric_limits<std::underlying_type_t<WindowType>>::max() + 1;
@@ -129,17 +130,19 @@ namespace OpenLoco::Ui::WindowManager
         }
     }
 
-    static void handleOpenMessage(WindowType type, WindowIdentity number)
+    static void handleOpenMessage(WindowType type, const std::any& params)
     {
-        if (bringToFront(type, number) != nullptr)
-        {
-            return;
-        }
-
         const auto& registration = _windowTypes[enumValue(type)];
         if (registration.events == nullptr)
         {
             Diagnostics::Logging::error("Window type {} is not registered", enumValue(type));
+            return;
+        }
+
+        const WindowIdentity number = registration.events->getIdentity != nullptr ? registration.events->getIdentity(params) : 0;
+
+        if (bringToFront(type, number) != nullptr)
+        {
             return;
         }
 
@@ -150,7 +153,7 @@ namespace OpenLoco::Ui::WindowManager
         }
 
         window->identity = number;
-        window->callOnOpen();
+        window->callOnOpen(params);
 
         window = find(type, number);
         if (window != nullptr)
@@ -170,7 +173,7 @@ namespace OpenLoco::Ui::WindowManager
             switch (queued.message)
             {
                 case WindowMessage::open:
-                    handleOpenMessage(queued.type, queued.number);
+                    handleOpenMessage(queued.type, queued.params);
                     break;
                 case WindowMessage::close:
                     close(queued.type, queued.number);
@@ -989,14 +992,9 @@ namespace OpenLoco::Ui::WindowManager
         _windowTypes[enumValue(type)] = WindowTypeRegistration{ &events, size, flags };
     }
 
-    void postMessage(WindowMessage message, WindowType type, WindowIdentity number)
+    void postMessage(WindowMessage message, WindowType type, WindowIdentity number, std::any params)
     {
-        _messageQueue.push_back(QueuedWindowMessage{ message, type, number });
-    }
-
-    void open(WindowType type, WindowIdentity number)
-    {
-        postMessage(WindowMessage::open, type, number);
+        _messageQueue.push_back(QueuedWindowMessage{ message, type, number, std::move(params) });
     }
 
     void dispatchUpdateAll()

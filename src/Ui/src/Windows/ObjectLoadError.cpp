@@ -277,7 +277,7 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
         return args;
     }
 
-    static void onOpen(Window& self)
+    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setWidgets(_widgets);
         self.initScrollWidgets();
