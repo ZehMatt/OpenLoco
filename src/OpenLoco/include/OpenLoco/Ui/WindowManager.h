@@ -35,6 +35,7 @@ namespace OpenLoco::Ui
         open,
         close,
         invalidate,
+        clickWidget,
     };
 }
 namespace OpenLoco::World
@@ -99,6 +100,8 @@ namespace OpenLoco::Ui::WindowManager
     {
         postMessage(WindowMessage::open, type, 0, std::any(std::make_tuple(std::forward<TArgs>(args)...)));
     }
+
+    void clickWidget(WindowType type, WindowIdentity identity, WidgetId widgetId);
 
     void dispatchTickAll();
     void dispatchUpdateAll();

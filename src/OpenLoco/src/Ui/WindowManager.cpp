@@ -165,6 +165,25 @@ namespace OpenLoco::Ui::WindowManager
         }
     }
 
+    static void handleClickWidgetMessage(WindowType type, WindowIdentity identity, const std::any& params)
+    {
+        auto* window = find(type, identity);
+        if (window == nullptr)
+        {
+            return;
+        }
+
+        const auto widgetId = std::any_cast<WidgetId>(params);
+        for (size_t i = 0; i < window->widgets.size(); ++i)
+        {
+            if (window->widgets[i].id == widgetId)
+            {
+                window->callOnMouseUp(static_cast<WidgetIndex_t>(i), widgetId);
+                return;
+            }
+        }
+    }
+
     static void dispatchMessages()
     {
         const auto messages = std::exchange(_messageQueue, {});
@@ -180,6 +199,9 @@ namespace OpenLoco::Ui::WindowManager
                     break;
                 case WindowMessage::invalidate:
                     invalidate(queued.type, queued.number);
+                    break;
+                case WindowMessage::clickWidget:
+                    handleClickWidgetMessage(queued.type, queued.number, queued.params);
                     break;
             }
         }
@@ -995,6 +1017,11 @@ namespace OpenLoco::Ui::WindowManager
     void postMessage(WindowMessage message, WindowType type, WindowIdentity number, std::any params)
     {
         _messageQueue.push_back(QueuedWindowMessage{ message, type, number, std::move(params) });
+    }
+
+    void clickWidget(WindowType type, WindowIdentity identity, WidgetId widgetId)
+    {
+        postMessage(WindowMessage::clickWidget, type, identity, std::any(widgetId));
     }
 
     void dispatchUpdateAll()
