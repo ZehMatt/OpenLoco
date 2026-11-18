@@ -656,62 +656,17 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         self.moveInsideScreenEdges();
     }
 
-    // 0x004347D0
-    static Window* create(CompanyId companyId)
-    {
-        const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::lighterFrame;
-        auto* window = WindowManager::createWindow(WindowType::company, Status::kWindowSize, newFlags, Status::getEvents());
-        window->identity = enumValue(companyId);
-        window->callOnOpen(std::make_tuple(companyId));
-
-        return window;
-    }
-
-    // 0x0043454F
-    Window* open(CompanyId companyId)
-    {
-        auto* window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->identity))
-            {
-                ToolManager::toolCancel();
-                window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
-            }
-        }
-
-        if (window == nullptr)
-        {
-            window = create(companyId);
-        }
-
-        window->currentTab = 0;
-        window->setSize(Status::kWindowSize);
-        window->invalidate();
-
-        window->setWidgets(Status::kWidgets);
-        window->holdableWidgets = 0;
-        window->eventHandlers = &Status::getEvents();
-        window->activatedWidgets = 0;
-        window->callOnResize();
-
-        Common::disableChallengeTab(*window);
-        window->initScrollWidgets();
-        window->moveInsideScreenEdges();
-
-        return window;
-    }
-
     // 0x00435ACC
-    Window* openAndSetName()
+    void openAndSetName()
     {
         CompanyId companyId = CompanyManager::getControllingId();
-        Window* self = open(companyId);
+        WindowManager::open(WindowType::company, companyId);
+        WindowManager::clickWidget(WindowType::company, enumValue(companyId), Common::Widx::kTabStatus);
 
         // Allow setting company owner name if no preferred owner name has been set.
         if (!Config::get().usePreferredOwnerName)
         {
-            Status::onMouseUp(*self, Status::widx::change_owner_name, Status::Widx::kChangeOwnerName);
+            WindowManager::clickWidget(WindowType::company, enumValue(companyId), Status::Widx::kChangeOwnerName);
         }
     }
 
@@ -2208,38 +2163,10 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
     }
 
     // 0x004345EE
-    Window* openFinances(CompanyId companyId)
+    void openFinances(CompanyId companyId)
     {
-        auto* window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->identity))
-            {
-                ToolManager::toolCancel();
-                window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
-            }
-        }
-
-        if (window == nullptr)
-        {
-            window = create(companyId);
-        }
-
-        window->currentTab = Common::tab_finances - Common::tab_status;
-        window->setSizeFixed(Finances::kWindowSize);
-        window->invalidate();
-
-        window->setWidgets(Finances::kWidgets);
-        window->holdableWidgets = Finances::holdableWidgets;
-        window->eventHandlers = &Finances::getEvents();
-        window->activatedWidgets = 0;
-
-        Common::disableChallengeTab(*window);
-        window->initScrollWidgets();
-        window->moveInsideScreenEdges();
-        Finances::scrollToLatestData(*window);
-
-        return window;
+        WindowManager::open(WindowType::company, companyId);
+        WindowManager::clickWidget(WindowType::company, enumValue(companyId), Common::Widx::kTabFinances);
     }
 
     namespace CargoDelivered
@@ -2568,37 +2495,10 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
     }
 
     // 00434731
-    Window* openChallenge(CompanyId companyId)
+    void openChallenge(CompanyId companyId)
     {
-        auto* window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->identity))
-            {
-                ToolManager::toolCancel();
-                window = WindowManager::bringToFront(WindowType::company, enumValue(companyId));
-            }
-        }
-
-        if (window == nullptr)
-        {
-            window = create(companyId);
-        }
-
-        window->currentTab = Common::tab_challenge - Common::tab_status;
-        window->setSizeFixed(Challenge::kWindowSize);
-        window->invalidate();
-
-        window->setWidgets(Challenge::kWidgets);
-        window->holdableWidgets = 0;
-        window->eventHandlers = &Challenge::getEvents();
-        window->activatedWidgets = 0;
-
-        Common::disableChallengeTab(*window);
-        window->initScrollWidgets();
-        window->moveInsideScreenEdges();
-
-        return window;
+        WindowManager::open(WindowType::company, companyId);
+        WindowManager::clickWidget(WindowType::company, enumValue(companyId), Common::Widx::kTabChallenge);
     }
 
     namespace Common

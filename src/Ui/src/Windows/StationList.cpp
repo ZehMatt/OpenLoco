@@ -274,49 +274,7 @@ namespace OpenLoco::Ui::Windows::StationList
 
     static const WindowEventList& getEvents();
 
-    // 0x00490F6C
-    Window* open(CompanyId companyId)
-    {
-        Window* window = WindowManager::bringToFront(WindowType::stationList, enumValue(companyId));
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->identity))
-            {
-                ToolManager::toolCancel();
-            }
-
-            // Still active?
-            window = WindowManager::bringToFront(WindowType::stationList, enumValue(companyId));
-        }
-
-        if (window == nullptr)
-        {
-            // 0x00491010
-            window = WindowManager::createWindow(
-                WindowType::stationList,
-                kWindowSize,
-                WindowFlags::lighterFrame,
-                getEvents());
-
-            window->identity = enumValue(companyId);
-            window->callOnOpen(std::make_tuple(companyId));
-        }
-
-        window->currentTab = 0;
-        window->invalidate();
-
-        window->setWidgets(_widgets);
-        window->activatedWidgets = 0;
-        window->holdableWidgets = 0;
-
-        window->callOnResize();
-        window->callPrepareDraw();
-        window->initScrollWidgets();
-
-        return window;
-    }
-
-    Window* open(CompanyId companyId, uint8_t type)
+    void open(CompanyId companyId, uint8_t type)
     {
         if (type > 4)
         {
@@ -325,9 +283,7 @@ namespace OpenLoco::Ui::Windows::StationList
 
         WindowManager::open(WindowType::stationList, companyId);
         widx target = tabInformationByType[type].widgetIndex;
-        stationList->callOnMouseUp(target, stationList->widgets[target].id);
-
-        return stationList;
+        WindowManager::clickWidget(WindowType::stationList, enumValue(companyId), _widgets[target].id);
     }
 
     // 0x004919A4

@@ -2892,39 +2892,11 @@ namespace OpenLoco::Ui::Windows::Options
         self.activatedWidgets = 0;
     }
 
-    // 0x004BF7B9
-    Window* open()
-    {
-        Window* window = WindowManager::bringToFront(WindowType::options);
-        if (window != nullptr)
-        {
-            return window;
-        }
-
-        // 0x004BF833 (create_options_window)
-        window = WindowManager::createWindowCentred(
-            WindowType::options,
-            Display::kWindowSize,
-            WindowFlags::none,
-            Display::getEvents());
-
-        window->callOnOpen();
-
-        window->callOnResize();
-        window->callPrepareDraw();
-        window->initScrollWidgets();
-
-        return window;
-    }
-
     // 0x004BF823
-    Window* openAudioSettings()
+    void openAudioSettings()
     {
-        auto* window = open();
-
-        window->callOnMouseUp(Common::widx::tab_audio, window->widgets[Common::widx::tab_audio].id);
-
-        return window;
+        WindowManager::open(WindowType::options);
+        WindowManager::clickWidget(WindowType::options, 0, Common::Widx::kTabAudio);
     }
 
     struct TabInformation

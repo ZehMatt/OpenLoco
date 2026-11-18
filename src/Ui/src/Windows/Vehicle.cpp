@@ -578,49 +578,6 @@ namespace OpenLoco::Ui::Windows::Vehicle
             createViewport(self);
         }
 
-        // 0x004B60DC
-        static Window* create(const EntityId head)
-        {
-            auto* const self = WindowManager::createWindow(WindowType::vehicle, kWindowSize, WindowFlags::lighterFrame | WindowFlags::viewportNoShiftPixels | WindowFlags::resizable, Main::getEvents());
-            self->identity = enumValue(head);
-            self->callOnOpen(std::make_tuple(head));
-            return self;
-        }
-
-        // 0x004B6033
-        Window* open(const Vehicles::VehicleBase* vehicle)
-        {
-            if (vehicle == nullptr)
-            {
-                return nullptr;
-            }
-            const auto head = vehicle->getHead();
-            auto* self = WindowManager::find(WindowType::vehicle, enumValue(head));
-            if (self != nullptr)
-            {
-                if (ToolManager::isToolActive(self->type, self->identity))
-                {
-                    ToolManager::toolCancel();
-                }
-                self = WindowManager::bringToFront(WindowType::vehicle, enumValue(head));
-            }
-            if (self == nullptr)
-            {
-                self = create(head);
-                self->savedView.clear();
-            }
-            self->currentTab = 0;
-            self->invalidate();
-            self->setWidgets(widgets);
-            self->holdableWidgets = holdableWidgets;
-            self->eventHandlers = &getEvents();
-            self->activatedWidgets = 0;
-            resetDisabledWidgets(*self);
-            self->initScrollWidgets();
-            createViewport(*self);
-            return self;
-        }
-
         // 0x004B288F
         static void onChangeDirection(Window& self)
         {
@@ -1216,14 +1173,15 @@ namespace OpenLoco::Ui::Windows::Vehicle
     namespace Details
     {
         // 0x4B60CC
-        Window* open(const Vehicles::VehicleBase* vehicle)
+        void open(const Vehicles::VehicleBase* vehicle)
         {
-            auto self = Main::open(vehicle);
-            if (self != nullptr)
+            if (vehicle == nullptr)
             {
-                self->callOnMouseUp(Common::widx::tabDetails, self->widgets[Common::widx::tabDetails].id);
+                return;
             }
-            return self;
+            const auto head = vehicle->getHead();
+            WindowManager::open(WindowType::vehicle, head);
+            WindowManager::clickWidget(WindowType::vehicle, enumValue(head), Common::Widx::kTabDetails);
         }
 
         static void cloneVehicle(Window& self)

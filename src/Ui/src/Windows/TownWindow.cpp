@@ -416,43 +416,6 @@ namespace OpenLoco::Ui::Windows::Town
         Town::initViewport(self);
     }
 
-    // 0x00499B7E
-    Window* open(uint16_t townId)
-    {
-        auto window = WindowManager::bringToFront(WindowType::town, townId);
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->identity))
-            {
-                ToolManager::toolCancel();
-            }
-
-            window = WindowManager::bringToFront(WindowType::town, townId);
-        }
-
-        if (window == nullptr)
-        {
-            // 0x00499C0D start
-            const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::resizable;
-            window = WindowManager::createWindow(WindowType::town, Town::kWindowSize, newFlags, Town::getEvents());
-            window->identity = townId;
-            window->callOnOpen(std::make_tuple(TownId(townId)));
-        }
-
-        window->currentTab = 0;
-        window->invalidate();
-
-        window->setWidgets(Town::widgets);
-        window->holdableWidgets = 0;
-        window->eventHandlers = &Town::getEvents();
-        window->activatedWidgets = 0;
-        window->disabledWidgets = 0;
-        window->initScrollWidgets();
-        Town::initViewport(*window);
-
-        return window;
-    }
-
     namespace Population
     {
         static constexpr Size kMinWindowSize = { 299, 172 };

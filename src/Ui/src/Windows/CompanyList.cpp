@@ -574,43 +574,6 @@ namespace OpenLoco::Ui::Windows::CompanyList
         self.initScrollWidgets();
     }
 
-    // 0x00435BC8
-    Window* open()
-    {
-        auto* window = WindowManager::bringToFront(WindowType::companyList);
-
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(ToolManager::getToolWindowType(), ToolManager::getToolWindowIdentity()))
-            {
-                ToolManager::toolCancel();
-                window = WindowManager::bringToFront(WindowType::companyList);
-            }
-        }
-
-        if (window == nullptr)
-        {
-            static constexpr Ui::Size kWindowSize = { 640, 272 };
-
-            window = WindowManager::createWindow(WindowType::companyList, kWindowSize, WindowFlags::none, CompanyList::getEvents());
-
-            window->callOnOpen();
-        }
-
-        window->currentTab = 0;
-        window->setSizeBounds(Common::kMinWindowSize, Common::kMaxWindowSize);
-
-        window->invalidate();
-
-        window->setWidgets(CompanyList::widgets);
-        window->holdableWidgets = 0;
-        window->eventHandlers = &CompanyList::getEvents();
-        window->activatedWidgets = 0;
-        window->initScrollWidgets();
-
-        return window;
-    }
-
     void removeCompany(CompanyId id)
     {
         auto* window = WindowManager::find(WindowType::companyList);
@@ -635,8 +598,8 @@ namespace OpenLoco::Ui::Windows::CompanyList
     // 0x00435C69
     void openPerformanceIndexes()
     {
-        auto* window = open();
-        window->callOnMouseUp(Common::widx::tab_performance, window->widgets[Common::widx::tab_performance].id);
+        WindowManager::open(WindowType::companyList);
+        WindowManager::clickWidget(WindowType::companyList, 0, Common::Widx::kTabPerformance);
     }
 
     namespace CompanyPerformance

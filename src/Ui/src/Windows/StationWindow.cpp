@@ -356,47 +356,6 @@ namespace OpenLoco::Ui::Windows::Station
         Station::initViewport(self);
     }
 
-    // 0x0048F210
-    Window* open(StationId stationId)
-    {
-        auto window = WindowManager::bringToFront(WindowType::station, enumValue(stationId));
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->identity))
-            {
-                ToolManager::toolCancel();
-            }
-
-            window = WindowManager::bringToFront(WindowType::station, enumValue(stationId));
-        }
-
-        if (window == nullptr)
-        {
-            // 0x0048F29F start
-            const WindowFlags newFlags = WindowFlags::resizable | WindowFlags::lighterFrame;
-            window = WindowManager::createWindow(WindowType::station, Station::kWindowSize, newFlags, Station::getEvents());
-            window->identity = enumValue(stationId);
-
-            window->callOnOpen(std::make_tuple(stationId));
-        }
-
-        window->currentTab = Common::widx::tab_station - Common::widx::tab_station;
-        window->invalidate();
-
-        // We'll need the vehicle list to determine what vehicle tabs to show
-        VehiclesStopping::populateVehicleList(*window);
-
-        window->setWidgets(Station::widgets);
-        window->holdableWidgets = 0;
-        window->eventHandlers = &Station::getEvents();
-        window->activatedWidgets = 0;
-        window->disabledWidgets = 0;
-        window->initScrollWidgets();
-        Station::initViewport(*window);
-
-        return window;
-    }
-
     void reset()
     {
         _lastSelectedStation = StationId::null;

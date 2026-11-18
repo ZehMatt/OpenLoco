@@ -362,45 +362,6 @@ namespace OpenLoco::Ui::Windows::Industry
         Industry::initViewport(self);
     }
 
-    // 0x00456D2D
-    Window* open(IndustryId industryId)
-    {
-        auto window = WindowManager::bringToFront(WindowType::industry, enumValue(industryId));
-        if (window != nullptr)
-        {
-            if (ToolManager::isToolActive(window->type, window->identity))
-            {
-                ToolManager::toolCancel();
-            }
-
-            window = WindowManager::bringToFront(WindowType::industry, enumValue(industryId));
-        }
-
-        if (window == nullptr)
-        {
-            // 0x00456DBC start
-            const WindowFlags newFlags = WindowFlags::viewportNoShiftPixels | WindowFlags::resizable;
-            window = WindowManager::createWindow(WindowType::industry, Industry::kWindowSize, newFlags, Industry::getEvents());
-            window->identity = enumValue(industryId);
-            window->callOnOpen(std::make_tuple(industryId));
-        }
-
-        window->currentTab = Common::widx::tab_industry - Common::widx::tab_industry;
-        window->invalidate();
-
-        window->setWidgets(Industry::widgets);
-        window->holdableWidgets = 0;
-        window->eventHandlers = &Industry::getEvents();
-        window->activatedWidgets = 0;
-
-        Common::setDisabledWidgets(*window);
-
-        window->initScrollWidgets();
-        Industry::initViewport(*window);
-
-        return window;
-    }
-
     namespace Production
     {
 

@@ -167,16 +167,14 @@ namespace OpenLoco::Ui::Windows
     namespace CompanyList
     {
         void openPerformanceIndexes();
-        Window* open();
         void removeCompany(CompanyId id);
     }
 
     namespace CompanyWindow
     {
-        Window* open(CompanyId companyId);
-        Window* openAndSetName();
-        Window* openChallenge(CompanyId companyId);
-        Window* openFinances(CompanyId companyId);
+        void openAndSetName();
+        void openChallenge(CompanyId companyId);
+        void openFinances(CompanyId companyId);
         bool rotate(Window& self);
     }
 
@@ -249,11 +247,6 @@ namespace OpenLoco::Ui::Windows
         void openWithCompetitor(StringId title, StringId message, CompanyId competitorId);
     }
 
-    namespace Industry
-    {
-        Window* open(IndustryId id);
-    }
-
     namespace IndustryList
     {
         void refreshList();
@@ -318,8 +311,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace Options
     {
-        Window* open();
-        Window* openAudioSettings();
+        void openAudioSettings();
     }
 
     namespace ProgressBar
@@ -351,7 +343,6 @@ namespace OpenLoco::Ui::Windows
 
     namespace Station
     {
-        Window* open(StationId id);
         void reset();
         void showStationCatchment(StationId id);
         void sub_491BC6();
@@ -364,14 +355,12 @@ namespace OpenLoco::Ui::Windows
 
     namespace StationList
     {
-        Window* open(CompanyId companyId);
-        Window* open(CompanyId companyId, uint8_t type);
+        void open(CompanyId companyId, uint8_t type);
         void removeStationFromList(const StationId stationId);
     }
 
     namespace Terraform
     {
-        Window* open();
         void openClearArea();
         void openAdjustLand();
         void openAdjustWater();
@@ -410,11 +399,6 @@ namespace OpenLoco::Ui::Windows
         void closeAndReset();
     }
 
-    namespace Town
-    {
-        Window* open(uint16_t townId);
-    }
-
     namespace TownList
     {
         void refreshList();
@@ -425,13 +409,9 @@ namespace OpenLoco::Ui::Windows
 
     namespace Vehicle
     {
-        namespace Main
-        {
-            Window* open(const Vehicles::VehicleBase* vehicle);
-        }
         namespace Details
         {
-            Window* open(const Vehicles::VehicleBase* vehicle);
+            void open(const Vehicles::VehicleBase* vehicle);
             void scrollDrag(const Ui::Point& pos);
             void scrollDragEnd(const Ui::Point& pos);
         }
@@ -441,7 +421,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace VehicleList
     {
-        Window* open(CompanyId companyId, VehicleType type);
+        void open(CompanyId companyId, VehicleType type);
         void removeTrainFromList(Window& self, EntityId head);
     }
 }

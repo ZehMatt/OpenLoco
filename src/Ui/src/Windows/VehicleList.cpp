@@ -421,52 +421,12 @@ namespace OpenLoco::Ui::Windows::VehicleList
 
     static const WindowEventList& getEvents();
 
-    // 0x004C1AA2
-    static Window* create(CompanyId companyId)
-    {
-        Window* self = WindowManager::createWindow(
-            WindowType::vehicleList,
-            kWindowSize,
-            WindowFlags::lighterFrame,
-            getEvents());
-
-        self->identity = enumValue(companyId);
-        self->callOnOpen(std::make_tuple(companyId));
-
-        return self;
-    }
-
     // 0x004C19DC
-    Window* open(CompanyId companyId, VehicleType type)
+    void open(CompanyId companyId, VehicleType type)
     {
-        Window* self = WindowManager::bringToFront(WindowType::vehicleList, enumValue(companyId));
-        if (self != nullptr)
-        {
-            const auto tabWidx = getTabFromType(type);
-            self->callOnMouseUp(tabWidx, self->widgets[tabWidx].id);
-            return self;
-        }
-
-        // 0x004C1A05
-        self = create(companyId);
-        auto tabIndex = static_cast<uint8_t>(type);
-        self->currentTab = tabIndex;
-        self->rowHeight = row_heights[tabIndex];
-        self->setSize(kWindowSize);
-        self->sortMode = 0;
-        self->rowHover = -1;
-        self->var_850 = static_cast<int16_t>(FilterMode::allVehicles);
-        self->var_852 = 0xFFFF;
-
-        populateVehicleList(*self);
-
-        self->invalidate();
-
-        self->callOnResize();
-        self->callPrepareDraw();
-        self->initScrollWidgets();
-
-        return self;
+        WindowManager::open(WindowType::vehicleList, companyId);
+        const auto tabWidx = getTabFromType(type);
+        WindowManager::clickWidget(WindowType::vehicleList, enumValue(companyId), _widgets[tabWidx].id);
     }
 
     // 0x004C1D19

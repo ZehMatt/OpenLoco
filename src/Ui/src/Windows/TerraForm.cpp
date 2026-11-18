@@ -914,6 +914,8 @@ namespace OpenLoco::Ui::Windows::Terraform
 
     static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
+        self.x = Ui::width() - PlantTrees::kWindowSize.width;
+        self.y = 30;
         self.currentTab = Common::widx::tab_plant_trees - Common::widx::tab_clear_area;
         self.frameNo = 0;
         _terraformGhostPlacedFlags = Common::GhostPlacedFlags::none;
@@ -955,29 +957,6 @@ namespace OpenLoco::Ui::Windows::Terraform
         ToolManager::toolSet(self, Common::widx::panel, CursorId::landTool);
 
         Input::setFlag(Input::Flags::flag6);
-    }
-
-    // 0x004BB4A3
-    Window* open()
-    {
-        auto window = WindowManager::bringToFront(WindowType::terraform, 0);
-        if (window != nullptr)
-        {
-            window->callOnMouseUp(Common::widx::tab_plant_trees, window->widgets[Common::widx::tab_plant_trees].id);
-        }
-        else
-        {
-            // 0x004BB586
-            window = WindowManager::createWindow(
-                WindowType::terraform,
-                { Ui::width() - PlantTrees::kWindowSize.width, 30 },
-                PlantTrees::kWindowSize,
-                WindowFlags::lighterFrame,
-                PlantTrees::getEvents());
-
-            window->callOnOpen();
-        }
-        return window;
     }
 
     namespace ClearArea
@@ -2943,36 +2922,36 @@ namespace OpenLoco::Ui::Windows::Terraform
     // 0x004BB566
     void openClearArea()
     {
-        auto terraformWindow = open();
-        terraformWindow->callOnMouseUp(Common::widx::tab_clear_area, terraformWindow->widgets[Common::widx::tab_clear_area].id);
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabClearArea);
     }
 
     // 0x004BB546
     void openAdjustLand()
     {
-        auto terraformWindow = open();
-        terraformWindow->callOnMouseUp(Common::widx::tab_adjust_land, terraformWindow->widgets[Common::widx::tab_adjust_land].id);
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabAdjustLand);
     }
 
     // 0x004BB556
     void openAdjustWater()
     {
-        auto terraformWindow = open();
-        terraformWindow->callOnMouseUp(Common::widx::tab_adjust_water, terraformWindow->widgets[Common::widx::tab_adjust_water].id);
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabAdjustWater);
     }
 
     // 0x004BB4A3
     void openPlantTrees()
     {
-        auto terraformWindow = open();
-        terraformWindow->callOnMouseUp(Common::widx::tab_plant_trees, terraformWindow->widgets[Common::widx::tab_plant_trees].id);
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabPlantTrees);
     }
 
     // 0x004BB576
     void openBuildWalls()
     {
-        auto terraformWindow = open();
-        terraformWindow->callOnMouseUp(Common::widx::tab_build_walls, terraformWindow->widgets[Common::widx::tab_build_walls].id);
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabBuildWalls);
     }
 
     bool rotate(Window& self)
