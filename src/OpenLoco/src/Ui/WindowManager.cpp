@@ -70,6 +70,7 @@ namespace OpenLoco::Ui::WindowManager
     static constexpr size_t kNumWindowTypes = std::numeric_limits<std::underlying_type_t<WindowType>>::max() + 1;
     static std::array<WindowTypeRegistration, kNumWindowTypes> _windowTypes;
     static std::vector<QueuedWindowMessage> _messageQueue;
+    static bool _isUpdating = false;
 
     static Window* createWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     static Window* createWindow(WindowType type, Ui::Point origin, Ui::Size size, WindowFlags flags, const WindowEventList& events);
@@ -202,42 +203,50 @@ namespace OpenLoco::Ui::WindowManager
         }
     }
 
+    static void handleMessage(WindowMessage message, WindowType type, WindowIdentity number, const std::any& params)
+    {
+        switch (message)
+        {
+            case WindowMessage::open:
+                handleOpenMessage(type, params);
+                break;
+            case WindowMessage::close:
+                close(type, number);
+                break;
+            case WindowMessage::invalidate:
+                invalidate(type, number);
+                break;
+            case WindowMessage::clickWidget:
+                handleClickWidgetMessage(type, number, params);
+                break;
+            case WindowMessage::reopen:
+                handleReopenMessage(type, params);
+                break;
+            case WindowMessage::confirm:
+                if (auto* window = find(type, number))
+                {
+                    window->callOnConfirm(params);
+                }
+                break;
+        }
+    }
+
     static void dispatchMessages()
     {
         const auto messages = std::exchange(_messageQueue, {});
         for (const auto& queued : messages)
         {
-            switch (queued.message)
-            {
-                case WindowMessage::open:
-                    handleOpenMessage(queued.type, queued.params);
-                    break;
-                case WindowMessage::close:
-                    close(queued.type, queued.number);
-                    break;
-                case WindowMessage::invalidate:
-                    invalidate(queued.type, queued.number);
-                    break;
-                case WindowMessage::clickWidget:
-                    handleClickWidgetMessage(queued.type, queued.number, queued.params);
-                    break;
-                case WindowMessage::reopen:
-                    handleReopenMessage(queued.type, queued.params);
-                    break;
-                case WindowMessage::confirm:
-                    if (auto* window = find(queued.type, queued.number))
-                    {
-                        window->callOnConfirm(queued.params);
-                    }
-                    break;
-            }
+            handleMessage(queued.message, queued.type, queued.number, queued.params);
         }
     }
 
     // 0x004C6118
     void tick()
     {
-        dispatchMessages();
+        if (!_isUpdating)
+        {
+            dispatchMessages();
+        }
 
         uint16_t timeSinceLastTick = getTimeSinceLastTick();
         ToolTip::setNotShownTicks(ToolTip::getNotShownTicks() + timeSinceLastTick);
@@ -1021,12 +1030,16 @@ namespace OpenLoco::Ui::WindowManager
     {
         GameCommands::setUpdatingCompanyId(CompanyManager::getControllingId());
 
+        _isUpdating = true;
+
         std::for_each(_windows.rbegin(), _windows.rend(), [](auto& w) {
             w.callTick();
         });
 
         Ui::Windows::TextInput::sub_4CE6FF();
         Ui::Windows::MapToolTip::tick();
+
+        _isUpdating = false;
     }
 
     void registerWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events)
@@ -1036,6 +1049,12 @@ namespace OpenLoco::Ui::WindowManager
 
     void postMessage(WindowMessage message, WindowType type, WindowIdentity number, std::any params)
     {
+        if (_isUpdating)
+        {
+            handleMessage(message, type, number, params);
+            return;
+        }
+
         _messageQueue.push_back(QueuedWindowMessage{ message, type, number, std::move(params) });
     }
 
