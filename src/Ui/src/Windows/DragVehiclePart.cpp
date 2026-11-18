@@ -1,3 +1,4 @@
+#include "Entities/EntityManager.h"
 #include "Graphics/DrawingContext.h"
 #include "Graphics/RenderTarget.h"
 #include "Input.h"
@@ -34,23 +35,6 @@ namespace OpenLoco::Ui::Windows::DragVehiclePart
     static EntityId _dragVehicleHead = EntityId::null;          // 0x01136156
 
     static const WindowEventList& getEvents();
-
-    // 0x004B3B7E
-    void open(Vehicles::Car& car)
-    {
-        WindowManager::close(WindowType::dragVehiclePart);
-        _dragCarComponent = car.front;
-        _dragVehicleHead = car.front->head;
-        WindowManager::invalidate(WindowType::vehicle, enumValue(car.front->head));
-
-        uint16_t width = getWidthVehicleInline(car);
-        auto pos = Ui::ToolTip::getTooltipMouseLocation();
-        pos.y -= 30;
-        pos.x -= width / 2;
-        Ui::Size size = { width, 60 };
-
-        WindowManager::open(WindowType::dragVehiclePart, Ui::Point(pos.x, pos.y), size);
-    }
 
     static void onClose([[maybe_unused]] Window& self)
     {
@@ -108,13 +92,40 @@ namespace OpenLoco::Ui::Windows::DragVehiclePart
         }
     }
 
+    // 0x004B3B7E
     static void onOpen(Window& self, const std::any& params)
     {
-        const auto& [position, size] = std::any_cast<const std::tuple<Ui::Point, Ui::Size>&>(params);
+        const auto& [frontId] = std::any_cast<const std::tuple<EntityId>&>(params);
 
-        self.x = position.x;
-        self.y = position.y;
-        self.setSizeFixed(size);
+        auto* front = EntityManager::get<Vehicles::VehicleBogie>(frontId);
+        if (front == nullptr)
+        {
+            WindowManager::close(&self);
+            return;
+        }
+
+        _dragCarComponent = front;
+        _dragVehicleHead = front->head;
+        WindowManager::invalidate(WindowType::vehicle, enumValue(front->head));
+
+        uint16_t width = 0;
+        Vehicles::Vehicle train(front->head);
+        for (auto& car : train.cars)
+        {
+            if (car.front == front)
+            {
+                width = getWidthVehicleInline(car);
+                break;
+            }
+        }
+
+        auto pos = Ui::ToolTip::getTooltipMouseLocation();
+        pos.y -= 30;
+        pos.x -= width / 2;
+
+        self.x = pos.x;
+        self.y = pos.y;
+        self.setSizeFixed({ width, 60 });
 
         self.setWidgets(widgets);
         self.widgets[widx::frame].right = self.width - 1;

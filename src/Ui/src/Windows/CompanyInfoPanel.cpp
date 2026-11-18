@@ -293,13 +293,16 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
     // 0x4395C7
     static void companyValueMouseUp()
     {
-        CompanyWindow::openFinances(CompanyManager::getControllingId());
+        const auto companyId = CompanyManager::getControllingId();
+        WindowManager::open(WindowType::company, companyId);
+        WindowManager::clickWidget(WindowType::company, enumValue(companyId), WidgetId("tab_finances"));
     }
 
     // 0x4395D6
     static void performanceIndexMouseUp()
     {
-        CompanyList::openPerformanceIndexes();
+        WindowManager::open(WindowType::companyList);
+        WindowManager::clickWidget(WindowType::companyList, 0, WidgetId("tab_performance"));
     }
 
     // 0x004395DE

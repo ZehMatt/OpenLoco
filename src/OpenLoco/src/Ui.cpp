@@ -885,7 +885,15 @@ namespace OpenLoco::Ui
     {
         if (MultiPlayer::resetFlag(MultiPlayer::flags::flag_10))
         {
-            Windows::CompanyWindow::openAndSetName();
+            const auto companyId = CompanyManager::getControllingId();
+            WindowManager::open(WindowType::company, companyId);
+            WindowManager::clickWidget(WindowType::company, enumValue(companyId), WidgetId("tab_status"));
+
+            // Allow setting company owner name if no preferred owner name has been set.
+            if (!Config::get().usePreferredOwnerName)
+            {
+                WindowManager::clickWidget(WindowType::company, enumValue(companyId), WidgetId("change_owner_name"));
+            }
         }
 
         if (Game::hasFlags(GameStateFlags::preferredOwnerName))

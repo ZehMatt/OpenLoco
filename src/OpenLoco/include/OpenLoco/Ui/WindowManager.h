@@ -156,23 +156,16 @@ namespace OpenLoco::Ui::Windows
 {
     namespace BuildVehicle
     {
-        void openByVehicleId(EntityId vehicleId);
-        void openByType(VehicleType vehicleType);
-        void openByVehicleObjectId(uint16_t vehicleObjectId);
         void sub_4B92A5(Ui::Window& window);
     }
 
     namespace CompanyList
     {
-        void openPerformanceIndexes();
         void removeCompany(CompanyId id);
     }
 
     namespace CompanyWindow
     {
-        void openAndSetName();
-        void openChallenge(CompanyId companyId);
-        void openFinances(CompanyId companyId);
         bool rotate(Window& self);
     }
 
@@ -220,7 +213,6 @@ namespace OpenLoco::Ui::Windows
 
     namespace DragVehiclePart
     {
-        void open(Vehicles::Car& car);
         Vehicles::VehicleBogie* getDragCarComponent();
     }
 
@@ -255,7 +247,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace MapToolTip
     {
-        void open();
+        void tick();
         void setOwner(CompanyId company);
         uint16_t getTooltipTimeout();
         void reset();
@@ -270,7 +262,6 @@ namespace OpenLoco::Ui::Windows
     {
         using CloseCallback = std::function<void()>;
 
-        void open(std::string_view text, CloseCallback cbClose);
         void setText(std::string_view text);
         void setText(std::string_view text, CloseCallback cbClose);
         void close();
@@ -278,8 +269,6 @@ namespace OpenLoco::Ui::Windows
 
     namespace NewsWindow
     {
-        void open(MessageId messageIndex);
-        void openLastMessage();
         void close(Ui::Window* window);
     }
 
@@ -288,14 +277,8 @@ namespace OpenLoco::Ui::Windows
         bool tryCloseWindow();
     }
 
-    namespace Options
-    {
-        void openAudioSettings();
-    }
-
     namespace ProgressBar
     {
-        void open(std::string_view captionString);
         void setProgress(uint8_t value);
         void close();
     }
@@ -329,17 +312,11 @@ namespace OpenLoco::Ui::Windows
 
     namespace StationList
     {
-        void open(CompanyId companyId, uint8_t type);
         void removeStationFromList(const StationId stationId);
     }
 
     namespace Terraform
     {
-        void openClearArea();
-        void openAdjustLand();
-        void openAdjustWater();
-        void openPlantTrees();
-        void openBuildWalls();
         bool rotate(Window&);
         void setAdjustLandToolSize(uint8_t size);
         void setAdjustWaterToolSize(uint8_t size);
@@ -367,8 +344,6 @@ namespace OpenLoco::Ui::Windows
 
     namespace ToolTip
     {
-        void open(Ui::Window* window, int32_t widgetIndex, int32_t x, int32_t y);
-        void update(Ui::Window* window, int32_t widgetIndex, StringId stringId, int32_t x, int32_t y);
         void closeAndReset();
     }
 
@@ -384,7 +359,6 @@ namespace OpenLoco::Ui::Windows
     {
         namespace Details
         {
-            void open(const Vehicles::VehicleBase* vehicle);
             void scrollDrag(const Ui::Point& pos);
             void scrollDragEnd(const Ui::Point& pos);
         }
@@ -394,7 +368,6 @@ namespace OpenLoco::Ui::Windows
 
     namespace VehicleList
     {
-        void open(CompanyId companyId, VehicleType type);
         void removeTrainFromList(Window& self, EntityId head);
     }
 }

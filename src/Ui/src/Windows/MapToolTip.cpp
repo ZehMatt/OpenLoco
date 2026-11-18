@@ -38,7 +38,7 @@ namespace OpenLoco::Ui::Windows::MapToolTip
     static const WindowEventList& getEvents();
 
     // 0x004CEEA7
-    void open()
+    void tick()
     {
         _mapTooltipTimeout++;
         auto cursor = Input::getMouseLocation();

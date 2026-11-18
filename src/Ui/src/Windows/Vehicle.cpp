@@ -198,7 +198,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
         {
             if (!needsComponentChangeConfirm(srcId, checkKeepCargoCheat) && !needsComponentChangeConfirm(destId, checkKeepCargoCheat))
             {
-                return true;
+                return false;
             }
 
             auto format = FormatArguments{};
@@ -1172,17 +1172,6 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
     namespace Details
     {
-        // 0x4B60CC
-        void open(const Vehicles::VehicleBase* vehicle)
-        {
-            if (vehicle == nullptr)
-            {
-                return;
-            }
-            const auto head = vehicle->getHead();
-            WindowManager::open(WindowType::vehicle, head);
-            WindowManager::clickWidget(WindowType::vehicle, enumValue(head), Common::Widx::kTabDetails);
-        }
 
         static void cloneVehicle(Window& self)
         {
@@ -1202,7 +1191,8 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 auto* newVehicle = EntityManager::get<Vehicles::VehicleBase>(GameCommands::getLegacyReturnState().lastCreatedVehicleId);
                 if (newVehicle != nullptr)
                 {
-                    Windows::Vehicle::Details::open(newVehicle);
+                    WindowManager::open(WindowType::vehicle, newVehicle->getHead());
+                    WindowManager::clickWidget(WindowType::vehicle, enumValue(newVehicle->getHead()), WidgetId("tabDetails"));
                 }
             }
         }
@@ -1319,7 +1309,8 @@ namespace OpenLoco::Ui::Windows::Vehicle
             {
                 if (itemIndex <= 0)
                 {
-                    BuildVehicle::openByVehicleId(EntityId(self.identity));
+                    const auto companyId = CompanyManager::getControllingId();
+                    WindowManager::reopen(WindowType::buildVehicle, companyId, EntityId(self.identity));
                 }
                 else if (itemIndex == 1)
                 {
@@ -1483,7 +1474,8 @@ namespace OpenLoco::Ui::Windows::Vehicle
                         paintToolDownScroll(self, c, x);
                         return;
                     }
-                    DragVehiclePart::open(c);
+                    WindowManager::close(WindowType::dragVehiclePart);
+                    WindowManager::open(WindowType::dragVehiclePart, c.front->id);
                     break;
                 }
             }

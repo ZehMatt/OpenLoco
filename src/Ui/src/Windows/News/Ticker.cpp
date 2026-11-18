@@ -47,7 +47,7 @@ namespace OpenLoco::Ui::Windows::NewsWindow::Ticker
         MessageManager::setActiveIndex(MessageId::null);
 
         WindowManager::close(&self);
-        open(activeMessageIndex);
+        WindowManager::open(WindowType::news, activeMessageIndex);
     }
 
     // 0x00429FE4

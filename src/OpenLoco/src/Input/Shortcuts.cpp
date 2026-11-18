@@ -7,6 +7,8 @@
 #include "Input.h"
 #include "Localisation/FormatArguments.hpp"
 #include "Localisation/StringIds.h"
+#include "Message.h"
+#include "MessageManager.h"
 #include "Scenario/ScenarioOptions.h"
 #include "SceneManager.h"
 #include "Ui/Screenshot.h"
@@ -20,6 +22,7 @@
 #include <OpenLoco/Engine/Input/ShortcutManager.h>
 #include <SDL3/SDL_keyboard.h>
 #include <algorithm>
+#include <array>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -301,7 +304,8 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::Terraform::openAdjustLand();
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_adjust_land"));
     }
 
     // 0x004BF1E1
@@ -312,7 +316,8 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::Terraform::openAdjustWater();
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_adjust_water"));
     }
 
     // 0x004BF1FC
@@ -323,7 +328,8 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::Terraform::openPlantTrees();
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_plant_trees"));
     }
 
     // 0x004BF217
@@ -334,7 +340,8 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::Terraform::openClearArea();
+        WindowManager::open(WindowType::terraform);
+        WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_clear_area"));
     }
 
     static void buildTracksBuildRoadsCommon(uint8_t roadOrTrackId, const AvailableTracksAndRoads& available)
@@ -422,6 +429,24 @@ namespace OpenLoco::Input::Shortcuts
         Windows::Construction::openWithFlags(1U << 30);
     }
 
+    static constexpr std::array<WidgetId, 6> kBuildVehicleTabs = {
+        WidgetId("tab_build_new_trains"),
+        WidgetId("tab_build_new_buses"),
+        WidgetId("tab_build_new_trucks"),
+        WidgetId("tab_build_new_trams"),
+        WidgetId("tab_build_new_aircraft"),
+        WidgetId("tab_build_new_ships"),
+    };
+
+    static constexpr std::array<WidgetId, 6> kVehicleListTabs = {
+        WidgetId("tab_trains"),
+        WidgetId("tab_buses"),
+        WidgetId("tab_trucks"),
+        WidgetId("tab_trams"),
+        WidgetId("tab_aircraft"),
+        WidgetId("tab_ships"),
+    };
+
     // 0x004BF2B4
     static void buildNewVehicles()
     {
@@ -436,7 +461,9 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::BuildVehicle::openByType(getGameState().defaultBuildVehicleType);
+        const auto companyId = CompanyManager::getControllingId();
+        WindowManager::open(WindowType::buildVehicle, companyId);
+        WindowManager::clickWidget(WindowType::buildVehicle, enumValue(companyId), kBuildVehicleTabs[enumValue(getGameState().defaultBuildVehicleType)]);
     }
 
     // 0x004BF2D1
@@ -447,7 +474,9 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::VehicleList::open(CompanyManager::getControllingId(), getGameState().lastVehicleType);
+        const auto companyId = CompanyManager::getControllingId();
+        WindowManager::open(WindowType::vehicleList, companyId);
+        WindowManager::clickWidget(WindowType::vehicleList, enumValue(companyId), kVehicleListTabs[enumValue(getGameState().lastVehicleType)]);
     }
 
     // 0x004BF2F0
@@ -458,7 +487,9 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::StationList::open(CompanyManager::getControllingId(), 0);
+        const auto companyId = CompanyManager::getControllingId();
+        WindowManager::open(WindowType::stationList, companyId);
+        WindowManager::clickWidget(WindowType::stationList, enumValue(companyId), WidgetId("tab_all_stations"));
     }
 
     // 0x004BF308
@@ -524,7 +555,9 @@ namespace OpenLoco::Input::Shortcuts
             return;
         }
 
-        Windows::CompanyWindow::openFinances(CompanyManager::getControllingId());
+        const auto companyId = CompanyManager::getControllingId();
+        WindowManager::open(WindowType::company, companyId);
+        WindowManager::clickWidget(WindowType::company, enumValue(companyId), WidgetId("tab_finances"));
     }
 
     // 0x004BF39A
@@ -569,7 +602,30 @@ namespace OpenLoco::Input::Shortcuts
         }
         else
         {
-            Windows::NewsWindow::openLastMessage();
+            if (MessageManager::getActiveIndex() != MessageId::null)
+            {
+                auto message = MessageManager::get(MessageManager::getActiveIndex());
+                if (message->isActive())
+                {
+                    // If the current active message was user selected then remove from queue of active messages
+                    if (message->isUserSelected())
+                    {
+                        message->setActive(false);
+                    }
+                }
+            }
+
+            MessageManager::setActiveIndex(MessageId::null);
+            WindowManager::close(WindowType::news, 0);
+
+            if (MessageManager::getNumMessages() != 0)
+            {
+                auto message = MessageManager::get(MessageId(MessageManager::getNumMessages() - 1));
+                message->setUserSelected();
+                message->timeActive++;
+
+                WindowManager::open(WindowType::news, MessageId(MessageManager::getNumMessages() - 1));
+            }
         }
     }
 

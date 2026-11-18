@@ -169,7 +169,7 @@ namespace OpenLoco::Ui::Windows::MessageWindow
             message->setUserSelected();
             message->timeActive++;
 
-            NewsWindow::open(MessageId(messageIndex));
+            WindowManager::open(WindowType::news, MessageId(messageIndex));
 
             int32_t pan = self.width / 2 + self.x;
             Audio::playSound(Audio::SoundId::clickDown, Audio::ChannelId::ui, pan);

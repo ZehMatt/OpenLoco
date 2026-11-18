@@ -2893,13 +2893,6 @@ namespace OpenLoco::Ui::Windows::Options
         self.activatedWidgets = 0;
     }
 
-    // 0x004BF823
-    void openAudioSettings()
-    {
-        WindowManager::open(WindowType::options);
-        WindowManager::clickWidget(WindowType::options, 0, Common::Widx::kTabAudio);
-    }
-
     struct TabInformation
     {
         std::span<const Widget> widgets;

@@ -421,14 +421,6 @@ namespace OpenLoco::Ui::Windows::VehicleList
 
     static const WindowEventList& getEvents();
 
-    // 0x004C19DC
-    void open(CompanyId companyId, VehicleType type)
-    {
-        WindowManager::open(WindowType::vehicleList, companyId);
-        const auto tabWidx = getTabFromType(type);
-        WindowManager::clickWidget(WindowType::vehicleList, enumValue(companyId), _widgets[tabWidx].id);
-    }
-
     // 0x004C1D19
     void removeTrainFromList(Window& self, EntityId head)
     {
@@ -1045,7 +1037,8 @@ namespace OpenLoco::Ui::Windows::VehicleList
         }
         else
         {
-            Ui::Windows::Vehicle::Details::open(head);
+            WindowManager::open(WindowType::vehicle, head->getHead());
+            WindowManager::clickWidget(WindowType::vehicle, enumValue(head->getHead()), WidgetId("tabDetails"));
         }
     }
 

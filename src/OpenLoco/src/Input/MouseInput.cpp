@@ -1246,13 +1246,10 @@ namespace OpenLoco::Input
                 return;
             }
 
-            if (tooltipStringId == StringIds::null)
+            WindowManager::close(Ui::WindowType::tooltip, 0);
+            if (window != nullptr && widgetIndex != kWidgetIndexNull)
             {
-                Ui::Windows::ToolTip::open(window, widgetIndex, x, y);
-            }
-            else
-            {
-                Ui::Windows::ToolTip::update(window, widgetIndex, tooltipStringId, x, y);
+                WindowManager::open(Ui::WindowType::tooltip, window->type, window->identity, widgetIndex, tooltipStringId, x, y);
             }
         }
 

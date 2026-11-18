@@ -2915,41 +2915,6 @@ namespace OpenLoco::Ui::Windows::Terraform
         }
     }
 
-    // 0x004BB566
-    void openClearArea()
-    {
-        WindowManager::open(WindowType::terraform);
-        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabClearArea);
-    }
-
-    // 0x004BB546
-    void openAdjustLand()
-    {
-        WindowManager::open(WindowType::terraform);
-        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabAdjustLand);
-    }
-
-    // 0x004BB556
-    void openAdjustWater()
-    {
-        WindowManager::open(WindowType::terraform);
-        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabAdjustWater);
-    }
-
-    // 0x004BB4A3
-    void openPlantTrees()
-    {
-        WindowManager::open(WindowType::terraform);
-        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabPlantTrees);
-    }
-
-    // 0x004BB576
-    void openBuildWalls()
-    {
-        WindowManager::open(WindowType::terraform);
-        WindowManager::clickWidget(WindowType::terraform, 0, Common::Widx::kTabBuildWalls);
-    }
-
     bool rotate(Window& self)
     {
         if (self.currentTab == Common::widx::tab_plant_trees - Common::widx::tab_clear_area)

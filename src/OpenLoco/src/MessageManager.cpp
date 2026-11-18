@@ -548,7 +548,7 @@ namespace OpenLoco::MessageManager
             const auto messageId = getActiveHighestPriority();
             if (messageId != MessageId::null)
             {
-                Ui::Windows::NewsWindow::open(messageId);
+                Ui::WindowManager::open(Ui::WindowType::news, messageId);
             }
         }
         else
@@ -563,7 +563,7 @@ namespace OpenLoco::MessageManager
             {
                 Ui::WindowManager::close(Ui::WindowType::news);
                 setActiveIndex(MessageId::null);
-                Ui::Windows::NewsWindow::open(messageId);
+                Ui::WindowManager::open(Ui::WindowType::news, messageId);
                 return;
             }
 

@@ -1152,7 +1152,8 @@ namespace OpenLoco::Ui::Windows::Station
             }
             else
             {
-                Ui::Windows::Vehicle::Details::open(head);
+                WindowManager::open(WindowType::vehicle, head->getHead());
+                WindowManager::clickWidget(WindowType::vehicle, enumValue(head->getHead()), WidgetId("tabDetails"));
             }
         }
 

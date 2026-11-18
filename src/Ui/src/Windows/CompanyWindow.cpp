@@ -655,20 +655,6 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         self.moveInsideScreenEdges();
     }
 
-    // 0x00435ACC
-    void openAndSetName()
-    {
-        CompanyId companyId = CompanyManager::getControllingId();
-        WindowManager::open(WindowType::company, companyId);
-        WindowManager::clickWidget(WindowType::company, enumValue(companyId), Common::Widx::kTabStatus);
-
-        // Allow setting company owner name if no preferred owner name has been set.
-        if (!Config::get().usePreferredOwnerName)
-        {
-            WindowManager::clickWidget(WindowType::company, enumValue(companyId), Status::Widx::kChangeOwnerName);
-        }
-    }
-
     namespace Details
     {
         static constexpr Ui::Size kWindowSize = { 340, 194 };
@@ -2161,13 +2147,6 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         }
     }
 
-    // 0x004345EE
-    void openFinances(CompanyId companyId)
-    {
-        WindowManager::open(WindowType::company, companyId);
-        WindowManager::clickWidget(WindowType::company, enumValue(companyId), Common::Widx::kTabFinances);
-    }
-
     namespace CargoDelivered
     {
         static constexpr Ui::Size kWindowSize = { 240, 382 };
@@ -2494,11 +2473,6 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
     }
 
     // 00434731
-    void openChallenge(CompanyId companyId)
-    {
-        WindowManager::open(WindowType::company, companyId);
-        WindowManager::clickWidget(WindowType::company, enumValue(companyId), Common::Widx::kTabChallenge);
-    }
 
     namespace Common
     {

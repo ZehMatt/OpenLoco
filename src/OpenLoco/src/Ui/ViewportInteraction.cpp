@@ -1344,7 +1344,17 @@ namespace OpenLoco::Ui::ViewportInteraction
                             auto* head = EntityManager::get<Vehicles::VehicleHead>(veh->getHead());
                             if (head != nullptr)
                             {
-                                Ui::Windows::VehicleList::open(head->owner, head->vehicleType);
+                                static constexpr std::array<WidgetId, 6> kVehicleListTabs = {
+                                    WidgetId("tab_trains"),
+                                    WidgetId("tab_buses"),
+                                    WidgetId("tab_trucks"),
+                                    WidgetId("tab_trams"),
+                                    WidgetId("tab_aircraft"),
+                                    WidgetId("tab_ships"),
+                                };
+
+                                WindowManager::open(WindowType::vehicleList, head->owner);
+                                WindowManager::clickWidget(WindowType::vehicleList, enumValue(head->owner), kVehicleListTabs[enumValue(head->vehicleType)]);
                             }
                         }
                         break;

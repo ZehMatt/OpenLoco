@@ -44,17 +44,6 @@ namespace OpenLoco::Ui::Windows::ProgressBar
     void setProgress(uint8_t value);
     static const WindowEventList& getEvents();
 
-    // 0x004CF6E2
-    void open(std::string_view captionString)
-    {
-        _captionString = captionString;
-        SceneManager::addSceneFlags(SceneManager::Flags::progressBarActive);
-        _progressBarValue = 0xFF;
-
-        WindowManager::open(WindowType::progressBar);
-        WindowManager::tick();
-    }
-
     // 0x004CF74E
     void close()
     {
@@ -135,8 +124,14 @@ namespace OpenLoco::Ui::Windows::ProgressBar
         drawingCtx.popClip();
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    // 0x004CF6E2
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [captionString] = std::any_cast<const std::tuple<std::string>&>(params);
+        _captionString = captionString;
+        SceneManager::addSceneFlags(SceneManager::Flags::progressBarActive);
+        _progressBarValue = 0xFF;
+
         self.setWidgets(widgets);
         self.setColour(WindowColour::primary, Colour::black);
         self.setColour(WindowColour::secondary, Colour::black);

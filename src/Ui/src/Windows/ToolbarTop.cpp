@@ -428,7 +428,8 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
             }
 
             case 3:
-                Options::openAudioSettings();
+                WindowManager::open(WindowType::options);
+                WindowManager::clickWidget(WindowType::options, 0, WidgetId("tab_audio"));
                 break;
 
             case 4:
@@ -842,23 +843,28 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         switch (itemIndex)
         {
             case 0:
-                Terraform::openClearArea();
+                WindowManager::open(WindowType::terraform);
+                WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_clear_area"));
                 break;
 
             case 1:
-                Terraform::openAdjustLand();
+                WindowManager::open(WindowType::terraform);
+                WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_adjust_land"));
                 break;
 
             case 2:
-                Terraform::openAdjustWater();
+                WindowManager::open(WindowType::terraform);
+                WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_adjust_water"));
                 break;
 
             case 3:
-                Terraform::openPlantTrees();
+                WindowManager::open(WindowType::terraform);
+                WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_plant_trees"));
                 break;
 
             case 4:
-                Terraform::openBuildWalls();
+                WindowManager::open(WindowType::terraform);
+                WindowManager::clickWidget(WindowType::terraform, 0, WidgetId("tab_build_walls"));
                 break;
         }
     }
@@ -1097,6 +1103,32 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         Dropdown::setHighlightedItem(enumValue(getGameState().defaultBuildVehicleType));
     }
 
+    static constexpr std::array<WidgetId, 6> kBuildVehicleTabs = {
+        WidgetId("tab_build_new_trains"),
+        WidgetId("tab_build_new_buses"),
+        WidgetId("tab_build_new_trucks"),
+        WidgetId("tab_build_new_trams"),
+        WidgetId("tab_build_new_aircraft"),
+        WidgetId("tab_build_new_ships"),
+    };
+
+    static constexpr std::array<WidgetId, 6> kVehicleListTabs = {
+        WidgetId("tab_trains"),
+        WidgetId("tab_buses"),
+        WidgetId("tab_trucks"),
+        WidgetId("tab_trams"),
+        WidgetId("tab_aircraft"),
+        WidgetId("tab_ships"),
+    };
+
+    static constexpr std::array<WidgetId, 5> kStationListTabs = {
+        WidgetId("tab_all_stations"),
+        WidgetId("tab_rail_stations"),
+        WidgetId("tab_road_stations"),
+        WidgetId("tab_airports"),
+        WidgetId("tab_ship_ports"),
+    };
+
     // 0x0043ADC7
     static void buildVehiclesMenuDropdown([[maybe_unused]] Window& self, [[maybe_unused]] WidgetIndex_t widgetIndex, int16_t itemIndex)
     {
@@ -1114,7 +1146,9 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         const auto vehicleType = static_cast<VehicleType>(itemIndex);
         getGameState().defaultBuildVehicleType = vehicleType;
 
-        BuildVehicle::openByType(vehicleType);
+        const auto companyId = CompanyManager::getControllingId();
+        WindowManager::open(WindowType::buildVehicle, companyId);
+        WindowManager::clickWidget(WindowType::buildVehicle, enumValue(companyId), kBuildVehicleTabs[enumValue(vehicleType)]);
     }
 
     // 0x0043ABCB
@@ -1193,7 +1227,9 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         auto vehicleType = VehicleType(Dropdown::getMenuOption(itemIndex));
         getGameState().lastVehicleType = vehicleType;
 
-        VehicleList::open(CompanyManager::getControllingId(), vehicleType);
+        const auto companyId = CompanyManager::getControllingId();
+        WindowManager::open(WindowType::vehicleList, companyId);
+        WindowManager::clickWidget(WindowType::vehicleList, enumValue(companyId), kVehicleListTabs[enumValue(vehicleType)]);
     }
 
     // 0x0043A4E9
@@ -1228,7 +1264,9 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
             return;
         }
 
-        StationList::open(CompanyManager::getControllingId(), itemIndex);
+        const auto companyId = CompanyManager::getControllingId();
+        WindowManager::open(WindowType::stationList, companyId);
+        WindowManager::clickWidget(WindowType::stationList, enumValue(companyId), kStationListTabs[itemIndex]);
     }
 
     // 0x0043A8CE

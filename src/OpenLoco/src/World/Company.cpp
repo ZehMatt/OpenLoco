@@ -190,7 +190,8 @@ namespace OpenLoco
                 MessageManager::post(MessageType::congratulationsCompleted, id(), enumValue(id()), 0xFFFF);
                 companyEmotionEvent(id(), Emotion::happy);
                 updateOwnerEmotion();
-                Ui::Windows::CompanyWindow::openChallenge(id());
+                Ui::WindowManager::open(Ui::WindowType::company, id());
+                Ui::WindowManager::clickWidget(Ui::WindowType::company, enumValue(id()), Ui::WidgetId("tab_challenge"));
                 Scenario::getObjectiveProgress().completedChallengeInMonths = Scenario::getObjectiveProgress().monthsInChallenge;
                 ScenarioManager::saveNewScore(Scenario::getObjectiveProgress(), id());
             }
@@ -205,7 +206,8 @@ namespace OpenLoco
                 MessageManager::post(MessageType::haveBeenBeaten, id(), enumValue(id()), 0xFFFF);
                 companyEmotionEvent(id(), Emotion::surprised);
                 updateOwnerEmotion();
-                Ui::Windows::CompanyWindow::openChallenge(id());
+                Ui::WindowManager::open(Ui::WindowType::company, id());
+                Ui::WindowManager::clickWidget(Ui::WindowType::company, enumValue(id()), Ui::WidgetId("tab_challenge"));
                 Scenario::getObjectiveProgress().completedChallengeInMonths = Scenario::getObjectiveProgress().monthsInChallenge;
             }
         }
@@ -217,7 +219,8 @@ namespace OpenLoco
                 MessageManager::post(MessageType::failedObjectives, id(), enumValue(id()), 0xFFFF);
                 companyEmotionEvent(id(), Emotion::dejected);
                 updateOwnerEmotion();
-                Ui::Windows::CompanyWindow::openChallenge(id());
+                Ui::WindowManager::open(Ui::WindowType::company, id());
+                Ui::WindowManager::clickWidget(Ui::WindowType::company, enumValue(id()), Ui::WidgetId("tab_challenge"));
             }
         }
     }

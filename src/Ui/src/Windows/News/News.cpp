@@ -9,6 +9,8 @@
 #include "Localisation/Formatting.h"
 #include "Localisation/StringIds.h"
 #include "Map/TileManager.h"
+#include "Audio/Audio.h"
+#include "Config.h"
 #include "Message.h"
 #include "MessageManager.h"
 #include "Objects/CompetitorObject.h"
@@ -143,8 +145,11 @@ namespace OpenLoco::Ui::Windows::NewsWindow
                                 break;
 
                             case MessageItemArgumentType::vehicleTab:
-                                Ui::Windows::BuildVehicle::openByVehicleObjectId(itemId);
+                            {
+                                const auto companyId = CompanyManager::getControllingId();
+                                WindowManager::reopen(WindowType::buildVehicle, companyId, static_cast<uint16_t>(itemId));
                                 break;
+                            }
                         }
                     }
                 }
@@ -775,18 +780,89 @@ namespace OpenLoco::Ui::Windows::NewsWindow
             }
         }
 
+        // 0x00428F8B
         static void onOpen(Window& self, const std::any& params)
         {
-            const auto& [variant, isOld] = std::any_cast<const std::tuple<Variant, bool>&>(params);
+            const auto& [messageIndex] = std::any_cast<const std::tuple<MessageId>&>(params);
 
-            if (variant == Variant::ticker)
+            bool isOld = false;
+            auto news = MessageManager::get(messageIndex);
+            if (news == nullptr)
             {
-                self.eventHandlers = &Ticker::getEvents();
-                self.callOnOpen(params);
+                WindowManager::close(&self);
                 return;
             }
 
-            const auto windowSize = variant == Variant::news2 ? News2::kWindowSize : News1::kWindowSize;
+            if ((news->timeActive != 0) && (SceneManager::getSceneAge() >= 10))
+            {
+                isOld = true;
+            }
+
+            MessageManager::setActiveIndex(messageIndex);
+
+            const auto& mtd = getMessageTypeDescriptor(news->type);
+
+            if (!isOld)
+            {
+                auto messageSubType = mtd.criticality;
+
+                if (messageSubType == MessageCriticality::majorCompany)
+                {
+                    if (news->companyId != CompanyManager::getControllingId())
+                    {
+                        messageSubType = MessageCriticality::majorCompetitor;
+                    }
+                }
+
+                if (messageSubType == MessageCriticality::minorCompany)
+                {
+                    if (news->companyId != CompanyManager::getControllingId())
+                    {
+                        messageSubType = MessageCriticality::minorCompetitor;
+                    }
+                }
+
+                auto newsSettings = Config::get().newsSettings[static_cast<uint8_t>(messageSubType)];
+
+                if (newsSettings == Config::NewsType::none)
+                {
+                    news->setActive(false);
+                    WindowManager::close(&self);
+                    return;
+                }
+
+                if (newsSettings == Config::NewsType::ticker)
+                {
+                    _nState.numCharsToDisplay = 0;
+
+                    self.eventHandlers = &Ticker::getEvents();
+                    self.callOnOpen(params);
+                    return;
+                }
+            }
+
+            if (!isOld)
+            {
+                Audio::SoundId soundId = Audio::SoundId::notification;
+
+                if (!Config::get().audio.playNewsSounds)
+                {
+                    soundId = Audio::SoundId::null;
+                }
+                else if (news->companyId == CompanyId::null || news->companyId == CompanyManager::getControllingId())
+                {
+                    soundId = mtd.sound;
+                }
+
+                if (soundId != Audio::SoundId::null)
+                {
+                    int32_t pan = Ui::width() / 2;
+                    Audio::playSound(soundId, Audio::ChannelId::ui, pan);
+                }
+            }
+
+            const bool isGeneralNews = mtd.hasFlag(MessageTypeFlags::isGeneralNews);
+            const auto windowSize = isGeneralNews ? News2::kWindowSize : News1::kWindowSize;
 
             _nState.slideInHeight = 5;
 
@@ -806,7 +882,7 @@ namespace OpenLoco::Ui::Windows::NewsWindow
             _nState.savedView[0].clear();
             _nState.savedView[1].clear();
 
-            if (variant == Variant::news2)
+            if (isGeneralNews)
             {
                 self.setWidgets(News2::getWidgets());
                 self.setSizeFixed(windowSize);

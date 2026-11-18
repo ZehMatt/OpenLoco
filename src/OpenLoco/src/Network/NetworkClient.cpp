@@ -399,7 +399,8 @@ void NetworkClient::runGameCommandsForTick(uint32_t tick)
 
 void NetworkClient::initStatus(std::string_view text)
 {
-    Ui::Windows::NetworkStatus::open(text, [this]() { onCancel(); });
+    Ui::Windows::NetworkStatus::setText(text, [this]() { onCancel(); });
+    Ui::WindowManager::open(Ui::WindowType::networkStatus);
 }
 
 void NetworkClient::setStatus(std::string_view text)

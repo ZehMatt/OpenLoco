@@ -1020,7 +1020,7 @@ namespace OpenLoco::Ui::WindowManager
         });
 
         Ui::Windows::TextInput::sub_4CE6FF();
-        Ui::Windows::MapToolTip::open();
+        Ui::Windows::MapToolTip::tick();
     }
 
     void registerWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events)

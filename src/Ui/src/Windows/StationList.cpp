@@ -274,18 +274,6 @@ namespace OpenLoco::Ui::Windows::StationList
 
     static const WindowEventList& getEvents();
 
-    void open(CompanyId companyId, uint8_t type)
-    {
-        if (type > 4)
-        {
-            throw Exception::RuntimeError("Unexpected station type");
-        }
-
-        WindowManager::open(WindowType::stationList, companyId);
-        widx target = tabInformationByType[type].widgetIndex;
-        WindowManager::clickWidget(WindowType::stationList, enumValue(companyId), _widgets[target].id);
-    }
-
     // 0x004919A4
     static Ui::CursorId cursor(Window& window, [[maybe_unused]] WidgetIndex_t widgetIdx, const WidgetId id, [[maybe_unused]] int16_t xPos, int16_t yPos, Ui::CursorId fallback)
     {

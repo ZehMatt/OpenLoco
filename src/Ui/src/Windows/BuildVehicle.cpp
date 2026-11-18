@@ -354,59 +354,6 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
 
     static const WindowEventList& getEvents();
 
-    // 0x004C1AF7
-    static void open(uint32_t vehicleId, bool isTabId, int32_t vehicleObjectId)
-    {
-        const auto company = CompanyManager::getControllingId();
-
-        uint8_t tabOffset = 0;
-        if (!isTabId)
-        {
-            auto veh = EntityManager::get<Vehicles::VehicleHead>(EntityId(vehicleId));
-            if (veh == nullptr)
-            {
-                return;
-            }
-            tabOffset = static_cast<uint8_t>(veh->vehicleType);
-        }
-        else
-        {
-            // Not a vehicle but a type
-            tabOffset = static_cast<uint8_t>(vehicleId);
-        }
-
-        const bool hasTarget = !isTabId || vehicleObjectId != -1;
-        if (hasTarget)
-        {
-            WindowManager::postMessage(WindowMessage::close, WindowType::buildVehicle, enumValue(company));
-        }
-        else if (WindowManager::find(WindowType::buildVehicle, enumValue(company)) != nullptr)
-        {
-            WindowManager::open(WindowType::buildVehicle, company, tabOffset, -1, -1);
-            WindowManager::clickWidget(WindowType::buildVehicle, enumValue(company), _widgets[widx::tab_build_new_trains + tabOffset].id);
-            return;
-        }
-
-        WindowManager::open(WindowType::buildVehicle, company, tabOffset, isTabId ? -1 : static_cast<int32_t>(vehicleId), vehicleObjectId);
-    }
-
-    void openByVehicleId(EntityId vehicleId)
-    {
-        open(enumValue(vehicleId), false, -1);
-    }
-
-    void openByType(VehicleType vehicleType)
-    {
-        open(enumValue(vehicleType), true, -1);
-    }
-
-    void openByVehicleObjectId(uint16_t vehicleObjectId)
-    {
-        auto* vehicleObj = ObjectManager::get<VehicleObject>(vehicleObjectId);
-
-        open(enumValue(vehicleObj->type), true, vehicleObjectId);
-    }
-
     static bool contains(const std::string_view& a, const std::string_view& b)
     {
         return std::search(a.begin(), a.end(), b.begin(), b.end(), [](char a, char b) {
@@ -1127,7 +1074,11 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         if (_buildTargetVehicle == -1)
         {
             auto vehicle = EntityManager::get<Vehicles::VehicleBase>(GameCommands::getLegacyReturnState().lastCreatedVehicleId);
-            Vehicle::Details::open(vehicle);
+            if (vehicle != nullptr)
+            {
+                WindowManager::open(WindowType::vehicle, vehicle->getHead());
+                WindowManager::clickWidget(WindowType::vehicle, enumValue(vehicle->getHead()), WidgetId("tabDetails"));
+            }
         }
         sub_4B92A5(window);
     }
@@ -1891,9 +1842,44 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         return true;
     }
 
+    static CompanyId getOpenCompany(const std::any& params)
+    {
+        if (const auto* args = std::any_cast<std::tuple<CompanyId>>(&params))
+        {
+            return std::get<0>(*args);
+        }
+        if (const auto* args = std::any_cast<std::tuple<CompanyId, EntityId>>(&params))
+        {
+            return std::get<0>(*args);
+        }
+        return std::get<0>(std::any_cast<const std::tuple<CompanyId, uint16_t>&>(params));
+    }
+
+    // 0x004C1AF7
     static void onOpen(Window& self, const std::any& params)
     {
-        const auto& [companyId, tabOffset, targetVehicle, vehicleObjectId] = std::any_cast<const std::tuple<CompanyId, uint8_t, int32_t, int32_t>&>(params);
+        const auto companyId = getOpenCompany(params);
+
+        uint8_t tabOffset = 0;
+        int32_t targetVehicle = -1;
+        int32_t vehicleObjectId = -1;
+        if (const auto* withTarget = std::any_cast<std::tuple<CompanyId, EntityId>>(&params))
+        {
+            auto veh = EntityManager::get<Vehicles::VehicleHead>(std::get<1>(*withTarget));
+            if (veh == nullptr)
+            {
+                WindowManager::close(&self);
+                return;
+            }
+            tabOffset = static_cast<uint8_t>(veh->vehicleType);
+            targetVehicle = enumValue(std::get<1>(*withTarget));
+        }
+        else if (const auto* withObject = std::any_cast<std::tuple<CompanyId, uint16_t>>(&params))
+        {
+            vehicleObjectId = std::get<1>(*withObject);
+            tabOffset = static_cast<uint8_t>(ObjectManager::get<VehicleObject>(vehicleObjectId)->type);
+        }
+
         self.owner = companyId;
         self.frameNo = 0;
         auto skin = OpenLoco::ObjectManager::get<InterfaceSkinObject>();
@@ -1994,7 +1980,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
 
     static WindowIdentity getIdentity(const std::any& params)
     {
-        return enumValue(std::get<0>(std::any_cast<const std::tuple<CompanyId, uint8_t, int32_t, int32_t>&>(params)));
+        return enumValue(getOpenCompany(params));
     }
 
     static constexpr WindowEventList kEvents = {

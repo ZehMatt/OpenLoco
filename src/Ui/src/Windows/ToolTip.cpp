@@ -129,7 +129,7 @@ namespace OpenLoco::Ui::Windows::ToolTip
 
     static const WindowEventList& getEvents();
 
-    static void common([[maybe_unused]] const Window* window, [[maybe_unused]] int32_t widgetIndex, StringId stringId, int16_t cursorX, int16_t cursorY, FormatArguments& args)
+    static void common(Window& self, StringId stringId, int16_t cursorX, int16_t cursorY, FormatArguments& args)
     {
         StringManager::formatString(_text, stringId, args);
 
@@ -156,69 +156,11 @@ namespace OpenLoco::Ui::Windows::ToolTip
 
         x = width <= Ui::width() ? std::clamp(cursorX - (width / 2), 0, Ui::width() - width) : 0;
 
-        WindowManager::open(WindowType::tooltip, Ui::Point(x, y), Ui::Size(width, height));
-    }
-
-    // 0x004C906B
-    void open(Ui::Window* window, int32_t widgetIndex, int32_t cursorX, int32_t cursorY)
-    {
-        WindowManager::close(WindowType::tooltip, 0);
-        if (window == nullptr || widgetIndex == kWidgetIndexNull)
-        {
-            return;
-        }
-
-        window->callPrepareDraw();
-        if (window->widgets[widgetIndex].tooltip == StringIds::null)
-        {
-            return;
-        }
-
-        Ui::ToolTip::setWindowType(window->type);
-        Ui::ToolTip::setWindowIdentity(window->identity);
-        Ui::ToolTip::setWidgetIndex(widgetIndex);
-
-        auto toolArgs = window->callTooltip(widgetIndex, window->widgets[widgetIndex].id);
-        if (!toolArgs)
-        {
-            return;
-        }
-
-        auto wnd = WindowManager::find(WindowType::error, 0);
-        if (wnd != nullptr)
-        {
-            return;
-        }
-
-        Ui::ToolTip::setCurrentStringId(StringIds::null);
-
-        common(window, widgetIndex, window->widgets[widgetIndex].tooltip, cursorX, cursorY, *toolArgs);
-    }
-
-    // 0x004C9216
-    void update(Ui::Window* window, int32_t widgetIndex, StringId stringId, int32_t cursorX, int32_t cursorY)
-    {
-        WindowManager::close(WindowType::tooltip, 0);
-
-        Ui::ToolTip::setWindowType(window->type);
-        Ui::ToolTip::setWindowIdentity(window->identity);
-        Ui::ToolTip::setWidgetIndex(widgetIndex);
-
-        auto toolArgs = window->callTooltip(widgetIndex, window->widgets[widgetIndex].id);
-        if (!toolArgs)
-        {
-            return;
-        }
-
-        auto wnd = WindowManager::find(WindowType::error, 0);
-        if (wnd != nullptr)
-        {
-            return;
-        }
-
-        Ui::ToolTip::setCurrentStringId(stringId);
-
-        common(window, widgetIndex, stringId, cursorX, cursorY, *toolArgs);
+        self.x = x;
+        self.y = y;
+        self.setSizeFixed({ width, height });
+        self.widgets[widx::text].right = width;
+        self.widgets[widx::text].bottom = height;
     }
 
     // 0x004C9397
@@ -274,17 +216,52 @@ namespace OpenLoco::Ui::Windows::ToolTip
         Ui::ToolTip::set_52336E(false);
     }
 
+    // 0x004C906B, 0x004C9216
     static void onOpen(Window& self, const std::any& params)
     {
-        const auto& [position, size] = std::any_cast<const std::tuple<Ui::Point, Ui::Size>&>(params);
+        const auto& [callerType, callerIdentity, widgetIndex, stringId, cursorX, cursorY] = std::any_cast<const std::tuple<WindowType, WindowIdentity, WidgetIndex_t, StringId, int32_t, int32_t>&>(params);
 
-        self.x = position.x;
-        self.y = position.y;
-        self.setSizeFixed(size);
+        auto* caller = WindowManager::find(callerType, callerIdentity);
+        if (caller == nullptr)
+        {
+            WindowManager::close(&self);
+            return;
+        }
+
+        auto tooltipStringId = stringId;
+        if (stringId == StringIds::null)
+        {
+            caller->callPrepareDraw();
+            tooltipStringId = caller->widgets[widgetIndex].tooltip;
+            if (tooltipStringId == StringIds::null)
+            {
+                WindowManager::close(&self);
+                return;
+            }
+        }
+
+        Ui::ToolTip::setWindowType(caller->type);
+        Ui::ToolTip::setWindowIdentity(caller->identity);
+        Ui::ToolTip::setWidgetIndex(widgetIndex);
+
+        auto toolArgs = caller->callTooltip(widgetIndex, caller->widgets[widgetIndex].id);
+        if (!toolArgs)
+        {
+            WindowManager::close(&self);
+            return;
+        }
+
+        auto wnd = WindowManager::find(WindowType::error, 0);
+        if (wnd != nullptr)
+        {
+            WindowManager::close(&self);
+            return;
+        }
+
+        Ui::ToolTip::setCurrentStringId(stringId);
 
         self.setWidgets(_widgets);
-        self.widgets[widx::text].right = size.width;
-        self.widgets[widx::text].bottom = size.height;
+        common(self, tooltipStringId, cursorX, cursorY, *toolArgs);
 
         Ui::ToolTip::setNotShownTicks(0);
     }

@@ -594,13 +594,6 @@ namespace OpenLoco::Ui::Windows::CompanyList
         WindowManager::invalidate(WindowType::companyList);
     }
 
-    // 0x00435C69
-    void openPerformanceIndexes()
-    {
-        WindowManager::open(WindowType::companyList);
-        WindowManager::clickWidget(WindowType::companyList, 0, Common::Widx::kTabPerformance);
-    }
-
     namespace CompanyPerformance
     {
         static constexpr Ui::Size kWindowSize = { 635, 322 };

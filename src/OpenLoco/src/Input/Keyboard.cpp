@@ -148,7 +148,10 @@ namespace OpenLoco::Input
                 auto main = WindowManager::getMainWindow();
                 auto cursor = getMouseLocation();
 
-                Windows::ToolTip::update(main, 0, tutStringId, cursor.x, cursor.y);
+                if (main != nullptr)
+                {
+                    WindowManager::open(WindowType::tooltip, main->type, main->identity, static_cast<WidgetIndex_t>(0), tutStringId, static_cast<int32_t>(cursor.x), static_cast<int32_t>(cursor.y));
+                }
                 break;
             }
 

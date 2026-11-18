@@ -47,14 +47,6 @@ namespace OpenLoco::Ui::Windows::NetworkStatus
 
     static const WindowEventList& getEvents();
 
-    void open(std::string_view text, CloseCallback cbClose)
-    {
-        _text = text;
-        _cbClose = std::move(cbClose);
-
-        WindowManager::open(WindowType::networkStatus);
-    }
-
     void setText(std::string_view text)
     {
         _text = text;

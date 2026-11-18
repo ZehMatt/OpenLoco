@@ -12,7 +12,8 @@ namespace OpenLoco::Ui::ProgressBar
     void begin(std::string_view caption)
     {
         _isInternalWindow = true;
-        Windows::ProgressBar::open(caption);
+        WindowManager::open(WindowType::progressBar, std::string(caption));
+        WindowManager::tick();
     }
 
     // 0x004CF5C5
