@@ -324,7 +324,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                     break;
 
                 case Widx::kFace:
-                    CompanyFaceSelection::open(CompanyId(self.identity), self.type);
+                    WindowManager::open(WindowType::companyFaceSelection, CompanyId(self.identity), self.type);
                     break;
 
                 case Widx::kChangeOwnerName:

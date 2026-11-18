@@ -61,29 +61,6 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
 
     static const WindowEventList& getEvents();
 
-    Window* open(const std::vector<ObjectHeader>& list)
-    {
-        _loadErrorObjectsList = list;
-        std::sort(_loadErrorObjectsList.begin(), _loadErrorObjectsList.end(), [](const auto& lhs, const auto& rhs) { return lhs.getName() < rhs.getName(); });
-
-        Window* window = WindowManager::bringToFront(WindowType::objectLoadError);
-        if (window != nullptr)
-        {
-            WindowManager::invalidate(WindowType::objectLoadError);
-            return window;
-        }
-
-        window = WindowManager::createWindowCentred(
-            WindowType::objectLoadError,
-            kWindowSize,
-            WindowFlags::stickToFront,
-            getEvents());
-
-        window->callOnOpen();
-
-        return window;
-    }
-
     static void draw(Ui::Window& self, Gfx::DrawingContext& drawingCtx)
     {
         // Draw widgets
@@ -277,10 +254,16 @@ namespace OpenLoco::Ui::Windows::ObjectLoadError
         return args;
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [list] = std::any_cast<const std::tuple<std::vector<ObjectHeader>>&>(params);
+        _loadErrorObjectsList = list;
+        std::sort(_loadErrorObjectsList.begin(), _loadErrorObjectsList.end(), [](const auto& lhs, const auto& rhs) { return lhs.getName() < rhs.getName(); });
+
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
+
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         auto interface = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::primary, interface->windowTitlebarColour);

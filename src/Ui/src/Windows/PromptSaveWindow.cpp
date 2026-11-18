@@ -57,61 +57,6 @@ namespace OpenLoco::Ui::Windows::PromptSaveWindow
 
     static const WindowEventList& getEvents();
 
-    // 0x0043C27E
-    Window* open(LoadOrQuitMode savePromptType)
-    {
-        auto window = WindowManager::bringToFront(WindowType::saveGamePrompt);
-        if (window == nullptr)
-        {
-            window = WindowManager::createWindowCentred(
-                WindowType::saveGamePrompt,
-                { 260, 48 },
-                WindowFlags::notScrollView | WindowFlags::stickToFront,
-                getEvents());
-
-            if (window == nullptr)
-            {
-                return nullptr;
-            }
-
-            window->callOnOpen();
-        }
-
-        _savePromptType = savePromptType;
-
-        if (!SceneManager::isEditorMode())
-        {
-            static constexpr std::array<const StringId, 3> kTypeToType = {
-                StringIds::title_load_game,
-                StringIds::title_quit_game,
-                StringIds::title_quit_game_alt,
-            };
-
-            window->widgets[widx::caption].text = kTypeToType.at(enumValue(savePromptType));
-        }
-        else
-        {
-            if (savePromptType == LoadOrQuitMode::loadGamePrompt)
-            {
-                window->widgets[widx::caption].text = StringIds::title_load_landscape;
-            }
-            else
-            {
-                window->widgets[widx::caption].text = StringIds::title_quit_scenario_editor;
-            }
-        }
-
-        static constexpr std::array<const StringId, 3> kTypeToPrompt = {
-            StringIds::prompt_save_before_loading,
-            StringIds::prompt_save_before_quitting,
-            StringIds::prompt_save_before_quitting_alt,
-        };
-
-        window->widgets[widx::promptLabel].text = kTypeToPrompt.at(enumValue(savePromptType));
-
-        return window;
-    }
-
     static void draw(Window& self, Gfx::DrawingContext& drawingCtx)
     {
         self.draw(drawingCtx);
@@ -155,14 +100,53 @@ namespace OpenLoco::Ui::Windows::PromptSaveWindow
         SceneManager::unsetPauseFlag(PauseFlags::promptSave);
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    // 0x0043C27E
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [savePromptType] = std::any_cast<const std::tuple<LoadOrQuitMode>&>(params);
+
+        self.x = (Ui::width() / 2) - (self.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (self.height / 2));
+
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
         self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
         self.flags |= Ui::WindowFlags::transparent;
 
         SceneManager::setPauseFlag(PauseFlags::promptSave);
+
+        _savePromptType = savePromptType;
+
+        if (!SceneManager::isEditorMode())
+        {
+            static constexpr std::array<const StringId, 3> kTypeToType = {
+                StringIds::title_load_game,
+                StringIds::title_quit_game,
+                StringIds::title_quit_game_alt,
+            };
+
+            self.widgets[widx::caption].text = kTypeToType.at(enumValue(savePromptType));
+        }
+        else
+        {
+            if (savePromptType == LoadOrQuitMode::loadGamePrompt)
+            {
+                self.widgets[widx::caption].text = StringIds::title_load_landscape;
+            }
+            else
+            {
+                self.widgets[widx::caption].text = StringIds::title_quit_scenario_editor;
+            }
+        }
+
+        static constexpr std::array<const StringId, 3> kTypeToPrompt = {
+            StringIds::prompt_save_before_loading,
+            StringIds::prompt_save_before_quitting,
+            StringIds::prompt_save_before_quitting_alt,
+        };
+
+        self.widgets[widx::promptLabel].text = kTypeToPrompt.at(enumValue(savePromptType));
+
+        Audio::playSound(Audio::SoundId::openWindow, Audio::ChannelId::ui, self.x + (self.width / 2));
     }
 
     static constexpr WindowEventList kEvents = {

@@ -30,7 +30,6 @@ namespace OpenLoco::GameCommands
         if (args.saveMode == LoadSaveQuitGameArgs::SaveMode::promptSave)
         {
             Ui::Windows::TextInput::cancel();
-            Ui::Windows::PromptSaveWindow::open(loadOrQuitMode);
 
             if (!SceneManager::isTitleMode())
             {
@@ -44,8 +43,7 @@ namespace OpenLoco::GameCommands
                 {
                     if (SceneManager::getSceneAge() >= 0xF00)
                     {
-                        auto window = Ui::WindowManager::bringToFront(Ui::WindowType::saveGamePrompt);
-                        Audio::playSound(Audio::SoundId::openWindow, Audio::ChannelId::ui, window->x + (window->width / 2));
+                        Ui::WindowManager::open(Ui::WindowType::saveGamePrompt, loadOrQuitMode);
                         return 0;
                     }
                 }

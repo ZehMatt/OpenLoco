@@ -77,40 +77,6 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
         _competitorList = ObjectManager::getAvailableObjects(ObjectType::competitor);
     }
 
-    // 0x00434F52
-    void open(const CompanyId id, const WindowType callingWindowType)
-    {
-        auto* self = WindowManager::bringToFront(WindowType::companyFaceSelection, 0);
-        populateCompetitorList();
-        if (self != nullptr)
-        {
-            self->owner = id;
-            self->invalidate();
-        }
-        else
-        {
-            self = WindowManager::createWindow(WindowType::companyFaceSelection, kWindowSize, WindowFlags::none, getEvents());
-            self->callOnOpen();
-            self->owner = id;
-        }
-
-        // How will we be using the selected face?
-        _callingWindowType = callingWindowType;
-
-        // Make window blocking while open
-        WindowManager::setCurrentModalType(WindowType::companyFaceSelection);
-
-        // Enumerate competitors that are in use if we are applying the selection in-game
-        if (_callingWindowType == WindowType::company)
-        {
-            _inUseCompetitors = CompanyManager::findAllOtherInUseCompetitors(id);
-        }
-        else
-        {
-            _inUseCompetitors.clear();
-        }
-    }
-
     // 0x004352A4
     static void onClose([[maybe_unused]] Window& self)
     {
@@ -343,10 +309,31 @@ namespace OpenLoco::Ui::Windows::CompanyFaceSelection
         }
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    // 0x00434F52
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [companyId, callingWindowType] = std::any_cast<const std::tuple<CompanyId, WindowType>&>(params);
+
+        populateCompetitorList();
+        self.owner = companyId;
+
+        // How will we be using the selected face?
+        _callingWindowType = callingWindowType;
+
+        // Make window blocking while open
+        WindowManager::setCurrentModalType(WindowType::companyFaceSelection);
+
+        // Enumerate competitors that are in use if we are applying the selection in-game
+        if (_callingWindowType == WindowType::company)
+        {
+            _inUseCompetitors = CompanyManager::findAllOtherInUseCompetitors(companyId);
+        }
+        else
+        {
+            _inUseCompetitors.clear();
+        }
+
         self.setWidgets(widgets);
-        self.initScrollWidgets();
 
         const auto* skin = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::secondary, skin->windowPlayerColor);

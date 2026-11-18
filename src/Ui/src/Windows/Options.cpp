@@ -2296,7 +2296,7 @@ namespace OpenLoco::Ui::Windows::Options
 
         static void changePreferredFace(Window& self)
         {
-            CompanyFaceSelection::open(CompanyId::neutral, self.type);
+            WindowManager::open(WindowType::companyFaceSelection, CompanyId::neutral, self.type);
         }
 
         static void usePreferredOwnerFaceMouseUp(Window& self)

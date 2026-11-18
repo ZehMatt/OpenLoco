@@ -296,7 +296,7 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
             return;
         }
 
-        EditKeyboardShortcut::open(*shortcutId);
+        WindowManager::open(WindowType::editKeyboardShortcut, *shortcutId);
     }
 
     static void onResize(Window& self)

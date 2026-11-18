@@ -252,7 +252,7 @@ namespace OpenLoco::Scenes::GameScene
             }
             else
             {
-                Ui::Windows::ObjectLoadError::open(lastLoadError.objectList);
+                Ui::WindowManager::open(Ui::WindowType::objectLoadError, lastLoadError.objectList);
             }
             S5::resetLastLoadError();
         }

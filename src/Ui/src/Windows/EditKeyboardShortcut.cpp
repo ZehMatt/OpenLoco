@@ -55,20 +55,6 @@ namespace OpenLoco::Ui::Windows::EditKeyboardShortcut
         pressedKeys,
     };
 
-    // 0x004BF7B9
-    Window* open(const Shortcut shortcutId)
-    {
-        WindowManager::close(WindowType::editKeyboardShortcut);
-        _editingShortcutId = shortcutId;
-        _pressedModifiers = KeyModifier::none;
-
-        auto window = WindowManager::createWindowCentred(WindowType::editKeyboardShortcut, kWindowSize, WindowFlags::none, getEvents());
-
-        window->callOnOpen();
-
-        return window;
-    }
-
     static void editShortcut([[maybe_unused]] const uint32_t charCode, const uint32_t keyCode, const KeyModifier keyModifier)
     {
         if (keyCode == SDLK_UP)
@@ -161,10 +147,17 @@ namespace OpenLoco::Ui::Windows::EditKeyboardShortcut
         return true;
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    // 0x004BF7B9
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [shortcutId] = std::any_cast<const std::tuple<Shortcut>&>(params);
+        _editingShortcutId = shortcutId;
+        _pressedModifiers = KeyModifier::none;
+
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
+
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         const auto skin = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::primary, skin->windowTitlebarColour);

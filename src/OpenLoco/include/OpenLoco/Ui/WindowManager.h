@@ -159,11 +159,6 @@ namespace OpenLoco::Ui::Windows
         void sub_4B92A5(Ui::Window& window);
     }
 
-    namespace CompanyFaceSelection
-    {
-        void open(const CompanyId id, const WindowType callingWindowType);
-    }
-
     namespace CompanyList
     {
         void openPerformanceIndexes();
@@ -224,11 +219,6 @@ namespace OpenLoco::Ui::Windows
     {
         void open(Vehicles::Car& car);
         Vehicles::VehicleBogie* getDragCarComponent();
-    }
-
-    namespace EditKeyboardShortcut
-    {
-        Window* open(Input::Shortcut shortcutId);
     }
 
     namespace EditorStepController
@@ -297,11 +287,6 @@ namespace OpenLoco::Ui::Windows
         void close(Ui::Window* window);
     }
 
-    namespace ObjectLoadError
-    {
-        Window* open(const std::vector<ObjectHeader>& list);
-    }
-
     namespace ObjectSelectionWindow
     {
         Window& openInTab(ObjectType objectType);
@@ -333,11 +318,6 @@ namespace OpenLoco::Ui::Windows
     namespace PromptOkCancel
     {
         bool open(StringId captionId, StringId descriptionId, FormatArguments& descriptionArgs, StringId okButtonStringId);
-    }
-
-    namespace PromptSaveWindow
-    {
-        Window* open(LoadOrQuitMode savePromptType);
     }
 
     namespace Station
