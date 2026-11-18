@@ -16,7 +16,7 @@ namespace OpenLoco::Gui
     // 0x00438A6C
     void init()
     {
-        Windows::Main::open();
+        WindowManager::open(WindowType::main);
 
         Windows::Terraform::setAdjustLandToolSize(1);
         Windows::Terraform::setAdjustWaterToolSize(1);
@@ -42,6 +42,9 @@ namespace OpenLoco::Gui
                 WindowManager::open(WindowType::tutorial);
             }
         }
+
+        // Dispatches all current queued open requests.
+        WindowManager::tick();
 
         resize();
     }

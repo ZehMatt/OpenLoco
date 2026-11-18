@@ -28,22 +28,6 @@ namespace OpenLoco::Ui::Windows::Main
 
     static const WindowEventList& getEvents();
 
-    // 0x00438A6C, 0x0043CB9F
-    void open()
-    {
-        const int32_t uiWidth = Ui::width();
-        const int32_t uiHeight = Ui::height();
-
-        auto window = WindowManager::createWindow(
-            WindowType::main,
-            { 0, 0 },
-            { uiWidth, uiHeight },
-            Ui::WindowFlags::stickToBack,
-            getEvents());
-
-        window->callOnOpen();
-    }
-
     // 0x0043B2E4
     static void draw(Ui::Window& window, Gfx::DrawingContext& drawingCtx)
     {
@@ -157,6 +141,10 @@ namespace OpenLoco::Ui::Windows::Main
     {
         const int32_t uiWidth = Ui::width();
         const int32_t uiHeight = Ui::height();
+
+        self.x = 0;
+        self.y = 0;
+        self.setSizeFixed({ uiWidth, uiHeight });
 
         self.setWidgets(_widgets);
         self.widgets[widx::viewport].bottom = uiHeight;

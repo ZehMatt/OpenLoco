@@ -135,7 +135,7 @@ namespace OpenLoco::EditorController
     // 0x0043CB9F
     void showEditor()
     {
-        Windows::Main::open();
+        WindowManager::open(WindowType::main);
 
         Windows::Terraform::setAdjustLandToolSize(1);
         Windows::Terraform::setAdjustWaterToolSize(1);
@@ -148,6 +148,8 @@ namespace OpenLoco::EditorController
         WindowManager::open(WindowType::editorStepController, StepDirection::next);
 
         WindowManager::open(WindowType::editorStatusLine);
+
+        WindowManager::tick();
 
         Gui::resize();
     }

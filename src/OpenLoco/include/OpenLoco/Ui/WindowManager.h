@@ -256,7 +256,6 @@ namespace OpenLoco::Ui::Windows
 
     namespace Main
     {
-        void open();
         void showGridlines();
         void hideGridlines();
         void showDirectionArrows();
