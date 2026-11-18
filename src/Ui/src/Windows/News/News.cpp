@@ -14,6 +14,7 @@
 #include "Objects/CompetitorObject.h"
 #include "Objects/ObjectManager.h"
 #include "Objects/VehicleObject.h"
+#include "SceneManager.h"
 #include "Ui/Widget.h"
 #include "Ui/Widgets/NewsPanelWidget.h"
 #include "Ui/Widgets/PanelWidget.h"
@@ -774,10 +775,49 @@ namespace OpenLoco::Ui::Windows::NewsWindow
             }
         }
 
-        static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+        static void onOpen(Window& self, const std::any& params)
         {
+            const auto& [variant, isOld] = std::any_cast<const std::tuple<Variant, bool>&>(params);
+
+            if (variant == Variant::ticker)
+            {
+                self.eventHandlers = &Ticker::getEvents();
+                self.callOnOpen(params);
+                return;
+            }
+
+            const auto windowSize = variant == Variant::news2 ? News2::kWindowSize : News1::kWindowSize;
+
+            _nState.slideInHeight = 5;
+
+            int16_t y = Ui::height() - _nState.slideInHeight;
+
+            if (SceneManager::getGameSpeed() != GameSpeed::Normal || isOld)
+            {
+                y = Ui::height() - windowSize.height;
+                _nState.slideInHeight = windowSize.height;
+            }
+
+            int16_t x = (Ui::width() / 2) - (windowSize.width / 2);
+
+            self.x = x;
+            self.y = y;
+
             _nState.savedView[0].clear();
             _nState.savedView[1].clear();
+
+            if (variant == Variant::news2)
+            {
+                self.setWidgets(News2::getWidgets());
+                self.setSizeFixed(windowSize);
+                self.setColour(WindowColour::primary, Colour::grey);
+                self.flags |= WindowFlags::noBackground;
+            }
+            else
+            {
+                self.setWidgets(News1::getWidgets());
+                self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
+            }
 
             initViewports(self);
         }

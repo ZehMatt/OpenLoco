@@ -14,34 +14,6 @@ namespace OpenLoco::Ui::Windows::NewsWindow
 {
     NewsState _nState{};
 
-    static void createNewsWindow(Ui::Size kWindowSize, std::span<const Widget> widgets, AdvancedColour colour, bool isOld, WindowFlags flags)
-    {
-        _nState.slideInHeight = 5;
-
-        int16_t y = Ui::height() - _nState.slideInHeight;
-
-        if (SceneManager::getGameSpeed() != GameSpeed::Normal || isOld)
-        {
-            y = Ui::height() - kWindowSize.height;
-            _nState.slideInHeight = kWindowSize.height;
-        }
-
-        int16_t x = (Ui::width() / 2) - (kWindowSize.width / 2);
-
-        auto window = WindowManager::createWindow(
-            WindowType::news,
-            { x, y },
-            kWindowSize,
-            flags,
-            Common::getEvents());
-
-        window->setWidgets(widgets);
-        window->initScrollWidgets();
-        window->setColour(WindowColour::primary, colour);
-
-        window->callOnOpen();
-    }
-
     // 0x00428F8B
     void open(MessageId messageIndex)
     {
@@ -92,16 +64,8 @@ namespace OpenLoco::Ui::Windows::NewsWindow
             if (newsSettings == Config::NewsType::ticker)
             {
                 _nState.numCharsToDisplay = 0;
-                WindowFlags flags = WindowFlags::stickToFront | WindowFlags::viewportNoScrolling | WindowFlags::transparent | WindowFlags::ignoreInFindAt;
 
-                auto window = WindowManager::createWindow(
-                    WindowType::news,
-                    { Ui::width() - 138, Ui::height() - 25 },
-                    Ticker::kWindowSize,
-                    flags,
-                    Ticker::getEvents());
-
-                window->callOnOpen();
+                WindowManager::open(WindowType::news, Variant::ticker, false);
 
                 return;
             }
@@ -129,16 +93,11 @@ namespace OpenLoco::Ui::Windows::NewsWindow
 
         if (mtd.hasFlag(MessageTypeFlags::isGeneralNews))
         {
-            WindowFlags flags = WindowFlags::stickToFront | WindowFlags::viewportNoScrolling | WindowFlags::transparent | WindowFlags::noBackground;
-
-            createNewsWindow(News2::kWindowSize, News2::getWidgets(), Colour::grey, isOld, flags);
+            WindowManager::open(WindowType::news, Variant::news2, isOld);
         }
         else
         {
-            WindowFlags flags = WindowFlags::stickToFront | WindowFlags::viewportNoScrolling | WindowFlags::transparent;
-            constexpr auto colour = AdvancedColour(Colour::mutedDarkRed).translucent();
-
-            createNewsWindow(News1::kWindowSize, News1::getWidgets(), colour, isOld, flags);
+            WindowManager::open(WindowType::news, Variant::news1, isOld);
         }
     }
 

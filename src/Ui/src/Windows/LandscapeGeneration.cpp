@@ -511,7 +511,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
 
                 case Widx::kChangeHeightmapBtn:
                     EditorController::goToPreviousStep();
-                    ObjectSelectionWindow::openInTab(ObjectType::hillShapes);
+                    WindowManager::open(WindowType::objectSelection, ObjectType::hillShapes);
                     break;
 
                 case Widx::kBrowseHeightmapFile:

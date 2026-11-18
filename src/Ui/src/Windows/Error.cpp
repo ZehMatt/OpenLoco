@@ -98,43 +98,37 @@ namespace OpenLoco::Ui::Windows::Error
         return ptr;
     }
 
-    static void createErrorWindow(StringId title, StringId message, bool suppressErrorSound)
+    static void createErrorWindow(StringId title, StringId message, CompanyId competitorId, bool suppressErrorSound)
     {
-        WindowManager::close(WindowType::error);
+        WindowManager::postMessage(WindowMessage::close, WindowType::error);
 
-        char* buffer = _errorText;
+        std::array<char, std::size(_errorText)> text{};
+        char* buffer = text.data();
 
         auto args = FormatArguments::common();
 
         buffer = formatErrorString(title, message, args, buffer);
 
-        if (buffer != &_errorText[0])
+        if (buffer != text.data())
         {
             // How wide is the error string?
-            uint16_t strWidth = Gfx::TextRenderer::getStringWidthNewLined(Gfx::Font::medium_bold, &_errorText[0]);
+            uint16_t strWidth = Gfx::TextRenderer::getStringWidthNewLined(Gfx::Font::medium_bold, text.data());
             strWidth = std::clamp<uint16_t>(strWidth, kMinWidth, kMaxWidth);
 
             // How many linebreaks?
-            {
-                uint16_t breakLineCount = 0;
-                std::tie(strWidth, breakLineCount) = Gfx::TextRenderer::wrapString(Gfx::Font::medium_bold, &_errorText[0], strWidth + kPadding);
-                _linebreakCount = breakLineCount;
-            }
+            uint16_t linebreakCount = 0;
+            std::tie(strWidth, linebreakCount) = Gfx::TextRenderer::wrapString(Gfx::Font::medium_bold, text.data(), strWidth + kPadding);
 
             // Calculate window dimensions
             uint16_t width = strWidth + 2 * kPadding;
-            uint16_t height = (_linebreakCount + 1) * 10 + 2 * kPadding;
+            uint16_t height = (linebreakCount + 1) * 10 + 2 * kPadding;
 
             // Add extra spacing for competitor image
-            if (_errorCompetitorId != CompanyId::null)
+            if (competitorId != CompanyId::null)
             {
                 width += kCompetitorSize + 22;
                 height += kCompetitorSize - 22;
             }
-
-            // Calculate frame size
-            uint16_t frameWidth = width - 1;
-            uint16_t frameHeight = height - 1;
 
             // Position error message around the cursor
             auto mousePos = Input::getMouseLocation();
@@ -142,44 +136,25 @@ namespace OpenLoco::Ui::Windows::Error
             windowPosition.x = std::clamp<int32_t>(windowPosition.x, 0, Ui::width() - width - 40);
             windowPosition.y = std::clamp<int32_t>(windowPosition.y, 22, Ui::height() - height - 40);
 
-            auto error = WindowManager::createWindow(
-                WindowType::error,
-                windowPosition,
-                { width, height },
-                WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::ignoreInFindAt,
-                Common::getEvents());
-
-            error->callOnOpen();
-
-            error->widgets[Error::widx::frame].right = frameWidth;
-            error->widgets[Error::widx::frame].bottom = frameHeight;
-
-            if (!suppressErrorSound)
-            {
-                int32_t pan = (error->width / 2) + error->x;
-                Audio::playSound(Audio::SoundId::error, Audio::ChannelId::ui, pan);
-            }
+            WindowManager::open(WindowType::error, text, linebreakCount, competitorId, windowPosition, Ui::Size(width, height), suppressErrorSound);
         }
     }
 
     // 0x00431A8A
     void open(StringId title, StringId message)
     {
-        _errorCompetitorId = CompanyId::null;
-        createErrorWindow(title, message, false);
+        createErrorWindow(title, message, CompanyId::null, false);
     }
 
     void openQuiet(StringId title, StringId message)
     {
-        _errorCompetitorId = CompanyId::null;
-        createErrorWindow(title, message, true);
+        createErrorWindow(title, message, CompanyId::null, true);
     }
 
     // 0x00431908
     void openWithCompetitor(StringId title, StringId message, CompanyId competitorId)
     {
-        _errorCompetitorId = competitorId;
-        createErrorWindow(title, message, false);
+        createErrorWindow(title, message, competitorId, false);
     }
 
     namespace Common
@@ -233,8 +208,18 @@ namespace OpenLoco::Ui::Windows::Error
             }
         }
 
-        static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+        static void onOpen(Window& self, const std::any& params)
         {
+            const auto& [text, linebreakCount, competitorId, position, size, suppressErrorSound] = std::any_cast<const std::tuple<std::array<char, std::size(_errorText)>, uint16_t, CompanyId, Ui::Point, Ui::Size, bool>&>(params);
+
+            std::copy(text.begin(), text.end(), std::begin(_errorText));
+            _linebreakCount = linebreakCount;
+            _errorCompetitorId = competitorId;
+
+            self.x = position.x;
+            self.y = position.y;
+            self.setSizeFixed(size);
+
             if (_errorCompetitorId != CompanyId::null)
             {
                 self.setWidgets(ErrorCompetitor::widgets);
@@ -244,10 +229,20 @@ namespace OpenLoco::Ui::Windows::Error
                 self.setWidgets(Error::widgets);
             }
 
+            // Calculate frame size
+            self.widgets[Error::widx::frame].right = size.width - 1;
+            self.widgets[Error::widx::frame].bottom = size.height - 1;
+
             self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
             self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedDarkRed).translucent());
 
             self.var_846 = 0;
+
+            if (!suppressErrorSound)
+            {
+                int32_t pan = (self.width / 2) + self.x;
+                Audio::playSound(Audio::SoundId::error, Audio::ChannelId::ui, pan);
+            }
         }
 
         static constexpr WindowEventList kEvents = {

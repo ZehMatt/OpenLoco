@@ -16,6 +16,13 @@ namespace OpenLoco::Ui::Windows::NewsWindow
         uint16_t numCharsToDisplay;
     };
 
+    enum class Variant : uint8_t
+    {
+        news1,
+        news2,
+        ticker,
+    };
+
     enum class SubjectType : int8_t
     {
         companyFace = -2,

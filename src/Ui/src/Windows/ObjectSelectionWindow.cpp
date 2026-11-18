@@ -540,7 +540,7 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
     static void switchTabByObjectType(Window& self, ObjectType objectType);
 
     // 0x00472A20
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    static void onOpen(Window& self, const std::any& params)
     {
         self.x = (Ui::width() / 2) - (kWindowSizeMin.width / 2);
         self.y = std::max(28, (Ui::height() / 2) - (kWindowSizeMin.height / 2));
@@ -549,7 +549,6 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
 
         self.setWidgets(widgets);
         self.setSizeBounds(kWindowSizeMin, kWindowSizeMax);
-        self.initScrollWidgets();
         self.frameNo = 0;
         self.rowHover = -1;
         self.filterLevel = enumValue(SceneManager::isEditorMode() ? FilterLevel::beginner : FilterLevel::advanced);
@@ -584,35 +583,13 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
             WindowManager::setCurrentModalType(WindowType::objectSelection);
             SceneManager::setPauseFlag(PauseFlags::objectSelection);
         }
-    }
 
-    static Ui::Window* internalOpen(std::optional<ObjectType> optionalObjectType)
-    {
-        auto window = WindowManager::bringToFront(WindowType::objectSelection);
-        if (window != nullptr)
+        if (const auto* args = std::any_cast<std::tuple<ObjectType>>(&params))
         {
-            return window;
+            self.filterLevel = enumValue(FilterLevel::advanced);
+            assignTabPositions(self);
+            switchTabByObjectType(self, std::get<0>(*args));
         }
-
-        window = WindowManager::createWindowCentred(WindowType::objectSelection, kWindowSizeMin, WindowFlags::resizable, getEvents());
-        window->callOnOpen();
-
-        if (optionalObjectType.has_value())
-        {
-            ObjectType objectType = optionalObjectType.value();
-
-            window->filterLevel = enumValue(FilterLevel::advanced);
-            assignTabPositions(*window);
-            switchTabByObjectType(*window, objectType);
-        }
-
-        return window;
-    }
-
-    Window& openInTab(ObjectType objectType)
-    {
-        auto& window = *internalOpen(objectType);
-        return window;
     }
 
     static void onResize(Window& self)

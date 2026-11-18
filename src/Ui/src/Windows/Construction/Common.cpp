@@ -42,47 +42,19 @@ namespace OpenLoco::Ui::Windows::Construction
     static ConstructionState _constructionState;       // 0x01135F3E
     static GhostVisibilityFlags _ghostVisibilityFlags; // 0x00522096
 
-    static Window* nonTrackWindow()
+    static void nonTrackWindow()
     {
-        auto window = WindowManager::find(WindowType::construction);
-
-        if (window != nullptr)
-        {
-            Common::setDisabledWidgets(*window);
-        }
-
-        window = WindowManager::find(WindowType::construction);
-
-        if (window != nullptr)
-        {
-            window->callOnMouseUp(Common::widx::tab_station, window->widgets[Common::widx::tab_station].id);
-        }
-        return window;
+        WindowManager::clickWidget(WindowType::construction, 0, Common::Widx::kTabStation);
     }
 
-    static Window* trackWindow()
+    static void trackWindow()
     {
-        auto window = WindowManager::find(WindowType::construction);
-
-        if (window != nullptr)
-        {
-            Common::setDisabledWidgets(*window);
-        }
-        Construction::activateSelectedConstructionWidgets();
-
-        window = WindowManager::find(WindowType::construction);
-
-        if (window != nullptr)
-        {
-            window->callOnMouseUp(Construction::widx::rotate_90, window->widgets[Construction::widx::rotate_90].id);
-        }
-
-        return window;
+        WindowManager::clickWidget(WindowType::construction, 0, Construction::Widx::kRotate90);
     }
 
-    static Window* createTrackConstructionWindow()
+    static void createTrackConstructionWindow()
     {
-        Common::createConstructionWindow();
+        Common::createConstructionWindow(true);
 
         auto& cState = getConstructionState();
 
@@ -138,12 +110,12 @@ namespace OpenLoco::Ui::Windows::Construction
         cState.signalPlacementStepSize = Signal::kDefaultSignalPlacementStepSize;
         cState.repeatedSignalMode = false;
 
-        return trackWindow();
+        trackWindow();
     }
 
-    static Window* createRoadConstructionWindow()
+    static void createRoadConstructionWindow()
     {
-        Common::createConstructionWindow();
+        Common::createConstructionWindow(true);
 
         auto& cState = getConstructionState();
         cState.lastSelectedSignal = 0xFF;
@@ -185,12 +157,12 @@ namespace OpenLoco::Ui::Windows::Construction
         cState.lastSelectedMods = lastMod;
         cState.byte_113603A = 0;
 
-        return trackWindow();
+        trackWindow();
     }
 
-    static Window* createDockConstructionWindow()
+    static void createDockConstructionWindow()
     {
-        Common::createConstructionWindow();
+        Common::createConstructionWindow(false);
 
         auto& cState = getConstructionState();
         cState.lastSelectedSignal = 0xFF;
@@ -215,12 +187,12 @@ namespace OpenLoco::Ui::Windows::Construction
             cState.lastSelectedStationType = getGameState().lastShipPort;
         }
 
-        return nonTrackWindow();
+        nonTrackWindow();
     }
 
-    static Window* createAirportConstructionWindow()
+    static void createAirportConstructionWindow()
     {
-        Common::createConstructionWindow();
+        Common::createConstructionWindow(false);
 
         auto& cState = getConstructionState();
         cState.lastSelectedSignal = 0xFF;
@@ -243,11 +215,11 @@ namespace OpenLoco::Ui::Windows::Construction
             cState.lastSelectedStationType = getGameState().lastAirport;
         }
 
-        return nonTrackWindow();
+        nonTrackWindow();
     }
 
     // 0x004A0EAD
-    Window* openAtTrack(const Window& main, TrackElement* track, const Pos2 pos)
+    void openAtTrack(const Window& main, TrackElement* track, const Pos2 pos)
     {
         auto* viewport = main.viewports[0];
 
@@ -255,12 +227,12 @@ namespace OpenLoco::Ui::Windows::Construction
         auto* copyElement = track;
         if (copyElement == nullptr)
         {
-            return nullptr;
+            return;
         }
 
         if (copyElement->owner() != CompanyManager::getControllingId())
         {
-            return nullptr;
+            return;
         }
 
         removeConstructionGhosts();
@@ -268,7 +240,7 @@ namespace OpenLoco::Ui::Windows::Construction
         if (wnd == nullptr)
         {
             WindowManager::closeConstructionWindows();
-            Common::createConstructionWindow();
+            Common::createConstructionWindow(true);
         }
         else
         {
@@ -350,12 +322,10 @@ namespace OpenLoco::Ui::Windows::Construction
             Common::setDisabledWidgets(*window);
         }
         Construction::activateSelectedConstructionWidgets();
-
-        return window;
     }
 
     // 0x004A147F
-    Window* openAtRoad(const Window& main, RoadElement* road, const Pos2 pos)
+    void openAtRoad(const Window& main, RoadElement* road, const Pos2 pos)
     {
         auto* viewport = main.viewports[0];
 
@@ -363,7 +333,7 @@ namespace OpenLoco::Ui::Windows::Construction
         auto* copyElement = road;
         if (copyElement == nullptr)
         {
-            return nullptr;
+            return;
         }
 
         removeConstructionGhosts();
@@ -371,7 +341,7 @@ namespace OpenLoco::Ui::Windows::Construction
         if (wnd == nullptr)
         {
             WindowManager::closeConstructionWindows();
-            Common::createConstructionWindow();
+            Common::createConstructionWindow(true);
         }
         else
         {
@@ -448,12 +418,10 @@ namespace OpenLoco::Ui::Windows::Construction
             Common::setDisabledWidgets(*window);
         }
         Construction::activateSelectedConstructionWidgets();
-
-        return window;
     }
 
     // 0x004A3B0D
-    Window* openWithFlags(const uint32_t flags)
+    void openWithFlags(const uint32_t flags)
     {
         auto& cState = getConstructionState();
 
@@ -489,7 +457,7 @@ namespace OpenLoco::Ui::Windows::Construction
                             cState.lastSelectedTrackPiece = 0;
                             cState.lastSelectedTrackGradient = 0;
 
-                            return window;
+                            return;
                         }
                     }
                 }
@@ -523,21 +491,24 @@ namespace OpenLoco::Ui::Windows::Construction
 
         if (flags & (1 << 31))
         {
-            return createAirportConstructionWindow();
+            createAirportConstructionWindow();
+            return;
         }
         else if (flags & (1 << 30))
         {
-            return createDockConstructionWindow();
+            createDockConstructionWindow();
+            return;
         }
 
         Common::setTrackOptions(flags);
 
         if (flags & (1 << 7))
         {
-            return createRoadConstructionWindow();
+            createRoadConstructionWindow();
+            return;
         }
 
-        return createTrackConstructionWindow();
+        createTrackConstructionWindow();
     }
 
     // 0x004A6E2B
@@ -1325,15 +1296,16 @@ namespace OpenLoco::Ui::Windows::Construction
         }
 
         // 0x004A0963
-        void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+        void onOpen(Window& self, const std::any& params)
         {
+            const auto& [activateWidgets] = std::any_cast<const std::tuple<bool>&>(params);
+
             self.setWidgets(Construction::getWidgets());
             self.currentTab = 0;
             self.activatedWidgets = 0;
 
             setDisabledWidgets(self);
 
-            self.initScrollWidgets();
             self.owner = CompanyManager::getControllingId();
 
             auto skin = ObjectManager::get<InterfaceSkinObject>();
@@ -1342,17 +1314,16 @@ namespace OpenLoco::Ui::Windows::Construction
             WindowManager::moveOtherWindowsDown(self);
             Windows::Main::showDirectionArrows();
             Windows::Main::showGridlines();
+
+            if (activateWidgets)
+            {
+                Construction::activateSelectedConstructionWidgets();
+            }
         }
 
-        void createConstructionWindow()
+        void createConstructionWindow(bool activateWidgets)
         {
-            auto window = WindowManager::createWindow(
-                WindowType::construction,
-                Construction::kWindowSize,
-                WindowFlags::lighterFrame | WindowFlags::noAutoClose,
-                Construction::getEvents());
-
-            window->callOnOpen();
+            WindowManager::open(WindowType::construction, activateWidgets);
         }
 
         // 0x004A3A50

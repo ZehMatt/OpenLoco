@@ -241,8 +241,12 @@ namespace OpenLoco::Ui::Windows::NewsWindow::Ticker
 
     static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
+        self.x = Ui::width() - 138;
+        self.y = Ui::height() - 25;
+        self.flags |= WindowFlags::ignoreInFindAt;
+
         self.setWidgets(getWidgets());
-        self.initScrollWidgets();
+        self.setSizeFixed(kWindowSize);
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::primary, AdvancedColour(skin->windowColour).translucent());
