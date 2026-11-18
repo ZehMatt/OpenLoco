@@ -45,20 +45,14 @@ namespace OpenLoco::Ui::Windows::ProgressBar
     static const WindowEventList& getEvents();
 
     // 0x004CF6E2
-    Window* open(std::string_view captionString)
+    void open(std::string_view captionString)
     {
         _captionString = captionString;
         SceneManager::addSceneFlags(SceneManager::Flags::progressBarActive);
         _progressBarValue = 0xFF;
 
-        auto window = WindowManager::createWindowCentred(
-            WindowType::progressBar,
-            kWindowSize,
-            WindowFlags::lighterFrame | WindowFlags::stickToFront,
-            getEvents());
-
-        window->callOnOpen();
-        return window;
+        WindowManager::open(WindowType::progressBar);
+        WindowManager::tick();
     }
 
     // 0x004CF74E
@@ -144,7 +138,6 @@ namespace OpenLoco::Ui::Windows::ProgressBar
     static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
         self.setWidgets(widgets);
-        self.initScrollWidgets();
         self.setColour(WindowColour::primary, Colour::black);
         self.setColour(WindowColour::secondary, Colour::black);
 

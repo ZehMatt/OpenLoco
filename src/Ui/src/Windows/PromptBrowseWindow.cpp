@@ -158,49 +158,25 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         auto directory = getDirectory(path);
         changeDirectory(directory.make_preferred());
 
-        auto window = WindowManager::createWindowCentred(
-            WindowType::fileBrowserPrompt,
-            kWindowSize,
-            Ui::WindowFlags::stickToFront | Ui::WindowFlags::resizable | Ui::WindowFlags::playSoundOnOpen,
-            getEvents());
+        WindowManager::open(WindowType::fileBrowserPrompt, titleId, Localisation::convertUnicodeToLoco(getBasename(path)));
 
-        if (window != nullptr)
-        {
-            window->callOnOpen();
-            window->widgets[widx::caption].text = titleId;
+        WindowManager::setCurrentModalType(WindowType::fileBrowserPrompt);
+        Audio::stopVehicleNoise();
+        Audio::stopAmbientNoise();
+        const bool success = promptTickLoop(
+            []() {
+                Input::handleKeyboard();
+                WindowManager::dispatchTickAll();
+                Input::processKeyboardInput();
+                Input::processMouseWheel();
+                WindowManager::tick();
+                Ui::minimalHandleInput();
+                Gfx::renderAndUpdate();
+                return WindowManager::find(WindowType::fileBrowserPrompt) != nullptr;
+            });
+        WindowManager::setCurrentModalType(WindowType::undefined);
 
-            // Initialise and focus the filename textbox as needed
-            if (type == browse_type::save)
-            {
-                auto baseNameUtf8 = getBasename(path);
-                auto baseNameLoco = Localisation::convertUnicodeToLoco(baseNameUtf8);
-                inputSession = Ui::TextInput::InputSession(baseNameLoco, 200);
-
-                auto& widget = window->widgets[widx::text_filename];
-                inputSession.calculateTextOffset(widget.width());
-
-                Input::setFocus(window->type, window->identity, widx::text_filename);
-            }
-
-            WindowManager::setCurrentModalType(WindowType::fileBrowserPrompt);
-            Audio::stopVehicleNoise();
-            Audio::stopAmbientNoise();
-            const bool success = promptTickLoop(
-                []() {
-                    Input::handleKeyboard();
-                    WindowManager::dispatchTickAll();
-                    Input::processKeyboardInput();
-                    Input::processMouseWheel();
-                    WindowManager::tick();
-                    Ui::minimalHandleInput();
-                    Gfx::renderAndUpdate();
-                    return WindowManager::find(WindowType::fileBrowserPrompt) != nullptr;
-                });
-            WindowManager::setCurrentModalType(WindowType::undefined);
-
-            return success ? _targetPath : std::nullopt;
-        }
-        return std::nullopt;
+        return success ? _targetPath : std::nullopt;
     }
 
     // 0x00447174
@@ -1058,17 +1034,32 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         }
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [titleId, baseNameLoco] = std::any_cast<const std::tuple<StringId, std::string>&>(params);
+
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
+
         self.setWidgets(widgets);
-        self.callOnResize();
-        self.initScrollWidgets();
+        self.widgets[widx::caption].text = titleId;
 
         self.rowHeight = 11;
         self.var_85A = -1;
 
         self.setColour(WindowColour::primary, Colour::black);
         self.setColour(WindowColour::secondary, Colour::mutedSeaGreen);
+
+        // Initialise and focus the filename textbox as needed
+        if (_type == browse_type::save)
+        {
+            inputSession = Ui::TextInput::InputSession(baseNameLoco, 200);
+
+            auto& widget = self.widgets[widx::text_filename];
+            inputSession.calculateTextOffset(widget.width());
+
+            Input::setFocus(self.type, self.identity, widx::text_filename);
+        }
     }
 
     static constexpr WindowEventList kEvents = {

@@ -274,7 +274,7 @@ namespace OpenLoco::Ui::Windows
     {
         using CloseCallback = std::function<void()>;
 
-        Window& open(std::string_view text, CloseCallback cbClose);
+        void open(std::string_view text, CloseCallback cbClose);
         void setText(std::string_view text);
         void setText(std::string_view text, CloseCallback cbClose);
         void close();
@@ -300,7 +300,7 @@ namespace OpenLoco::Ui::Windows
 
     namespace ProgressBar
     {
-        Window* open(std::string_view captionString);
+        void open(std::string_view captionString);
         void setProgress(uint8_t value);
         void close();
     }

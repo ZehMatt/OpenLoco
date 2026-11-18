@@ -47,20 +47,12 @@ namespace OpenLoco::Ui::Windows::NetworkStatus
 
     static const WindowEventList& getEvents();
 
-    Window& open(std::string_view text, CloseCallback cbClose)
+    void open(std::string_view text, CloseCallback cbClose)
     {
         _text = text;
         _cbClose = std::move(cbClose);
 
-        auto window = WindowManager::createWindowCentred(
-            WindowType::networkStatus,
-            kWindowSize,
-            WindowFlags::lighterFrame | WindowFlags::stickToFront,
-            getEvents());
-
-        window->callOnOpen();
-
-        return *window;
+        WindowManager::open(WindowType::networkStatus);
     }
 
     void setText(std::string_view text)
@@ -78,7 +70,7 @@ namespace OpenLoco::Ui::Windows::NetworkStatus
 
     void close()
     {
-        WindowManager::close(WindowType::networkStatus);
+        WindowManager::postMessage(WindowMessage::close, WindowType::networkStatus);
         Gfx::invalidateScreen();
     }
 
@@ -120,8 +112,10 @@ namespace OpenLoco::Ui::Windows::NetworkStatus
 
     static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
+        self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
+
         self.setWidgets(widgets);
-        self.initScrollWidgets();
         self.setColour(WindowColour::primary, Colour::black);
         self.setColour(WindowColour::secondary, Colour::black);
     }

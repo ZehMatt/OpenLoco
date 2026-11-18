@@ -90,52 +90,14 @@ namespace OpenLoco::Ui::Windows::TextInput
         // Close any previous text input window
         cancel();
 
-        auto window = WindowManager::createWindowCentred(
-            WindowType::textInput,
-            { 330, 90 },
-            WindowFlags::stickToFront | WindowFlags::playSoundOnOpen,
-            getEvents());
-        window->callOnOpen();
-
         auto commonArgs = FormatArguments::common();
         std::memcpy(_formatArgs.data(), commonArgs.getBufferStart(), std::min(commonArgs.getCapacity(), _formatArgs.capacity()));
         char temp[200] = {};
         StringManager::formatString(temp, value, valueArgs);
 
         inputSession = Ui::TextInput::InputSession(temp, inputSize);
-        inputSession.calculateTextOffset(window->widgets[widx::input].width() - 2);
 
-        caller = *WindowManager::find(_callingWindowType, _callingWindowIdentity);
-
-        window->setColour(WindowColour::primary, caller.getColour(WindowColour::primary));
-        window->setColour(WindowColour::secondary, caller.getColour(WindowColour::secondary));
-        window->owner = caller.owner;
-
-        if (caller.type == WindowType::titleMenu)
-        {
-            const InterfaceSkinObject* interface = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::primary, interface->windowTitlebarColour);
-            window->setColour(WindowColour::secondary, interface->windowColour);
-            window->owner = CompanyId::null;
-        }
-
-        if (caller.type == WindowType::timePanel)
-        {
-            const InterfaceSkinObject* interface = ObjectManager::get<InterfaceSkinObject>();
-            window->setColour(WindowColour::secondary, interface->windowPlayerColor);
-            window->owner = CompanyManager::getControllingId();
-        }
-
-        // TODO: Get the correct type and provide getter/setter.
-        window->widgets[widx::title].styleData = enumValue(Widgets::Caption::Style::whiteText);
-        if (window->owner != CompanyId::null)
-        {
-            window->flags |= WindowFlags::lighterFrame;
-            window->widgets[widx::title].styleData = enumValue(Widgets::Caption::Style::colourText);
-        }
-
-        // Focus the textbox element
-        Input::setFocus(window->type, window->identity, widx::input);
+        WindowManager::open(WindowType::textInput);
     }
 
     /**
@@ -317,8 +279,46 @@ namespace OpenLoco::Ui::Windows::TextInput
 
     static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
     {
+        self.x = (Ui::width() / 2) - (self.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (self.height / 2));
+
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
+
+        inputSession.calculateTextOffset(self.widgets[widx::input].width() - 2);
+
+        const auto* caller = WindowManager::find(_callingWindowType, _callingWindowIdentity);
+        if (caller != nullptr)
+        {
+            self.setColour(WindowColour::primary, caller->getColour(WindowColour::primary));
+            self.setColour(WindowColour::secondary, caller->getColour(WindowColour::secondary));
+            self.owner = caller->owner;
+        }
+
+        if (_callingWindowType == WindowType::titleMenu)
+        {
+            const InterfaceSkinObject* interface = ObjectManager::get<InterfaceSkinObject>();
+            self.setColour(WindowColour::primary, interface->windowTitlebarColour);
+            self.setColour(WindowColour::secondary, interface->windowColour);
+            self.owner = CompanyId::null;
+        }
+
+        if (_callingWindowType == WindowType::timePanel)
+        {
+            const InterfaceSkinObject* interface = ObjectManager::get<InterfaceSkinObject>();
+            self.setColour(WindowColour::secondary, interface->windowPlayerColor);
+            self.owner = CompanyManager::getControllingId();
+        }
+
+        // TODO: Get the correct type and provide getter/setter.
+        self.widgets[widx::title].styleData = enumValue(Widgets::Caption::Style::whiteText);
+        if (self.owner != CompanyId::null)
+        {
+            self.flags |= WindowFlags::lighterFrame;
+            self.widgets[widx::title].styleData = enumValue(Widgets::Caption::Style::colourText);
+        }
+
+        // Focus the textbox element
+        Input::setFocus(self.type, self.identity, widx::input);
     }
 
     static constexpr WindowEventList kEvents = {

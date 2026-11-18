@@ -56,23 +56,11 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
     // eax: {return}
     bool open(StringId captionId, StringId descriptionId, FormatArguments& descriptionArgs, StringId okButtonStringId)
     {
-        auto window = WindowManager::createWindowCentred(
-            WindowType::confirmationPrompt,
-            { 280, 92 },
-            Ui::WindowFlags::playSoundOnOpen | Ui::WindowFlags::stickToFront,
-            getEvents());
-
-        if (window == nullptr)
-        {
-            return false;
-        }
-
-        window->callOnOpen();
-        window->widgets[widx::caption].text = captionId;
-        window->widgets[widx::okButton].text = okButtonStringId;
-
         // Prepare description buffer for drawing
         StringManager::formatString(_descriptionBuffer, descriptionId, descriptionArgs);
+
+        _result = false;
+        WindowManager::open(WindowType::confirmationPrompt, captionId, okButtonStringId);
 
         auto originalModal = WindowManager::getCurrentModalType();
         WindowManager::setCurrentModalType(WindowType::confirmationPrompt);
@@ -151,15 +139,19 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
         tr.drawStringCentredWrapped(origin, self.width, Colour::black, StringIds::wcolour2_stringid, args);
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [captionId, okButtonStringId] = std::any_cast<const std::tuple<StringId, StringId>&>(params);
+
+        self.x = (Ui::width() / 2) - (self.width / 2);
+        self.y = std::max(28, (Ui::height() / 2) - (self.height / 2));
+
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
+        self.widgets[widx::caption].text = captionId;
+        self.widgets[widx::okButton].text = okButtonStringId;
         self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedDarkRed).translucent());
         self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedDarkRed).translucent());
         self.flags |= Ui::WindowFlags::transparent;
-
-        _result = false;
     }
 
     static constexpr WindowEventList kEvents = {
