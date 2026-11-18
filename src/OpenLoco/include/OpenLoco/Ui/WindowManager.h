@@ -88,10 +88,6 @@ namespace OpenLoco::Ui::WindowManager
     void close(WindowType type);
     void close(WindowType type, WindowIdentity id);
     void close(Window* window);
-    Window* createWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
-    Window* createWindow(WindowType type, Ui::Point origin, Ui::Size size, WindowFlags flags, const WindowEventList& events);
-    Window* createWindowCentred(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
-    Window* createWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     void registerWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
     void postMessage(WindowMessage message, WindowType type, WindowIdentity number = 0, std::any params = {});
 

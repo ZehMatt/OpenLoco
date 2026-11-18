@@ -71,6 +71,9 @@ namespace OpenLoco::Ui::WindowManager
     static std::array<WindowTypeRegistration, kNumWindowTypes> _windowTypes;
     static std::vector<QueuedWindowMessage> _messageQueue;
 
+    static Window* createWindow(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events);
+    static Window* createWindow(WindowType type, Ui::Point origin, Ui::Size size, WindowFlags flags, const WindowEventList& events);
+
     static void viewportRedrawAfterShift(Window* window, Viewport* viewport, const Ui::Rect& area, int32_t x, int32_t y);
 
     void init()
@@ -658,7 +661,7 @@ namespace OpenLoco::Ui::WindowManager
      * @param events @<edx>
      * @return
      */
-    Window* createWindow(
+    static Window* createWindow(
         WindowType type,
         Ui::Size size,
         Ui::WindowFlags flags,
@@ -820,7 +823,7 @@ namespace OpenLoco::Ui::WindowManager
      * @param events @<edx>
      * @return
      */
-    Window* createWindow(
+    static Window* createWindow(
         WindowType type,
         Ui::Point origin,
         Ui::Size size,
@@ -901,13 +904,6 @@ namespace OpenLoco::Ui::WindowManager
         newWindow->invalidate();
 
         return newWindow;
-    }
-
-    Window* createWindowCentred(WindowType type, Ui::Size size, WindowFlags flags, const WindowEventList& events)
-    {
-        auto x = (Ui::width() / 2) - (size.width / 2);
-        auto y = std::max(28, (Ui::height() / 2) - (size.height / 2));
-        return createWindow(type, { x, y }, size, flags, events);
     }
 
     // 0x004C5FC8
