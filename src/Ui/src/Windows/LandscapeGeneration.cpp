@@ -107,6 +107,19 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
         static void switchTab(Window& window, WidgetIndex_t widgetIndex);
         static void switchTabWidgets(Window& window);
 
+        static void resetLandscape(ResetLandscapeMode promptType)
+        {
+            // Reset the landscape
+            if (promptType == ResetLandscapeMode::generate_now)
+            {
+                Scenario::generateLandscape();
+            }
+            else
+            {
+                Scenario::eraseLandscape();
+            }
+        }
+
         static void confirmResetLandscape(ResetLandscapeMode promptType)
         {
             if (Scenario::getOptions().madeAnyChanges)
@@ -124,20 +137,18 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
                     titleId = StringIds::title_random_landscape_option;
                     args.push(StringIds::prompt_confirm_random_landscape);
                 }
-                if (!Windows::PromptOkCancel::open(titleId, StringIds::stringid, args, StringIds::label_ok))
-                {
-                    return;
-                }
+                WindowManager::open(WindowType::confirmationPrompt, WindowType::landscapeGeneration, WindowIdentity{ 0 }, titleId, StringIds::stringid, FormatArgumentsBuffer(args), StringIds::label_ok, std::any(promptType));
+                return;
             }
 
-            // Reset the landscape
-            if (promptType == ResetLandscapeMode::generate_now)
+            resetLandscape(promptType);
+        }
+
+        static void onConfirm([[maybe_unused]] Window& self, const std::any& params)
+        {
+            if (const auto* promptType = std::any_cast<ResetLandscapeMode>(&params))
             {
-                Scenario::generateLandscape();
-            }
-            else
-            {
-                Scenario::eraseLandscape();
+                resetLandscape(*promptType);
             }
         }
 
@@ -537,6 +548,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
             .prepareDraw = prepareDraw,
             .draw = Common::draw,
             .onOpen = onOpen,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -941,6 +953,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
             .prepareDraw = prepareDraw,
             .draw = Common::draw,
             .drawScroll = drawScroll,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -1182,6 +1195,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
             .onTick = Common::tick,
             .prepareDraw = prepareDraw,
             .draw = Common::draw,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -1462,6 +1476,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
             .onTick = Common::tick,
             .prepareDraw = prepareDraw,
             .draw = Common::draw,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -1590,6 +1605,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
             .onTick = Common::tick,
             .prepareDraw = prepareDraw,
             .draw = Common::draw,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -1701,6 +1717,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
             .onTick = Common::tick,
             .prepareDraw = prepareDraw,
             .draw = Common::draw,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()

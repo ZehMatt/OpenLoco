@@ -183,26 +183,44 @@ namespace OpenLoco::Ui::Windows::Vehicle
             return false;
         }
 
-        static bool confirmComponentChange(const EntityId id, const OpenLoco::StringId windowTitle, const OpenLoco::StringId windowMessage, const OpenLoco::StringId windowConfirm, const bool checkKeepCargoCheat = true)
+        template<typename TArgs>
+        static void changeComponent(const Window& caller, const bool needsConfirm, const OpenLoco::StringId windowTitle, const OpenLoco::StringId windowMessage, const OpenLoco::StringId windowConfirm, const OpenLoco::StringId errorTitle, const TArgs& args)
         {
-            if (!needsComponentChangeConfirm(id, checkKeepCargoCheat))
+            if (needsConfirm)
             {
-                return true;
+                WindowManager::open(WindowType::confirmationPrompt, caller.type, caller.identity, windowTitle, windowMessage, FormatArgumentsBuffer{}, windowConfirm, std::any(std::make_tuple(errorTitle, args)));
+                return;
             }
 
-            auto format = FormatArguments{};
-            return Windows::PromptOkCancel::open(windowTitle, windowMessage, format, windowConfirm);
+            GameCommands::setErrorTitle(errorTitle);
+            GameCommands::doCommand(args, GameCommands::Flags::apply);
         }
 
-        static bool confirmComponentChange(const EntityId srcId, const EntityId destId, const OpenLoco::StringId windowTitle, const OpenLoco::StringId windowMessage, const OpenLoco::StringId windowConfirm, const bool checkKeepCargoCheat = true)
+        template<typename TArgs>
+        static bool applyConfirmedComponentChange(const std::any& params)
         {
-            if (!needsComponentChangeConfirm(srcId, checkKeepCargoCheat) && !needsComponentChangeConfirm(destId, checkKeepCargoCheat))
+            const auto* confirmed = std::any_cast<std::tuple<OpenLoco::StringId, TArgs>>(&params);
+            if (confirmed == nullptr)
             {
                 return false;
             }
 
-            auto format = FormatArguments{};
-            return Windows::PromptOkCancel::open(windowTitle, windowMessage, format, windowConfirm);
+            GameCommands::setErrorTitle(std::get<0>(*confirmed));
+            GameCommands::doCommand(std::get<1>(*confirmed), GameCommands::Flags::apply);
+            return true;
+        }
+
+        static void onConfirm([[maybe_unused]] Window& self, const std::any& params)
+        {
+            if (applyConfirmedComponentChange<GameCommands::VehicleSellArgs>(params))
+            {
+                return;
+            }
+            if (applyConfirmedComponentChange<GameCommands::VehicleRearrangeArgs>(params))
+            {
+                return;
+            }
+            applyConfirmedComponentChange<GameCommands::VehicleRefitArgs>(params);
         }
 
         static void onClose(Window& self);
@@ -1162,6 +1180,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             .draw = draw,
             .onOpen = onOpen,
             .getIdentity = getIdentity,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -2021,6 +2040,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             .prepareDraw = prepareDraw,
             .draw = draw,
             .drawScroll = drawScroll,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -2133,11 +2153,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                     GameCommands::VehicleSellArgs gcArgs{};
                     gcArgs.car = DragVehiclePart::getDragCarComponent()->id;
 
-                    if (Common::confirmComponentChange(gcArgs.car, StringIds::confirm_vehicle_component_sell_cargo_warning_title, StringIds::confirm_vehicle_component_sell_cargo_warning_message, StringIds::confirm_vehicle_component_sell_cargo_warning_confirm))
-                    {
-                        GameCommands::setErrorTitle(StringIds::cant_sell_vehicle);
-                        GameCommands::doCommand(gcArgs, GameCommands::Flags::apply);
-                    }
+                    Common::changeComponent(*vehicleWindow, Common::needsComponentChangeConfirm(gcArgs.car, true), StringIds::confirm_vehicle_component_sell_cargo_warning_title, StringIds::confirm_vehicle_component_sell_cargo_warning_message, StringIds::confirm_vehicle_component_sell_cargo_warning_confirm, StringIds::cant_sell_vehicle, gcArgs);
 
                     break;
                 }
@@ -2157,11 +2173,8 @@ namespace OpenLoco::Ui::Windows::Vehicle
 
                         const StringId warningMessage = sameHead ? StringIds::confirm_vehicle_component_move_cargo_warning_message : StringIds::confirm_vehicle_component_move_cargo_multiple_vehicles_warning_message;
 
-                        if (Common::confirmComponentChange(args.source, args.dest, StringIds::confirm_vehicle_component_move_cargo_warning_title, warningMessage, StringIds::confirm_vehicle_component_move_cargo_warning_confirm))
-                        {
-                            GameCommands::setErrorTitle(StringIds::cant_move_vehicle);
-                            GameCommands::doCommand(args, GameCommands::Flags::apply);
-                        }
+                        const bool needsConfirm = Common::needsComponentChangeConfirm(args.source, true) || Common::needsComponentChangeConfirm(args.dest, true);
+                        Common::changeComponent(*vehicleWindow, needsConfirm, StringIds::confirm_vehicle_component_move_cargo_warning_title, warningMessage, StringIds::confirm_vehicle_component_move_cargo_warning_confirm, StringIds::cant_move_vehicle, args);
                     }
                     break;
                 }
@@ -2466,11 +2479,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                     args.head = static_cast<EntityId>(self.identity);
                     args.cargoType = Dropdown::getItemArgument(dropdownIndex, 3);
 
-                    if (Common::confirmComponentChange(args.head, StringIds::confirm_vehicle_component_refit_cargo_warning_title, StringIds::confirm_vehicle_component_refit_cargo_warning_message, StringIds::confirm_vehicle_component_refit_cargo_warning_confirm, false))
-                    {
-                        GameCommands::setErrorTitle(StringIds::cant_refit_vehicle);
-                        GameCommands::doCommand(args, GameCommands::Flags::apply);
-                    }
+                    Common::changeComponent(self, Common::needsComponentChangeConfirm(args.head, false), StringIds::confirm_vehicle_component_refit_cargo_warning_title, StringIds::confirm_vehicle_component_refit_cargo_warning_message, StringIds::confirm_vehicle_component_refit_cargo_warning_confirm, StringIds::cant_refit_vehicle, args);
 
                     break;
                 }
@@ -2664,6 +2673,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             .prepareDraw = prepareDraw,
             .draw = draw,
             .drawScroll = drawScroll,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -2853,6 +2863,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             .tooltip = tooltip,
             .prepareDraw = prepareDraw,
             .draw = draw,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()
@@ -4105,6 +4116,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             .prepareDraw = prepareDraw,
             .draw = draw,
             .drawScroll = drawScroll,
+            .onConfirm = Common::onConfirm,
         };
 
         static const WindowEventList& getEvents()

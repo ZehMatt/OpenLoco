@@ -1,5 +1,6 @@
 #pragma once
 
+#include <OpenLoco/Core/FileSystem.hpp>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -32,6 +33,7 @@ namespace OpenLoco::Game
     bool saveLandscape(const std::string& filename);
 
     void onDropFile(const std::string& path);
+    void loadDroppedFile(const fs::path& path);
 
     std::string getActiveSavePath();
     void setActiveSavePath(std::string path);

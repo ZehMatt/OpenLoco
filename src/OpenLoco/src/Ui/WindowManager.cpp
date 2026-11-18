@@ -224,6 +224,12 @@ namespace OpenLoco::Ui::WindowManager
                 case WindowMessage::reopen:
                     handleReopenMessage(queued.type, queued.params);
                     break;
+                case WindowMessage::confirm:
+                    if (auto* window = find(queued.type, queued.number))
+                    {
+                        window->callOnConfirm(queued.params);
+                    }
+                    break;
             }
         }
     }

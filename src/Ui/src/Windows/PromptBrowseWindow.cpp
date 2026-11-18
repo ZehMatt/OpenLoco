@@ -123,6 +123,27 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
     static void processFileForLoadSave(Window& window);
     static void processFileForLoadSave(Window& window, fs::path& entry);
     static void processFileForDelete(Window& self, fs::path& entry);
+    static void finishLoadSave(Window& self, const fs::path& path);
+    static void deleteFile(Window& self, const fs::path& path);
+
+    enum class ConfirmAction : uint8_t
+    {
+        replaceFile,
+        deleteFile,
+    };
+
+    static void onConfirm(Window& self, const std::any& params)
+    {
+        const auto& [action, path] = std::any_cast<const std::tuple<ConfirmAction, fs::path>&>(params);
+        if (action == ConfirmAction::replaceFile)
+        {
+            finishLoadSave(self, path);
+        }
+        else
+        {
+            deleteFile(self, path);
+        }
+    }
     static void refreshDirectoryList();
     static void loadFileDetails(Window& self);
     static bool filenameContainsInvalidChars();
@@ -926,13 +947,16 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
 
                 // Ask for confirmation to replace the file.
                 auto titleId = self.widgets[widx::caption].text;
-                if (!Windows::PromptOkCancel::open(titleId, StringIds::replace_existing_file_prompt, args, StringIds::replace_existing_file_button))
-                {
-                    return;
-                }
+                WindowManager::open(WindowType::confirmationPrompt, self.type, self.identity, titleId, StringIds::replace_existing_file_prompt, FormatArgumentsBuffer(args), StringIds::replace_existing_file_button, std::any(std::make_tuple(ConfirmAction::replaceFile, path)));
+                return;
             }
         }
 
+        finishLoadSave(self, path);
+    }
+
+    static void finishLoadSave(Window& self, const fs::path& path)
+    {
         // Copy directory and filename to buffer.
         _targetPath = path.u8string();
 
@@ -987,11 +1011,11 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
 
         // Ask for confirmation to delete the file.
         auto titleId = self.widgets[widx::caption].text;
-        if (!Windows::PromptOkCancel::open(titleId, StringIds::delete_file_prompt, args, StringIds::delete_file_button))
-        {
-            return;
-        }
+        WindowManager::open(WindowType::confirmationPrompt, self.type, self.identity, titleId, StringIds::delete_file_prompt, FormatArgumentsBuffer(args), StringIds::delete_file_button, std::any(std::make_tuple(ConfirmAction::deleteFile, path)));
+    }
 
+    static void deleteFile(Window& self, const fs::path& path)
+    {
         // Actually remove the file..!
         fs::remove(path);
 
@@ -1076,6 +1100,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         .drawScroll = drawScroll,
         .keyUp = keyUp,
         .onOpen = onOpen,
+        .onConfirm = onConfirm,
     };
 
     static const WindowEventList& getEvents()

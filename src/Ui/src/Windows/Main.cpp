@@ -1,5 +1,6 @@
 #include "Config.h"
 #include "Entities/EntityManager.h"
+#include "Game.h"
 #include "Graphics/Gfx.h"
 #include "Map/Tile.h"
 #include "Ui/Widget.h"
@@ -160,9 +161,18 @@ namespace OpenLoco::Ui::Windows::Main
             { (World::kMapRows * World::kTileSize) / 2 - 1, (World::kMapRows * World::kTileSize) / 2 - 1, 480 });
     }
 
+    static void onConfirm([[maybe_unused]] Window& self, const std::any& params)
+    {
+        if (const auto* path = std::any_cast<fs::path>(&params))
+        {
+            Game::loadDroppedFile(*path);
+        }
+    }
+
     static constexpr WindowEventList kEvents = {
         .draw = draw,
         .onOpen = onOpen,
+        .onConfirm = onConfirm,
     };
 
     static const WindowEventList& getEvents()

@@ -961,6 +961,16 @@ namespace OpenLoco::Ui
         eventHandlers->onOpen(*this, params);
     }
 
+    void Window::callOnConfirm(const std::any& params)
+    {
+        if (eventHandlers->onConfirm == nullptr)
+        {
+            return;
+        }
+
+        eventHandlers->onConfirm(*this, params);
+    }
+
     void Window::callHandleInputBegin()
     {
         if (eventHandlers->onHandleInputBegin == nullptr)

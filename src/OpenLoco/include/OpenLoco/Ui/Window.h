@@ -99,6 +99,7 @@ namespace OpenLoco::Ui
         void (*onUpdate)(Window&) = nullptr;
         void (*onOpen)(Window&, const std::any& params) = nullptr;
         WindowIdentity (*getIdentity)(const std::any& params) = nullptr;
+        void (*onConfirm)(Window&, const std::any& params) = nullptr;
     };
 
     struct SavedViewSimple
@@ -371,6 +372,7 @@ namespace OpenLoco::Ui
         bool callKeyUp(uint32_t charCode, uint32_t keyCode);                                                              // 29
         void callUpdate();
         void callOnOpen(const std::any& params = {});
+        void callOnConfirm(const std::any& params);
 
         WidgetIndex_t firstActivatedWidgetInRange(WidgetIndex_t minIndex, WidgetIndex_t maxIndex);
         WidgetIndex_t prevAvailableWidgetInRange(WidgetIndex_t minIndex, WidgetIndex_t maxIndex);

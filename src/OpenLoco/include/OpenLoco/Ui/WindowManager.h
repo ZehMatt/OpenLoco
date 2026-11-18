@@ -37,6 +37,7 @@ namespace OpenLoco::Ui
         invalidate,
         clickWidget,
         reopen,
+        confirm,
     };
 }
 namespace OpenLoco::World
@@ -291,11 +292,6 @@ namespace OpenLoco::Ui::Windows
             save = 2
         };
         std::optional<std::string> open(browse_type type, std::string_view path, const char* filter, StringId titleId);
-    }
-
-    namespace PromptOkCancel
-    {
-        bool open(StringId captionId, StringId descriptionId, FormatArguments& descriptionArgs, StringId okButtonStringId);
     }
 
     namespace Station

@@ -353,13 +353,7 @@ namespace OpenLoco::Game
                 return;
             }
 
-            if (!Ui::Windows::PromptOkCancel::open(StringIds::title_dropped_file, StringIds::load_save_file_prompt, args, StringIds::load_save_file_confirm))
-            {
-                // Player clicked cancel
-                return;
-            }
-
-            SceneManager::requestSceneLoad(SceneManager::SceneId::gameplay, path, S5::LoadFlags::none);
+            Ui::WindowManager::open(Ui::WindowType::confirmationPrompt, Ui::WindowType::main, Ui::WindowIdentity{ 0 }, StringIds::title_dropped_file, StringIds::load_save_file_prompt, FormatArgumentsBuffer(args), StringIds::load_save_file_confirm, std::any(path));
             return;
         }
 
@@ -370,29 +364,36 @@ namespace OpenLoco::Game
             {
                 // Prompt to load landscape/scenario file to edit.
 
-                if (!Ui::Windows::PromptOkCancel::open(StringIds::title_dropped_file, StringIds::load_landscape_file_prompt, args, StringIds::load_landscape_file_confirm))
-                {
-                    return;
-                }
-
-                SceneManager::requestSceneLoad(SceneManager::SceneId::editor, path, S5::LoadFlags::landscape);
+                Ui::WindowManager::open(Ui::WindowType::confirmationPrompt, Ui::WindowType::main, Ui::WindowIdentity{ 0 }, StringIds::title_dropped_file, StringIds::load_landscape_file_prompt, FormatArgumentsBuffer(args), StringIds::load_landscape_file_confirm, std::any(path));
                 return;
             }
 
             // Prompt to play scenario.
             // TODO check that it is a scenario and not just a 'landscape'
 
-            if (!Ui::Windows::PromptOkCancel::open(StringIds::title_dropped_file, StringIds::load_scenario_file_prompt, args, StringIds::load_scenario_file_confirm))
-            {
-                return;
-            }
-
-            Scenario::loadAndStart(path);
+            Ui::WindowManager::open(Ui::WindowType::confirmationPrompt, Ui::WindowType::main, Ui::WindowIdentity{ 0 }, StringIds::title_dropped_file, StringIds::load_scenario_file_prompt, FormatArgumentsBuffer(args), StringIds::load_scenario_file_confirm, std::any(path));
             return;
         }
 
         Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::error_invalid_file_type, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
         return;
+    }
+
+    void loadDroppedFile(const fs::path& path)
+    {
+        if (S5::matchesFilter(path, S5::filterSV5))
+        {
+            SceneManager::requestSceneLoad(SceneManager::SceneId::gameplay, path, S5::LoadFlags::none);
+            return;
+        }
+
+        if (SceneManager::isEditorMode())
+        {
+            SceneManager::requestSceneLoad(SceneManager::SceneId::editor, path, S5::LoadFlags::landscape);
+            return;
+        }
+
+        Scenario::loadAndStart(path);
     }
 
     std::string getActiveSavePath()

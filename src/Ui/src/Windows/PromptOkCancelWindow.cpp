@@ -19,7 +19,10 @@
 namespace OpenLoco::Ui::Windows::PromptOkCancel
 {
     static char _descriptionBuffer[512];
-    static bool _result; // 0x009D1C9A
+    static WindowType _callerType;
+    static WindowIdentity _callerIdentity;
+    static std::any _context;
+    static WindowType _originalModal;
 
     enum widx
     {
@@ -50,36 +53,6 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
     REGISTER_WINDOW(WindowType::confirmationPrompt, Ui::Size(280, 92), WindowFlags::playSoundOnOpen | WindowFlags::stickToFront);
 
     static const WindowEventList& getEvents();
-
-    // 0x00446F6B
-    // eax: okButtonStringId
-    // eax: {return}
-    bool open(StringId captionId, StringId descriptionId, FormatArguments& descriptionArgs, StringId okButtonStringId)
-    {
-        // Prepare description buffer for drawing
-        StringManager::formatString(_descriptionBuffer, descriptionId, descriptionArgs);
-
-        _result = false;
-        WindowManager::open(WindowType::confirmationPrompt, captionId, okButtonStringId);
-
-        auto originalModal = WindowManager::getCurrentModalType();
-        WindowManager::setCurrentModalType(WindowType::confirmationPrompt);
-        Audio::stopVehicleNoise();
-        Audio::stopAmbientNoise();
-        promptTickLoop(
-            []() {
-                Input::handleKeyboard();
-                WindowManager::dispatchTickAll();
-                Input::processKeyboardInput();
-                WindowManager::tick();
-                Ui::minimalHandleInput();
-                Gfx::renderAndUpdate();
-                return WindowManager::find(WindowType::confirmationPrompt) != nullptr;
-            });
-        WindowManager::setCurrentModalType(originalModal);
-
-        return _result;
-    }
 
     // 0x00447125
     static bool keyUp(Window& w, [[maybe_unused]] uint32_t charCode, uint32_t keyCode)
@@ -119,7 +92,7 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
                 break;
 
             case Widx::kOkButton:
-                _result = true;
+                WindowManager::postMessage(WindowMessage::confirm, _callerType, _callerIdentity, _context);
                 WindowManager::close(self.type);
                 break;
         }
@@ -139,9 +112,27 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
         tr.drawStringCentredWrapped(origin, self.width, Colour::black, StringIds::wcolour2_stringid, args);
     }
 
+    static void onClose([[maybe_unused]] Window& self)
+    {
+        WindowManager::setCurrentModalType(_originalModal);
+    }
+
+    // 0x00446F6B
     static void onOpen(Window& self, const std::any& params)
     {
-        const auto& [captionId, okButtonStringId] = std::any_cast<const std::tuple<StringId, StringId>&>(params);
+        const auto& [callerType, callerIdentity, captionId, descriptionId, descriptionArgs, okButtonStringId, context] = std::any_cast<const std::tuple<WindowType, WindowIdentity, StringId, StringId, FormatArgumentsBuffer, StringId, std::any>&>(params);
+
+        _callerType = callerType;
+        _callerIdentity = callerIdentity;
+        _context = context;
+
+        // Prepare description buffer for drawing
+        StringManager::formatString(_descriptionBuffer, descriptionId, FormatArguments(descriptionArgs));
+
+        _originalModal = WindowManager::getCurrentModalType();
+        WindowManager::setCurrentModalType(WindowType::confirmationPrompt);
+        Audio::stopVehicleNoise();
+        Audio::stopAmbientNoise();
 
         self.x = (Ui::width() / 2) - (self.width / 2);
         self.y = std::max(28, (Ui::height() / 2) - (self.height / 2));
@@ -155,6 +146,7 @@ namespace OpenLoco::Ui::Windows::PromptOkCancel
     }
 
     static constexpr WindowEventList kEvents = {
+        .onClose = onClose,
         .onMouseUp = onMouseUp,
         .prepareDraw = prepareDraw,
         .draw = draw,
