@@ -27,6 +27,7 @@
 #include "Ui/Widget.h"
 #include "Ui/Widgets/ImageButtonWidget.h"
 #include "Ui/WindowManager.h"
+#include "Ui/Windows/TextInput.h"
 #include "ViewportManager.h"
 #include <OpenLoco/Utility/String.hpp>
 #include <string_view>
@@ -372,7 +373,7 @@ namespace OpenLoco::Ui::Windows::TitleMenu
     {
         char* buffer = StringManager::getBufferString(StringIds::buffer_2039);
         buffer[0] = '\0';
-        TextInput::openTextInput(window, StringIds::enter_host_address, StringIds::enter_host_address_description, StringIds::buffer_2039, widx::multiplayer_toggle_btn, {});
+        WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ window.type, window.identity, StringIds::enter_host_address, StringIds::enter_host_address_description, StringIds::buffer_2039, widx::multiplayer_toggle_btn, FormatArgumentsBuffer{} });
     }
 
     static void multiplayerConnect(std::string_view host)
@@ -410,7 +411,7 @@ namespace OpenLoco::Ui::Windows::TitleMenu
         args.push(StringIds::the_other_player);
 
         // TODO: convert this to a builder pattern, with chainable functions to set the different string ids and arguments
-        TextInput::openTextInput(self, StringIds::chat_title, StringIds::chat_instructions, StringIds::empty, widx::chat_btn, args);
+        WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::chat_title, StringIds::chat_instructions, StringIds::empty, widx::chat_btn, FormatArgumentsBuffer(args) });
     }
 
     static void sendChatMessage(const char* string)

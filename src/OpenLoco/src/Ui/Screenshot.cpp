@@ -57,11 +57,11 @@ namespace OpenLoco::Ui
                     }
 
                     FormatArguments::common(fileName.c_str());
-                    Windows::Error::openQuiet(StringIds::screenshot_saved_as, StringIds::null);
+                    WindowManager::reopen(WindowType::error, StringIds::screenshot_saved_as, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()), true);
                 }
                 catch (const std::exception&)
                 {
-                    Windows::Error::open(StringIds::screenshot_failed);
+                    WindowManager::reopen(WindowType::error, StringIds::screenshot_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
                 }
             }
         }

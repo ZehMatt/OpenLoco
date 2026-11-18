@@ -450,8 +450,7 @@ namespace OpenLoco::GameCommands
 
         if (_gGameCommandErrorText != kErrorBelongsToOther)
         {
-            auto openError = _gGameCommandErrorSound ? Windows::Error::open : Windows::Error::openQuiet;
-            openError(_gGameCommandErrorTitle, _gGameCommandErrorText);
+            WindowManager::reopen(WindowType::error, _gGameCommandErrorTitle, _gGameCommandErrorText, FormatArgumentsBuffer(FormatArguments::common()), !_gGameCommandErrorSound);
             return GameCommands::kFailure;
         }
 
@@ -466,7 +465,7 @@ namespace OpenLoco::GameCommands
                     auto formatter = FormatArguments::common();
                     formatter.push(pObject->name);
                     formatter.push(CompanyManager::get(_errorCompanyId)->name);
-                    Windows::Error::openWithCompetitor(_gGameCommandErrorTitle, StringIds::error_reason_stringid_belongs_to, _errorCompanyId);
+                    WindowManager::reopen(WindowType::error, _gGameCommandErrorTitle, StringIds::error_reason_stringid_belongs_to, FormatArgumentsBuffer(formatter), _errorCompanyId);
                     return GameCommands::kFailure;
                 }
                 break;
@@ -479,7 +478,7 @@ namespace OpenLoco::GameCommands
                     auto formatter = FormatArguments::common();
                     formatter.push(pObject->name);
                     formatter.push(CompanyManager::get(_errorCompanyId)->name);
-                    Windows::Error::openWithCompetitor(_gGameCommandErrorTitle, StringIds::error_reason_stringid_belongs_to, _errorCompanyId);
+                    WindowManager::reopen(WindowType::error, _gGameCommandErrorTitle, StringIds::error_reason_stringid_belongs_to, FormatArgumentsBuffer(formatter), _errorCompanyId);
                     return GameCommands::kFailure;
                 }
                 break;
@@ -493,7 +492,7 @@ namespace OpenLoco::GameCommands
                     formatter.push(pStation->name);
                     formatter.push(pStation->town);
                     formatter.push(CompanyManager::get(_errorCompanyId)->name);
-                    Windows::Error::openWithCompetitor(_gGameCommandErrorTitle, StringIds::error_reason_stringid_belongs_to, _errorCompanyId);
+                    WindowManager::reopen(WindowType::error, _gGameCommandErrorTitle, StringIds::error_reason_stringid_belongs_to, FormatArgumentsBuffer(formatter), _errorCompanyId);
                     return GameCommands::kFailure;
                 }
                 break;
@@ -505,7 +504,7 @@ namespace OpenLoco::GameCommands
         // Fallback + ErrorElementKind::none is a valid case which just means the error belongs to a company without an associated element
         auto formatter = FormatArguments::common();
         formatter.push(CompanyManager::get(_errorCompanyId)->name);
-        Windows::Error::openWithCompetitor(_gGameCommandErrorTitle, StringIds::error_reason_belongs_to, _errorCompanyId);
+        WindowManager::reopen(WindowType::error, _gGameCommandErrorTitle, StringIds::error_reason_belongs_to, FormatArgumentsBuffer(formatter), _errorCompanyId);
         return GameCommands::kFailure;
     }
 

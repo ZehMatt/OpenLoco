@@ -1,17 +1,24 @@
 #pragma once
 
 #include <OpenLoco/Core/Exception.hpp>
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include <sfl/small_vector.hpp>
 
 namespace OpenLoco
 {
+    class FormatArguments;
+
     class FormatArgumentsBuffer
     {
-        std::array<std::byte, 16> _buffer{};
+        std::array<std::byte, 20> _buffer{};
 
     public:
+        FormatArgumentsBuffer() = default;
+
+        explicit FormatArgumentsBuffer(const FormatArguments& args);
+
         std::byte* data()
         {
             return _buffer.data();
@@ -146,6 +153,11 @@ namespace OpenLoco
             return nextOffset;
         }
     };
+
+    inline FormatArgumentsBuffer::FormatArgumentsBuffer(const FormatArguments& args)
+    {
+        std::memcpy(_buffer.data(), args.getBufferStart(), std::min(_buffer.size(), args.getCapacity()));
+    }
 
     class FormatArgumentsView
     {

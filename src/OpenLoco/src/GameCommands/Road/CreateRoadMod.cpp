@@ -70,7 +70,7 @@ namespace OpenLoco::GameCommands
         }
         if (result.networkTooComplex && hasFlags(flags, Flags::apply) && !hasFlags(flags, Flags::ghost))
         {
-            Ui::Windows::Error::open(StringIds::null, StringIds::too_much_track_some_track_not_upgraded);
+            Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::null, StringIds::too_much_track_some_track_not_upgraded, FormatArgumentsBuffer(FormatArguments::common()));
         }
 
         return result.cost;

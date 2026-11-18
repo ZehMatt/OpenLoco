@@ -253,7 +253,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
 
         if (!S5::exportGameStateToFile(path, flags))
         {
-            Error::open(StringIds::error_game_save_failed, StringIds::null);
+            WindowManager::reopen(WindowType::error, StringIds::error_game_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
         }
     }
 

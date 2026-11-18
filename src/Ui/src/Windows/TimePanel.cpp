@@ -23,6 +23,7 @@
 #include "Ui/Widgets/ImageButtonWidget.h"
 #include "Ui/Widgets/Wt3Widget.h"
 #include "Ui/WindowManager.h"
+#include "Ui/Windows/TextInput.h"
 #include "World/CompanyManager.h"
 
 namespace OpenLoco::Ui::Windows::TimePanel
@@ -245,7 +246,7 @@ namespace OpenLoco::Ui::Windows::TimePanel
         args.push(opponent->name);
 
         // TODO: convert this to a builder pattern, with chainable functions to set the different string ids and arguments
-        TextInput::openTextInput(self, StringIds::chat_title, StringIds::chat_instructions, StringIds::empty, widx::map_chat_menu, args);
+        WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::chat_title, StringIds::chat_instructions, StringIds::empty, widx::map_chat_menu, FormatArgumentsBuffer(args) });
     }
 
     // 0x0043A72F

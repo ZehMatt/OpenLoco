@@ -248,7 +248,7 @@ namespace OpenLoco::Scenes::GameScene
             {
                 StringId title = lastLoadError.errorMessage;
                 StringId message = StringIds::null;
-                Ui::Windows::Error::open(title, message);
+                Ui::WindowManager::reopen(Ui::WindowType::error, title, message, FormatArgumentsBuffer(FormatArguments::common()));
             }
             else
             {

@@ -372,7 +372,7 @@ namespace OpenLoco::Ui::Windows::Construction::Overhead
 
             if ((args->roadObjType | (1 << 7)) != cState.trackType)
             {
-                Error::open(StringIds::error_cant_build_this_here, StringIds::wrong_type_of_track_road);
+                WindowManager::reopen(WindowType::error, StringIds::error_cant_build_this_here, StringIds::wrong_type_of_track_road, FormatArgumentsBuffer(FormatArguments::common()));
                 return;
             }
             GameCommands::setErrorTitle(StringIds::error_cant_build_this_here);
@@ -393,7 +393,7 @@ namespace OpenLoco::Ui::Windows::Construction::Overhead
 
             if (args->trackObjType != cState.trackType)
             {
-                Error::open(StringIds::error_cant_build_this_here, StringIds::wrong_type_of_track_road);
+                WindowManager::reopen(WindowType::error, StringIds::error_cant_build_this_here, StringIds::wrong_type_of_track_road, FormatArgumentsBuffer(FormatArguments::common()));
                 return;
             }
             GameCommands::setErrorTitle(StringIds::error_cant_build_this_here);

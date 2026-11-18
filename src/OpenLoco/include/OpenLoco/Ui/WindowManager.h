@@ -36,6 +36,7 @@ namespace OpenLoco::Ui
         close,
         invalidate,
         clickWidget,
+        reopen,
     };
 }
 namespace OpenLoco::World
@@ -95,6 +96,12 @@ namespace OpenLoco::Ui::WindowManager
     void open(WindowType type, TArgs&&... args)
     {
         postMessage(WindowMessage::open, type, 0, std::any(std::make_tuple(std::forward<TArgs>(args)...)));
+    }
+
+    template<typename... TArgs>
+    void reopen(WindowType type, TArgs&&... args)
+    {
+        postMessage(WindowMessage::reopen, type, 0, std::any(std::make_tuple(std::forward<TArgs>(args)...)));
     }
 
     void clickWidget(WindowType type, WindowIdentity identity, WidgetId widgetId);
@@ -226,13 +233,6 @@ namespace OpenLoco::Ui::Windows
         };
     }
 
-    namespace Error
-    {
-        void open(StringId title, StringId message = StringIds::null);
-        void openQuiet(StringId title, StringId message = StringIds::null);
-        void openWithCompetitor(StringId title, StringId message, CompanyId competitorId);
-    }
-
     namespace IndustryList
     {
         void refreshList();
@@ -350,7 +350,6 @@ namespace OpenLoco::Ui::Windows
 
     namespace TextInput
     {
-        void openTextInput(Window& w, StringId title, StringId message, StringId value, int callingWidget, FormatArgumentsView valueArgs, uint32_t inputSize = StringManager::kUserStringSize - 1);
         void sub_4CE6C9(WindowType type, WindowIdentity number);
         void cancel();
         void sub_4CE6FF();

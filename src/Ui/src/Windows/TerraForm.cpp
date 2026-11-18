@@ -599,7 +599,7 @@ namespace OpenLoco::Ui::Windows::Terraform
                         }
                         else
                         {
-                            Error::open(StringIds::cant_plant_this_here, StringIds::empty);
+                            WindowManager::reopen(WindowType::error, StringIds::cant_plant_this_here, StringIds::empty, FormatArgumentsBuffer(FormatArguments::common()));
                         }
 
                         if (SceneManager::isEditorMode())
@@ -622,7 +622,7 @@ namespace OpenLoco::Ui::Windows::Terraform
                         }
                         else
                         {
-                            Error::open(StringIds::cant_plant_this_here, StringIds::empty);
+                            WindowManager::reopen(WindowType::error, StringIds::cant_plant_this_here, StringIds::empty, FormatArgumentsBuffer(FormatArguments::common()));
                         }
 
                         if (SceneManager::isEditorMode())

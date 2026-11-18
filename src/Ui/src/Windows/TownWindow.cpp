@@ -29,6 +29,7 @@
 #include "Ui/Widgets/TabWidget.h"
 #include "Ui/Widgets/ViewportWidget.h"
 #include "Ui/WindowManager.h"
+#include "Ui/Windows/TextInput.h"
 #include "ViewportManager.h"
 #include "World/CompanyManager.h"
 #include "World/TownManager.h"
@@ -887,7 +888,7 @@ namespace OpenLoco::Ui::Windows::Town
             args.push(town->name);
             args.push(town->name);
 
-            TextInput::openTextInput(self, StringIds::title_town_name, StringIds::prompt_type_new_town_name, town->name, widgetIndex, args);
+            WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::title_town_name, StringIds::prompt_type_new_town_name, town->name, widgetIndex, FormatArgumentsBuffer(args) });
         }
 
         // 0x004991BC

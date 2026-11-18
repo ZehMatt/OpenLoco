@@ -44,6 +44,7 @@
 #include "Ui/Widgets/TabWidget.h"
 #include "Ui/Widgets/ViewportWidget.h"
 #include "Ui/WindowManager.h"
+#include "Ui/Windows/TextInput.h"
 #include "Vehicles/Vehicle.h"
 #include "Vehicles/VehicleBody.h"
 #include "ViewportManager.h"
@@ -330,7 +331,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
                 case Widx::kChangeOwnerName:
                 {
                     auto* company = CompanyManager::get(CompanyId(self.identity));
-                    TextInput::openTextInput(self, StringIds::title_name_owner, StringIds::prompt_enter_new_name_for_owner, company->ownerName, widgetIndex, {});
+                    WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::title_name_owner, StringIds::prompt_enter_new_name_for_owner, company->ownerName, widgetIndex, FormatArgumentsBuffer{} });
                     break;
                 }
             }
@@ -2593,7 +2594,7 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         static void renameCompanyPrompt(Window& self, WidgetIndex_t widgetIndex)
         {
             auto* company = CompanyManager::get(CompanyId(self.identity));
-            TextInput::openTextInput(self, StringIds::title_name_company, StringIds::prompt_enter_new_company_name, company->name, widgetIndex, {});
+            WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::title_name_company, StringIds::prompt_enter_new_company_name, company->name, widgetIndex, FormatArgumentsBuffer{} });
         }
 
         // 0x0043254F

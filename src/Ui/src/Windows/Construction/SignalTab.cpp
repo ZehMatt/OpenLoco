@@ -329,7 +329,7 @@ namespace OpenLoco::Ui::Windows::Construction::Signal
         const auto errorTitle = isBothDirections || cState.repeatedSignalMode ? StringIds::cant_build_signals_here : StringIds::cant_build_signal_here;
         if (args->trackObjType != cState.trackType)
         {
-            Error::open(errorTitle, StringIds::wrong_type_of_track_road);
+            WindowManager::reopen(WindowType::error, errorTitle, StringIds::wrong_type_of_track_road, FormatArgumentsBuffer(FormatArguments::common()));
             return;
         }
 

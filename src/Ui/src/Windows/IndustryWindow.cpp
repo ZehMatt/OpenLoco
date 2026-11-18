@@ -27,6 +27,7 @@
 #include "Ui/Widgets/TabWidget.h"
 #include "Ui/Widgets/ViewportWidget.h"
 #include "Ui/WindowManager.h"
+#include "Ui/Windows/TextInput.h"
 #include "ViewportManager.h"
 #include "World/CompanyManager.h"
 #include "World/IndustryManager.h"
@@ -839,7 +840,7 @@ namespace OpenLoco::Ui::Windows::Industry
             FormatArgumentsBuffer buffer{};
             auto args2 = FormatArguments(buffer);
             args2.push(industry->town);
-            TextInput::openTextInput(self, StringIds::title_industry_name, StringIds::prompt_enter_new_industry_name, industry->name, widgetIndex, args2);
+            WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::title_industry_name, StringIds::prompt_enter_new_industry_name, industry->name, widgetIndex, FormatArgumentsBuffer(args2) });
         }
 
         // 0x00455CC7

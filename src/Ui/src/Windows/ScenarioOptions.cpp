@@ -29,6 +29,7 @@
 #include "Ui/Widgets/StepperWidget.h"
 #include "Ui/Widgets/TabWidget.h"
 #include "Ui/WindowManager.h"
+#include "Ui/Windows/TextInput.h"
 #include "World/CompanyManager.h"
 #include <OpenLoco/Math/Bound.hpp>
 
@@ -1185,7 +1186,7 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
                     strncpy(buffer, Scenario::getOptions().scenarioName, 512);
                     auto inputSize = std::size(Scenario::getOptions().scenarioName) - 1;
 
-                    TextInput::openTextInput(self, StringIds::scenario_name_title, StringIds::enter_name_for_scenario, StringIds::buffer_2039, widgetIndex, {}, inputSize);
+                    WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::scenario_name_title, StringIds::enter_name_for_scenario, StringIds::buffer_2039, widgetIndex, FormatArgumentsBuffer{}, static_cast<uint32_t>(inputSize) });
                     break;
                 }
 
@@ -1195,7 +1196,7 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
                     strncpy(buffer, Scenario::getOptions().scenarioDetails, 512);
                     auto inputSize = std::size(Scenario::getOptions().scenarioDetails) - 1;
 
-                    TextInput::openTextInput(self, StringIds::scenario_details_title, StringIds::enter_description_of_this_scenario, StringIds::buffer_2039, widgetIndex, {}, inputSize);
+                    WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::scenario_details_title, StringIds::enter_description_of_this_scenario, StringIds::buffer_2039, widgetIndex, FormatArgumentsBuffer{}, static_cast<uint32_t>(inputSize) });
                     break;
                 }
             }

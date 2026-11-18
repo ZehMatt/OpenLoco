@@ -356,7 +356,7 @@ namespace OpenLoco::EditorController
                 auto res = validateHeadquarterBuilding();
                 if (res != StringIds::null)
                 {
-                    Windows::Error::open(StringIds::invalid_selection_of_objects, res);
+                    WindowManager::reopen(WindowType::error, StringIds::invalid_selection_of_objects, res, FormatArgumentsBuffer(FormatArguments::common()));
                     return;
                 }
                 Scenario::sub_4748D4();
@@ -378,7 +378,7 @@ namespace OpenLoco::EditorController
                 auto errorMessage = validateLandscapeEditor();
                 if (errorMessage != StringIds::null)
                 {
-                    Windows::Error::open(StringIds::cant_advance_to_next_editor_stage, errorMessage);
+                    WindowManager::reopen(WindowType::error, StringIds::cant_advance_to_next_editor_stage, errorMessage, FormatArgumentsBuffer(FormatArguments::common()));
                     return;
                 }
 
@@ -433,7 +433,7 @@ namespace OpenLoco::EditorController
 
                 if (!success)
                 {
-                    Windows::Error::open(StringIds::scenario_save_failed);
+                    WindowManager::reopen(WindowType::error, StringIds::scenario_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
                     options.editorStep = Step::scenarioOptions;
                     break;
                 }

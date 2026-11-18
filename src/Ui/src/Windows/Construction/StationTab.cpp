@@ -992,7 +992,7 @@ namespace OpenLoco::Ui::Windows::Construction::Station
 
         if (args->trackObjectId != cState.trackType)
         {
-            Error::open(StringIds::null, StringIds::wrong_type_of_track_road);
+            WindowManager::reopen(WindowType::error, StringIds::null, StringIds::wrong_type_of_track_road, FormatArgumentsBuffer(FormatArguments::common()));
             return;
         }
         if (GameCommands::doCommand(*args, GameCommands::Flags::apply) != GameCommands::kFailure)

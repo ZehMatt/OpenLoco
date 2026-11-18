@@ -907,7 +907,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         {
             if (filenameContainsInvalidChars())
             {
-                Error::open(StringIds::error_invalid_filename);
+                WindowManager::reopen(WindowType::error, StringIds::error_invalid_filename, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
                 return;
             }
 

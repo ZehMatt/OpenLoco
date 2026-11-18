@@ -2882,7 +2882,7 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
             const auto res = placeBlueprint(_copiedTrack.value(), pos, GameCommands::Flags::apply);
             if (static_cast<uint32_t>(res) == GameCommands::kFailure)
             {
-                Windows::Error::open(StringIds::error_cant_build_this_here, GameCommands::getErrorText());
+                WindowManager::reopen(WindowType::error, StringIds::error_cant_build_this_here, GameCommands::getErrorText(), FormatArgumentsBuffer(FormatArguments::common()));
             }
         }
     }

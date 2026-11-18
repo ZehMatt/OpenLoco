@@ -168,6 +168,21 @@ namespace OpenLoco::Ui::WindowManager
         }
     }
 
+    static void handleReopenMessage(WindowType type, const std::any& params)
+    {
+        const auto& registration = _windowTypes[enumValue(type)];
+        if (registration.events == nullptr)
+        {
+            Diagnostics::Logging::error("Window type {} is not registered", enumValue(type));
+            return;
+        }
+
+        const WindowIdentity number = registration.events->getIdentity != nullptr ? registration.events->getIdentity(params) : 0;
+        close(type, number);
+
+        handleOpenMessage(type, params);
+    }
+
     static void handleClickWidgetMessage(WindowType type, WindowIdentity identity, const std::any& params)
     {
         auto* window = find(type, identity);
@@ -205,6 +220,9 @@ namespace OpenLoco::Ui::WindowManager
                     break;
                 case WindowMessage::clickWidget:
                     handleClickWidgetMessage(queued.type, queued.number, queued.params);
+                    break;
+                case WindowMessage::reopen:
+                    handleReopenMessage(queued.type, queued.params);
                     break;
             }
         }

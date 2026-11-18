@@ -18,6 +18,7 @@
 #include "Ui/Widgets/PanelWidget.h"
 #include "Ui/Widgets/TextBoxWidget.h"
 #include "Ui/WindowManager.h"
+#include "Ui/Windows/TextInput.h"
 #include "World/CompanyManager.h"
 
 #include <SDL3/SDL_keycode.h>
@@ -68,37 +69,6 @@ namespace OpenLoco::Ui::Windows::TextInput
     REGISTER_WINDOW(WindowType::textInput, Ui::Size(330, 90), WindowFlags::stickToFront | WindowFlags::playSoundOnOpen);
 
     static const WindowEventList& getEvents();
-
-    /**
-     * 0x004CE523
-     *
-     * @param caller @<esi>
-     * @param title @<ax>
-     * @param message @<bx>
-     * @param value @<cx>
-     * @param callingWidget @<dx>
-     */
-    void openTextInput(Ui::Window& caller, StringId title, StringId message, StringId value, int callingWidget, FormatArgumentsView valueArgs, uint32_t inputSize)
-    {
-        _title = title;
-        _message = message;
-
-        _callingWindowType = caller.type;
-        _callingWindowIdentity = caller.identity;
-        _callingWidget = callingWidget;
-
-        // Close any previous text input window
-        cancel();
-
-        auto commonArgs = FormatArguments::common();
-        std::memcpy(_formatArgs.data(), commonArgs.getBufferStart(), std::min(commonArgs.getCapacity(), _formatArgs.capacity()));
-        char temp[200] = {};
-        StringManager::formatString(temp, value, valueArgs);
-
-        inputSession = Ui::TextInput::InputSession(temp, inputSize);
-
-        WindowManager::open(WindowType::textInput);
-    }
 
     /**
      * 0x004CE6C9
@@ -277,8 +247,32 @@ namespace OpenLoco::Ui::Windows::TextInput
         return true;
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    /**
+     * 0x004CE523
+     *
+     * @param caller @<esi>
+     * @param title @<ax>
+     * @param message @<bx>
+     * @param value @<cx>
+     * @param callingWidget @<dx>
+     */
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [args] = std::any_cast<const std::tuple<OpenParams>&>(params);
+
+        _title = args.title;
+        _message = args.message;
+
+        _callingWindowType = args.callerType;
+        _callingWindowIdentity = args.callerIdentity;
+        _callingWidget = args.callingWidget;
+
+        _formatArgs = args.commonArgs;
+        char temp[200] = {};
+        StringManager::formatString(temp, args.value, FormatArguments(args.valueArgs));
+
+        inputSession = Ui::TextInput::InputSession(temp, args.inputSize);
+
         self.x = (Ui::width() / 2) - (self.width / 2);
         self.y = std::max(28, (Ui::height() / 2) - (self.height / 2));
 

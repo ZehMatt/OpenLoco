@@ -70,6 +70,7 @@
 #include "Ui/Widgets/TabWidget.h"
 #include "Ui/Widgets/ViewportWidget.h"
 #include "Ui/WindowManager.h"
+#include "Ui/Windows/TextInput.h"
 #include "Vehicles/OrderManager.h"
 #include "Vehicles/Orders.h"
 #include "Vehicles/Vehicle.h"
@@ -4780,7 +4781,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
             args.skip(6);
             args.push(head.name);
             args.push(head.ordinalNumber);
-            Error::open(StringIds::cant_place_string_id_here, StringIds::null);
+            WindowManager::reopen(WindowType::error, StringIds::cant_place_string_id_here, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
         }
 
         static void pickupToolPlacementCommandCallback(uint32_t gameCommandResult, Window& self, EntityId vehicleHead)
@@ -4984,7 +4985,7 @@ namespace OpenLoco::Ui::Windows::Vehicle
                 FormatArgumentsBuffer buffer{};
                 auto args2 = FormatArguments(buffer);
                 args2.push(vehicle->ordinalNumber);
-                TextInput::openTextInput(self, StringIds::title_name_vehicle, StringIds::prompt_enter_new_vehicle_name, vehicle->name, widgetIndex, args2);
+                WindowManager::reopen(WindowType::textInput, TextInput::OpenParams{ self.type, self.identity, StringIds::title_name_vehicle, StringIds::prompt_enter_new_vehicle_name, vehicle->name, widgetIndex, FormatArgumentsBuffer(args2) });
             }
         }
 

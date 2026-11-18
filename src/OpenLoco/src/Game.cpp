@@ -196,7 +196,7 @@ namespace OpenLoco::Game
                     Input::resetFlag(Input::Flags::rightMousePressed);
                 }
 
-                Ui::Windows::Error::open(StringIds::error_the_other_player_has_exited_the_game);
+                Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::error_the_other_player_has_exited_the_game, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
 
                 SceneManager::requestScene(SceneManager::SceneId::title);
                 return;
@@ -267,7 +267,7 @@ namespace OpenLoco::Game
 
                 if (!S5::exportGameStateToFile(path, flags))
                 {
-                    Ui::Windows::Error::open(StringIds::error_game_save_failed, StringIds::null);
+                    Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::error_game_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
                 }
                 else
                 {
@@ -311,7 +311,7 @@ namespace OpenLoco::Game
         bool saveResult = !S5::exportGameStateToFile(path, S5::SaveFlags::scenario);
         if (saveResult)
         {
-            Ui::Windows::Error::open(StringIds::landscape_save_failed);
+            Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::landscape_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
         }
 
         return saveResult;
@@ -349,7 +349,7 @@ namespace OpenLoco::Game
             if (SceneManager::isEditorMode())
             {
                 // Loading saves in the scenario editor doesn't work so give an error message instead
-                Ui::Windows::Error::open(StringIds::error_saves_cant_be_loaded_in_editor);
+                Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::error_saves_cant_be_loaded_in_editor, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
                 return;
             }
 
@@ -391,7 +391,7 @@ namespace OpenLoco::Game
             return;
         }
 
-        Ui::Windows::Error::open(StringIds::error_invalid_file_type);
+        Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::error_invalid_file_type, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
         return;
     }
 

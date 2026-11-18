@@ -1290,7 +1290,7 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
             // Selection was bad so throw up an error message
             // and switch tabs to the bad type
 
-            Windows::Error::open(StringIds::invalid_selection_of_objects, GameCommands::getErrorText());
+            WindowManager::reopen(WindowType::error, StringIds::invalid_selection_of_objects, GameCommands::getErrorText(), FormatArgumentsBuffer(FormatArguments::common()));
 
             auto* w = WindowManager::find(WindowType::objectSelection);
             if (w != nullptr)
@@ -1613,7 +1613,7 @@ namespace OpenLoco::Ui::Windows::ObjectSelectionWindow
             errorTitle = StringIds::error_unable_to_deselect_object;
         }
 
-        Ui::Windows::Error::open(errorTitle, GameCommands::getErrorText());
+        Ui::WindowManager::reopen(Ui::WindowType::error, errorTitle, GameCommands::getErrorText(), FormatArgumentsBuffer(FormatArguments::common()));
     }
 
     // 0x004739DD
