@@ -410,38 +410,8 @@ namespace OpenLoco::EditorController
 
                 WindowManager::closeAllFloatingWindows();
 
-                auto res = Game::saveScenarioOpen();
-                if (!res)
-                {
-                    break;
-                }
-
-                options.editorStep = Step::null;
-                setupMultiplayerData();
-
-                auto path = fs::u8path(*res);
-                path.replace_extension(S5::extensionSC5);
-                Game::setActiveSavePath(path.u8string());
-
-                S5::SaveFlags saveFlags = S5::SaveFlags::scenario;
-                if (Config::get().exportObjectsWithSaves)
-                {
-                    saveFlags |= S5::SaveFlags::packCustomObjects;
-                }
-
-                bool success = S5::exportGameStateToFile(path, saveFlags);
-
-                if (!success)
-                {
-                    WindowManager::reopen(WindowType::error, StringIds::scenario_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
-                    options.editorStep = Step::scenarioOptions;
-                    break;
-                }
-
-                ScenarioManager::loadIndex(true);
-
-                Game::returnToTitle();
-                return;
+                Game::saveScenarioOpen();
+                break;
             }
 
             case Step::saveScenario:
@@ -449,6 +419,38 @@ namespace OpenLoco::EditorController
         }
 
         Gfx::invalidateScreen();
+    }
+
+    void saveScenario(const std::string& filename)
+    {
+        auto& options = Scenario::getOptions();
+
+        options.editorStep = Step::null;
+        setupMultiplayerData();
+
+        auto path = fs::u8path(filename);
+        path.replace_extension(S5::extensionSC5);
+        Game::setActiveSavePath(path.u8string());
+
+        S5::SaveFlags saveFlags = S5::SaveFlags::scenario;
+        if (Config::get().exportObjectsWithSaves)
+        {
+            saveFlags |= S5::SaveFlags::packCustomObjects;
+        }
+
+        bool success = S5::exportGameStateToFile(path, saveFlags);
+
+        if (!success)
+        {
+            WindowManager::reopen(WindowType::error, StringIds::scenario_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
+            options.editorStep = Step::scenarioOptions;
+            Gfx::invalidateScreen();
+            return;
+        }
+
+        ScenarioManager::loadIndex(true);
+
+        Game::returnToTitle();
     }
 
     // Part of 0x0043D9D4

@@ -19,12 +19,25 @@ namespace OpenLoco
 
 namespace OpenLoco::Game
 {
-    [[nodiscard]] std::optional<std::string> loadSaveGameOpen();
-    [[nodiscard]] std::optional<std::string> loadLandscapeOpen();
-    [[nodiscard]] std::optional<std::string> loadHeightmapOpen();
-    [[nodiscard]] std::optional<std::string> saveSaveGameOpen();
-    [[nodiscard]] std::optional<std::string> saveScenarioOpen();
-    [[nodiscard]] std::optional<std::string> saveLandscapeOpen();
+    enum class BrowseIntent : uint8_t
+    {
+        loadGame,
+        loadLandscape,
+        loadHeightmap,
+        saveGame,
+        saveGameAndContinue,
+        saveLandscape,
+        saveLandscapeAndContinue,
+        saveScenario,
+    };
+
+    void loadSaveGameOpen();
+    void loadLandscapeOpen();
+    void loadHeightmapOpen();
+    void saveSaveGameOpen(BrowseIntent intent);
+    void saveScenarioOpen();
+    void saveLandscapeOpen(BrowseIntent intent);
+    void onBrowseComplete(BrowseIntent intent, const std::optional<std::string>& result);
 
     void loadGame();
     void quitGame();

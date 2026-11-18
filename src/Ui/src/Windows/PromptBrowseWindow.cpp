@@ -1,6 +1,7 @@
 #include "Audio/Audio.h"
 #include "Config.h"
 #include "Environment.h"
+#include "Game.h"
 #include "Graphics/Colour.h"
 #include "Graphics/ImageIds.h"
 #include "Graphics/RenderTarget.h"
@@ -15,6 +16,7 @@
 #include "S5/S5.h"
 #include "Scenario/Scenario.h"
 #include "Scenario/ScenarioOptions.h"
+#include "SceneManager.h"
 #include "Ui.h"
 #include "Ui/TextInput.h"
 #include "Ui/Widget.h"
@@ -101,6 +103,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
 
     // 0x0112CE04
     static std::optional<std::string> _targetPath;
+    static Game::BrowseIntent _intent;
     // 0x0050AEA8
     static std::unique_ptr<S5::SaveDetails> _previewSaveDetails;
     // 0x009CCA54
@@ -149,57 +152,6 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
     static bool filenameContainsInvalidChars();
     static const WindowEventList& getEvents();
 
-    // 0x00445AB9
-    // ecx: path
-    // edx: filter
-    // ebx: title
-    // eax: {return}
-    std::optional<std::string> open(
-        browse_type type,
-        std::string_view savePath,
-        const char* filter,
-        StringId titleId)
-    {
-        TextInput::cancel();
-
-        _type = type;
-        _fileType = BrowseFileType::savedGame;
-        if (Utility::iequals(filter, S5::filterSC5))
-        {
-            _fileType = BrowseFileType::landscape;
-        }
-        // TODO: make named constant for filter
-        else if (Utility::iequals(filter, "*.png"))
-        {
-            _fileType = BrowseFileType::heightmap;
-        }
-        Utility::strlcpy(_filter, filter, std::size(_filter));
-
-        auto path = fs::u8path(savePath);
-        auto directory = getDirectory(path);
-        changeDirectory(directory.make_preferred());
-
-        WindowManager::open(WindowType::fileBrowserPrompt, titleId, Localisation::convertUnicodeToLoco(getBasename(path)));
-
-        WindowManager::setCurrentModalType(WindowType::fileBrowserPrompt);
-        Audio::stopVehicleNoise();
-        Audio::stopAmbientNoise();
-        const bool success = promptTickLoop(
-            []() {
-                Input::handleKeyboard();
-                WindowManager::dispatchTickAll();
-                Input::processKeyboardInput();
-                Input::processMouseWheel();
-                WindowManager::tick();
-                Ui::minimalHandleInput();
-                Gfx::renderAndUpdate();
-                return WindowManager::find(WindowType::fileBrowserPrompt) != nullptr;
-            });
-        WindowManager::setCurrentModalType(WindowType::undefined);
-
-        return success ? _targetPath : std::nullopt;
-    }
-
     // 0x00447174
     static void freeFileDetails()
     {
@@ -211,6 +163,10 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
     {
         _files.clear();
         freeFileDetails();
+
+        WindowManager::setCurrentModalType(WindowType::undefined);
+        SceneManager::unsetPauseFlag(PauseFlags::browsePrompt);
+        Gfx::invalidateScreen();
     }
 
     // 0x004467F6
@@ -228,6 +184,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
                 _currentDirectory.clear();
                 _targetPath = std::nullopt;
                 WindowManager::close(&window);
+                Game::onBrowseComplete(_intent, std::nullopt);
                 break;
             case Widx::kParentButton:
                 upOneLevel();
@@ -991,6 +948,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
 
         // Close browse window to continue saving.
         WindowManager::close(&self);
+        Game::onBrowseComplete(_intent, _targetPath);
     }
 
     // 0x004466CA
@@ -1058,9 +1016,40 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         }
     }
 
+    // 0x00445AB9
+    // ecx: path
+    // edx: filter
+    // ebx: title
+    // eax: {return}
     static void onOpen(Window& self, const std::any& params)
     {
-        const auto& [titleId, baseNameLoco] = std::any_cast<const std::tuple<StringId, std::string>&>(params);
+        const auto& [intent, type, savePath, filter, titleId] = std::any_cast<const std::tuple<Game::BrowseIntent, browse_type, std::string, std::string, StringId>&>(params);
+
+        _intent = intent;
+
+        TextInput::cancel();
+
+        _type = type;
+        _fileType = BrowseFileType::savedGame;
+        if (Utility::iequals(filter, S5::filterSC5))
+        {
+            _fileType = BrowseFileType::landscape;
+        }
+        // TODO: make named constant for filter
+        else if (Utility::iequals(filter, "*.png"))
+        {
+            _fileType = BrowseFileType::heightmap;
+        }
+        Utility::strlcpy(_filter, filter.c_str(), std::size(_filter));
+
+        auto path = fs::u8path(savePath);
+        auto directory = getDirectory(path);
+        changeDirectory(directory.make_preferred());
+
+        SceneManager::setPauseFlag(PauseFlags::browsePrompt);
+        WindowManager::setCurrentModalType(WindowType::fileBrowserPrompt);
+        Audio::stopVehicleNoise();
+        Audio::stopAmbientNoise();
 
         self.x = (Ui::width() / 2) - (kWindowSize.width / 2);
         self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
@@ -1077,7 +1066,7 @@ namespace OpenLoco::Ui::Windows::PromptBrowse
         // Initialise and focus the filename textbox as needed
         if (_type == browse_type::save)
         {
-            inputSession = Ui::TextInput::InputSession(baseNameLoco, 200);
+            inputSession = Ui::TextInput::InputSession(Localisation::convertUnicodeToLoco(getBasename(path)), 200);
 
             auto& widget = self.widgets[widx::text_filename];
             inputSession.calculateTextOffset(widget.width());

@@ -2,6 +2,7 @@
 
 #include "Types.hpp"
 #include <cstdint>
+#include <string>
 
 namespace OpenLoco::EditorController
 {
@@ -26,6 +27,7 @@ namespace OpenLoco::EditorController
     bool canGoBack();
     void goToPreviousStep();
     void goToNextStep();
+    void saveScenario(const std::string& filename);
 
     void tick();
 }

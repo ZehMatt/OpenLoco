@@ -234,27 +234,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
             return;
         }
 
-        auto res = OpenLoco::Game::saveSaveGameOpen();
-        if (!res)
-        {
-            // Cancelled by user
-            Gfx::invalidateScreen();
-            return;
-        }
-
-        auto path = fs::u8path(*res).replace_extension(S5::extensionSV5);
-        OpenLoco::Game::setActiveSavePath(path.u8string());
-
-        S5::SaveFlags flags = S5::SaveFlags::none;
-        if (Config::get().exportObjectsWithSaves)
-        {
-            flags = S5::SaveFlags::packCustomObjects;
-        }
-
-        if (!S5::exportGameStateToFile(path, flags))
-        {
-            WindowManager::reopen(WindowType::error, StringIds::error_game_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
-        }
+        OpenLoco::Game::saveSaveGameOpen(OpenLoco::Game::BrowseIntent::saveGame);
     }
 
     static void startOrCloseServer()
@@ -318,11 +298,7 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
                 ToolManager::toolCancel();
 
                 // Save Landscape
-                if (auto res = OpenLoco::Game::saveLandscapeOpen())
-                {
-                    OpenLoco::Game::saveLandscape(*res);
-                    Gfx::invalidateScreen();
-                }
+                OpenLoco::Game::saveLandscapeOpen(OpenLoco::Game::BrowseIntent::saveLandscape);
                 break;
             }
 

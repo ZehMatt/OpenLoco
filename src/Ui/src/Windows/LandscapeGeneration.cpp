@@ -527,11 +527,7 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
 
                 case Widx::kBrowseHeightmapFile:
                 {
-                    if (auto res = Game::loadHeightmapOpen())
-                    {
-                        World::MapGenerator::setPngHeightmapPath(fs::u8path(*res));
-                        window.invalidate();
-                    }
+                    Game::loadHeightmapOpen();
                     break;
                 }
 

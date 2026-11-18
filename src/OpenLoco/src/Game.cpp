@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "Audio/Audio.h"
 #include "Config.h"
+#include "EditorController.h"
 #include "Environment.h"
 #include "GameCommands/GameCommands.h"
 #include "GameCommands/General/LoadSaveQuit.h"
@@ -8,6 +9,7 @@
 #include "GameStateFlags.h"
 #include "Input.h"
 #include "Localisation/StringIds.h"
+#include "Map/MapGenerator/MapGenerator.h"
 #include "MultiPlayer.h"
 #include "Objects/ObjectIndex.h"
 #include "OpenLoco.h"
@@ -28,67 +30,56 @@ namespace OpenLoco::Game
 
     using Ui::Windows::PromptBrowse::browse_type;
 
-    static std::optional<std::string> openBrowsePrompt(std::string_view path, StringId titleId, browse_type type, const char* filter)
+    static void openBrowsePrompt(std::string path, StringId titleId, browse_type type, const char* filter, BrowseIntent intent)
     {
-        SceneManager::setPauseFlag(PauseFlags::browsePrompt);
-        Gfx::invalidateScreen();
-        Gfx::renderAndUpdate();
-
-        auto confirm = Ui::Windows::PromptBrowse::open(type, path, filter, titleId);
-
-        Input::processMessagesMini();
-        SceneManager::unsetPauseFlag(PauseFlags::browsePrompt);
-        Gfx::invalidateScreen();
-        Gfx::renderAndUpdate();
-
-        return confirm;
+        Ui::WindowManager::open(Ui::WindowType::fileBrowserPrompt, intent, type, std::move(path), std::string(filter), titleId);
     }
 
     // 0x004416FF
-    [[nodiscard]] std::optional<std::string> loadSaveGameOpen()
+    void loadSaveGameOpen()
     {
         auto path = Environment::getPath(Environment::PathId::save).make_preferred().u8string();
 
-        return openBrowsePrompt(path, StringIds::title_prompt_load_game, browse_type::load, S5::filterSV5);
+        openBrowsePrompt(path, StringIds::title_prompt_load_game, browse_type::load, S5::filterSV5, BrowseIntent::loadGame);
     }
 
     // 0x004417A7
-    [[nodiscard]] std::optional<std::string> loadLandscapeOpen()
+    void loadLandscapeOpen()
     {
         auto path = Environment::getPath(Environment::PathId::landscape).make_preferred().u8string();
 
-        return openBrowsePrompt(path, StringIds::title_prompt_load_landscape, browse_type::load, S5::filterSC5);
+        openBrowsePrompt(path, StringIds::title_prompt_load_landscape, browse_type::load, S5::filterSC5, BrowseIntent::loadLandscape);
     }
 
-    [[nodiscard]] std::optional<std::string> loadHeightmapOpen()
+    void loadHeightmapOpen()
     {
         fs::path basePath = Environment::getPath(Environment::PathId::heightmap);
         Environment::autoCreateDirectory(basePath);
         auto path = basePath.make_preferred().u8string();
 
         // TODO: make named constant for filter?
-        return openBrowsePrompt(path, StringIds::title_load_png_heightmap_file, browse_type::load, "*.png");
+        openBrowsePrompt(path, StringIds::title_load_png_heightmap_file, browse_type::load, "*.png", BrowseIntent::loadHeightmap);
     }
 
     // 0x00441843
-    [[nodiscard]] std::optional<std::string> saveSaveGameOpen()
+    void saveSaveGameOpen(BrowseIntent intent)
     {
         auto path = _activeSavePath;
 
-        return openBrowsePrompt(path, StringIds::title_prompt_save_game, browse_type::save, S5::filterSV5);
+        openBrowsePrompt(path, StringIds::title_prompt_save_game, browse_type::save, S5::filterSV5, intent);
     }
 
     // 0x004418DB
-    [[nodiscard]] std::optional<std::string> saveScenarioOpen()
+    void saveScenarioOpen()
     {
         auto path = Environment::getPath(Environment::PathId::scenarios) / Scenario::getOptions().scenarioName;
         auto savePath = path.u8string() + S5::extensionSC5;
 
-        return openBrowsePrompt(savePath, StringIds::title_prompt_save_scenario, browse_type::save, S5::filterSC5);
+        openBrowsePrompt(savePath, StringIds::title_prompt_save_scenario, browse_type::save, S5::filterSC5, BrowseIntent::saveScenario);
     }
 
     // 0x00441993
-    [[nodiscard]] std::optional<std::string> saveLandscapeOpen()
+    void saveLandscapeOpen(BrowseIntent intent)
     {
         Scenario::getOptions().scenarioFlags &= ~Scenario::ScenarioFlags::landscapeGenerationDone;
         if (hasFlags(GameStateFlags::tileManagerLoaded))
@@ -100,7 +91,7 @@ namespace OpenLoco::Game
         auto path = Environment::getPath(Environment::PathId::landscape) / Scenario::getOptions().scenarioName;
         auto savePath = path.u8string() + S5::extensionSC5;
 
-        return openBrowsePrompt(savePath, StringIds::title_prompt_save_landscape, browse_type::save, S5::filterSC5);
+        openBrowsePrompt(savePath, StringIds::title_prompt_save_landscape, browse_type::save, S5::filterSC5, intent);
     }
 
     // 0x0043BFF8
@@ -115,28 +106,11 @@ namespace OpenLoco::Game
 
         if (SceneManager::isEditorMode())
         {
-            if (auto res = Game::loadLandscapeOpen())
-            {
-                // 0x0043C087
-                auto path = fs::u8path(*res).replace_extension(S5::extensionSC5);
-                _activeSavePath = path.u8string();
-
-                // 0x004424CE
-                SceneManager::requestSceneLoad(SceneManager::SceneId::editor, path, S5::LoadFlags::landscape);
-                return;
-            }
+            Game::loadLandscapeOpen();
         }
         else if (!SceneManager::isNetworked())
         {
-            if (auto res = Game::loadSaveGameOpen())
-            {
-                // 0x0043C033
-                auto path = fs::u8path(*res).replace_extension(S5::extensionSV5);
-                _activeSavePath = path.u8string();
-
-                SceneManager::requestSceneLoad(SceneManager::SceneId::gameplay, path, S5::LoadFlags::none);
-                return;
-            }
+            Game::loadSaveGameOpen();
         }
         else if (SceneManager::isNetworked())
         {
@@ -239,44 +213,11 @@ namespace OpenLoco::Game
 
         if (SceneManager::isEditorMode())
         {
-            if (auto res = Game::saveLandscapeOpen())
-            {
-                if (saveLandscape(*res))
-                {
-                    // load landscape
-                    GameCommands::LoadSaveQuitGameArgs args{};
-                    args.loadQuitMode = LoadOrQuitMode::loadGamePrompt;
-                    args.saveMode = GameCommands::LoadSaveQuitGameArgs::SaveMode::dontSave;
-                    GameCommands::doCommand(args, GameCommands::Flags::apply);
-                }
-            }
+            Game::saveLandscapeOpen(BrowseIntent::saveLandscapeAndContinue);
         }
         else if (!SceneManager::isNetworked())
         {
-            if (auto res = Game::saveSaveGameOpen())
-            {
-                // 0x0043C446
-                auto path = fs::u8path(*res).replace_extension(S5::extensionSV5);
-                _activeSavePath = path.u8string();
-
-                S5::SaveFlags flags = S5::SaveFlags::none;
-                if (Config::get().exportObjectsWithSaves)
-                {
-                    flags = S5::SaveFlags::packCustomObjects;
-                }
-
-                if (!S5::exportGameStateToFile(path, flags))
-                {
-                    Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::error_game_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
-                }
-                else
-                {
-                    GameCommands::LoadSaveQuitGameArgs args{};
-                    args.loadQuitMode = LoadOrQuitMode::loadGamePrompt;
-                    args.saveMode = GameCommands::LoadSaveQuitGameArgs::SaveMode::dontSave;
-                    GameCommands::doCommand(args, GameCommands::Flags::apply);
-                }
-            }
+            Game::saveSaveGameOpen(BrowseIntent::saveGameAndContinue);
         }
         else
         {
@@ -302,6 +243,35 @@ namespace OpenLoco::Game
         Gfx::invalidateScreen();
     }
 
+    // 0x0043C446
+    static bool saveGame(const std::string& filename)
+    {
+        auto path = fs::u8path(filename).replace_extension(S5::extensionSV5);
+        _activeSavePath = path.u8string();
+
+        S5::SaveFlags flags = S5::SaveFlags::none;
+        if (Config::get().exportObjectsWithSaves)
+        {
+            flags = S5::SaveFlags::packCustomObjects;
+        }
+
+        if (!S5::exportGameStateToFile(path, flags))
+        {
+            Ui::WindowManager::reopen(Ui::WindowType::error, StringIds::error_game_save_failed, StringIds::null, FormatArgumentsBuffer(FormatArguments::common()));
+            return false;
+        }
+
+        return true;
+    }
+
+    static void continueAfterSave()
+    {
+        GameCommands::LoadSaveQuitGameArgs args{};
+        args.loadQuitMode = LoadOrQuitMode::loadGamePrompt;
+        args.saveMode = GameCommands::LoadSaveQuitGameArgs::SaveMode::dontSave;
+        GameCommands::doCommand(args, GameCommands::Flags::apply);
+    }
+
     bool saveLandscape(const std::string& filename)
     {
         // 0x0043C4B3
@@ -315,6 +285,83 @@ namespace OpenLoco::Game
         }
 
         return saveResult;
+    }
+
+    void onBrowseComplete(BrowseIntent intent, const std::optional<std::string>& result)
+    {
+        switch (intent)
+        {
+            case BrowseIntent::loadGame:
+                if (result)
+                {
+                    // 0x0043C033
+                    auto path = fs::u8path(*result).replace_extension(S5::extensionSV5);
+                    _activeSavePath = path.u8string();
+
+                    SceneManager::requestSceneLoad(SceneManager::SceneId::gameplay, path, S5::LoadFlags::none);
+                }
+                return;
+
+            case BrowseIntent::loadLandscape:
+                if (result)
+                {
+                    // 0x0043C087
+                    auto path = fs::u8path(*result).replace_extension(S5::extensionSC5);
+                    _activeSavePath = path.u8string();
+
+                    // 0x004424CE
+                    SceneManager::requestSceneLoad(SceneManager::SceneId::editor, path, S5::LoadFlags::landscape);
+                }
+                return;
+
+            case BrowseIntent::loadHeightmap:
+                if (result)
+                {
+                    World::MapGenerator::setPngHeightmapPath(fs::u8path(*result));
+                    Ui::WindowManager::invalidate(Ui::WindowType::landscapeGeneration);
+                }
+                return;
+
+            case BrowseIntent::saveGame:
+                if (!result)
+                {
+                    // Cancelled by user
+                    Gfx::invalidateScreen();
+                    return;
+                }
+                saveGame(*result);
+                return;
+
+            case BrowseIntent::saveGameAndContinue:
+                if (result && saveGame(*result))
+                {
+                    continueAfterSave();
+                }
+                return;
+
+            case BrowseIntent::saveLandscape:
+                if (result)
+                {
+                    saveLandscape(*result);
+                    Gfx::invalidateScreen();
+                }
+                return;
+
+            case BrowseIntent::saveLandscapeAndContinue:
+                if (result && saveLandscape(*result))
+                {
+                    // load landscape
+                    continueAfterSave();
+                }
+                return;
+
+            case BrowseIntent::saveScenario:
+                if (result)
+                {
+                    EditorController::saveScenario(*result);
+                }
+                return;
+        }
     }
 
     void onDropFile(const std::string& pathString)
