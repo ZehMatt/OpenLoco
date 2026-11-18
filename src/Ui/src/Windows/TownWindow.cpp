@@ -412,7 +412,6 @@ namespace OpenLoco::Ui::Windows::Town
         self.eventHandlers = &Town::getEvents();
         self.activatedWidgets = 0;
         self.disabledWidgets = 0;
-        self.initScrollWidgets();
         Town::initViewport(self);
     }
 

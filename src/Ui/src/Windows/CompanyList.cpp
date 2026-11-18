@@ -571,7 +571,6 @@ namespace OpenLoco::Ui::Windows::CompanyList
         self.holdableWidgets = 0;
         self.eventHandlers = &CompanyList::getEvents();
         self.activatedWidgets = 0;
-        self.initScrollWidgets();
     }
 
     void removeCompany(CompanyId id)

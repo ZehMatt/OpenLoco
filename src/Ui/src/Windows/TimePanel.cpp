@@ -81,7 +81,6 @@ namespace OpenLoco::Ui::Windows::TimePanel
         self.setWidgets(_widgets);
         self.var_854 = 0;
         self.numTicksVisible = 0;
-        self.initScrollWidgets();
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         if (skin != nullptr)

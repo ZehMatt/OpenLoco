@@ -354,7 +354,6 @@ namespace OpenLoco::Ui::Windows::MusicSelection
     {
         self.setSizeBounds(kWindowSizeMin, kWindowSizeMax);
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         auto interface = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::primary, interface->windowTitlebarColour);

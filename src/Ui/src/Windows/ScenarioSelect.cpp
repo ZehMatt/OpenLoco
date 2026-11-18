@@ -533,7 +533,6 @@ namespace OpenLoco::Ui::Windows::ScenarioSelect
         self.y = std::max<int16_t>(height() / 2 - kWindowSize.height / 2, 28);
 
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         self.setColour(WindowColour::primary, Colour::black);
         self.setColour(WindowColour::secondary, Colour::mutedSeaGreen);

@@ -358,7 +358,6 @@ namespace OpenLoco::Ui::Windows::Industry
 
         Common::setDisabledWidgets(self);
 
-        self.initScrollWidgets();
         Industry::initViewport(self);
     }
 

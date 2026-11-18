@@ -566,7 +566,6 @@ namespace OpenLoco::Ui::Windows::TileInspector
         self.rowCount = 0;
         self.rowHeight = 10;
         self.selectedTileIndex = -1;
-        self.initScrollWidgets();
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::primary, skin->windowTitlebarColour);

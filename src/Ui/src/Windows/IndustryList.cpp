@@ -587,10 +587,6 @@ namespace OpenLoco::Ui::Windows::IndustryList
         self.setWidgets(IndustryList::widgets);
         self.activatedWidgets = 0;
         self.holdableWidgets = 0;
-
-        self.callOnResize();
-        self.callPrepareDraw();
-        self.initScrollWidgets();
     }
 
     void refreshList()

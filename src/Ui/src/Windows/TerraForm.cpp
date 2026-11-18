@@ -945,10 +945,6 @@ namespace OpenLoco::Ui::Windows::Terraform
 
         self.disabledWidgets = 0;
 
-        self.callOnResize();
-        self.callPrepareDraw();
-        self.initScrollWidgets();
-
         self.rowCount = 0;
         self.rowHover = -1;
 

@@ -46,7 +46,6 @@ namespace OpenLoco::Ui::Windows::EditorStepController
 
         self.setWidgets(_widgets);
         self.var_854 = 0;
-        self.initScrollWidgets();
         self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
         self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
         self.setColour(WindowColour::tertiary, AdvancedColour(Colour::mutedSeaGreen).translucent());

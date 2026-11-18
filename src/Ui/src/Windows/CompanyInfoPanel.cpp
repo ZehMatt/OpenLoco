@@ -165,7 +165,6 @@ namespace OpenLoco::Ui::Windows::CompanyInfoPanel
 
         self.setWidgets(_widgets);
         self.var_854 = 0;
-        self.initScrollWidgets();
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         if (skin != nullptr)

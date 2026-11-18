@@ -328,7 +328,6 @@ namespace OpenLoco::Ui::Windows::KeyboardShortcuts
         self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
 
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::primary, skin->windowTitlebarColour);

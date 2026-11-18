@@ -35,7 +35,6 @@ namespace OpenLoco::Ui::Windows::TitleLogo
         self.y = 0;
 
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         self.setColour(WindowColour::primary, AdvancedColour(Colour::grey).translucent());
         self.setColour(WindowColour::secondary, AdvancedColour(Colour::grey).translucent());

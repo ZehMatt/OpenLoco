@@ -131,7 +131,6 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         self.height = 28;
 
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         _defaultPortObjectId = 0;
         _defaultTownObjectId = 0;

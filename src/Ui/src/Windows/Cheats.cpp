@@ -419,7 +419,6 @@ namespace OpenLoco::Ui::Windows::Cheats
             self.setWidgets(Finances::_widgets);
             self.currentTab = Common::widx::tab_finances - Common::widx::tab_finances;
             self.holdableWidgets = Finances::holdableWidgets;
-            self.initScrollWidgets();
 
             auto skin = ObjectManager::get<InterfaceSkinObject>();
             self.setColour(WindowColour::primary, skin->windowTitlebarColour);

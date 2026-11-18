@@ -352,7 +352,6 @@ namespace OpenLoco::Ui::Windows::Station
         self.eventHandlers = &Station::getEvents();
         self.activatedWidgets = 0;
         self.disabledWidgets = 0;
-        self.initScrollWidgets();
         Station::initViewport(self);
     }
 

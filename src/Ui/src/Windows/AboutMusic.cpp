@@ -142,7 +142,6 @@ namespace OpenLoco::Ui::Windows::AboutMusic
         self.y = std::max(28, (Ui::height() / 2) - (kWindowSize.height / 2));
 
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         const auto interface = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::primary, interface->windowTitlebarColour);

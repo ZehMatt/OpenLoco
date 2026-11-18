@@ -717,10 +717,6 @@ namespace OpenLoco::Ui::Windows::StationList
         self.setWidgets(_widgets);
         self.activatedWidgets = 0;
         self.holdableWidgets = 0;
-
-        self.callOnResize();
-        self.callPrepareDraw();
-        self.initScrollWidgets();
     }
 
     static WindowIdentity getIdentity(const std::any& params)

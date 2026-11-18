@@ -2420,8 +2420,6 @@ namespace OpenLoco::Ui::Windows::MapWindow
         self.height = size.height;
 
         self.setWidgets(kWidgets);
-        self.callOnResize();
-        self.initScrollWidgets();
         self.frameNo = 0;
 
         if (Ui::getLastMapWindowAttributes().flags != WindowFlags::none)

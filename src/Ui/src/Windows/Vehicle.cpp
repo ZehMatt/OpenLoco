@@ -574,7 +574,6 @@ namespace OpenLoco::Ui::Windows::Vehicle
             self.eventHandlers = &getEvents();
             self.activatedWidgets = 0;
             resetDisabledWidgets(self);
-            self.initScrollWidgets();
             createViewport(self);
         }
 

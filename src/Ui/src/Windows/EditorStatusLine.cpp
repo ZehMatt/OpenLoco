@@ -34,7 +34,6 @@ namespace OpenLoco::Ui::Windows::EditorStatusLine
         self.y = Ui::height() - kWindowSize.height;
 
         self.setWidgets(widgets);
-        self.initScrollWidgets();
         self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
         self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());
         self.setColour(WindowColour::tertiary, AdvancedColour(Colour::mutedSeaGreen).translucent());

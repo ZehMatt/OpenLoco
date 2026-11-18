@@ -95,7 +95,6 @@ namespace OpenLoco::Ui::Windows::Debug
 
         self.setWidgets(_widgets);
         // window->disabledWidgets = 1U << Widx::tab_3;
-        self.initScrollWidgets();
 
         auto getWidgetById = [&](Window& window, const WidgetId id) -> Widget& {
             for (auto& widget : window.widgets)

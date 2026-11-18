@@ -39,7 +39,6 @@ namespace OpenLoco::Ui::Windows::TitleOptions
         self.y = 0;
 
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
         self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());

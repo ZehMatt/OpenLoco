@@ -649,10 +649,8 @@ namespace OpenLoco::Ui::Windows::CompanyWindow
         self.holdableWidgets = 0;
         self.eventHandlers = &Status::getEvents();
         self.activatedWidgets = 0;
-        self.callOnResize();
 
         Common::disableChallengeTab(self);
-        self.initScrollWidgets();
         self.moveInsideScreenEdges();
     }
 

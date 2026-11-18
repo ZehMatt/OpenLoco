@@ -568,10 +568,6 @@ namespace OpenLoco::Ui::Windows::LandscapeGeneration
 
         self.activatedWidgets = 0;
         self.holdableWidgets = Options::holdable_widgets;
-
-        self.callOnResize();
-        self.callPrepareDraw();
-        self.initScrollWidgets();
     }
 
     namespace Land

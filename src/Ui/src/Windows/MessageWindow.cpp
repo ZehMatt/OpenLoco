@@ -337,10 +337,6 @@ namespace OpenLoco::Ui::Windows::MessageWindow
         self.eventHandlers = &Messages::getEvents();
         self.disabledWidgets = 0;
 
-        self.callOnResize();
-        self.callPrepareDraw();
-        self.initScrollWidgets();
-
         int32_t scrollWidth = 0, scrollHeight = 0;
         self.callGetScrollSize(0, scrollWidth, scrollHeight);
 

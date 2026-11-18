@@ -42,7 +42,6 @@ namespace OpenLoco::Ui::Windows::TitleExit
         self.y = Ui::height() - kWindowSize.height;
 
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
         self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());

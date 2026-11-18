@@ -44,7 +44,6 @@ namespace OpenLoco::Ui::Windows::Tutorial
         self.height = 27;
 
         self.setWidgets(widgets);
-        self.initScrollWidgets();
 
         auto skin = ObjectManager::get<InterfaceSkinObject>();
         if (skin != nullptr)

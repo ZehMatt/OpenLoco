@@ -549,10 +549,6 @@ namespace OpenLoco::Ui::Windows::TownList
 
         self.activatedWidgets = 0;
         self.holdableWidgets = 0;
-
-        self.callOnResize();
-        self.callPrepareDraw();
-        self.initScrollWidgets();
     }
 
     void refreshList()

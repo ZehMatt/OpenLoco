@@ -156,7 +156,6 @@ namespace OpenLoco::Ui::Windows::TitleMenu
         self.y = Ui::height() - kWH - 25;
 
         self.setWidgets(_widgets);
-        self.initScrollWidgets();
 
         self.setColour(WindowColour::primary, AdvancedColour(Colour::mutedSeaGreen).translucent());
         self.setColour(WindowColour::secondary, AdvancedColour(Colour::mutedSeaGreen).translucent());

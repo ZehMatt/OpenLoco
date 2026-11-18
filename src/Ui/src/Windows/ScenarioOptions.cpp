@@ -573,10 +573,6 @@ namespace OpenLoco::Ui::Windows::ScenarioOptions
         self.holdableWidgets = Challenge::holdableWidgets;
         self.eventHandlers = &Challenge::getEvents();
         self.activatedWidgets = 0;
-
-        self.callOnResize();
-        self.callPrepareDraw();
-        self.initScrollWidgets();
     }
 
     namespace Companies
