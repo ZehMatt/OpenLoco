@@ -354,177 +354,57 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
 
     static const WindowEventList& getEvents();
 
-    // 0x4C1C64
-    static Window* create(CompanyId company)
-    {
-        auto window = WindowManager::createWindow(WindowType::buildVehicle, kWindowSize, WindowFlags::lighterFrame, getEvents());
-        window->identity = enumValue(company);
-        window->callOnOpen(std::make_tuple(company));
-        return window;
-    }
-
     // 0x004C1AF7
-    static Window* open(uint32_t vehicleId, bool isTabId)
+    static void open(uint32_t vehicleId, bool isTabId, int32_t vehicleObjectId)
     {
-        auto window = WindowManager::bringToFront(WindowType::buildVehicle, enumValue(CompanyManager::getControllingId()));
-        if (window)
-        {
-            WidgetIndex_t tab = widx::tab_build_new_trains;
-            if (!isTabId)
-            {
-                auto veh = EntityManager::get<Vehicles::VehicleHead>(EntityId(vehicleId));
-                if (veh == nullptr)
-                {
-                    return nullptr;
-                }
-                tab += static_cast<uint8_t>(veh->vehicleType);
-            }
-            else
-            {
-                // Not a vehicle but a type
-                tab += vehicleId;
-            }
-            window->callOnMouseUp(tab, window->widgets[tab].id);
+        const auto company = CompanyManager::getControllingId();
 
-            if (isTabId)
+        uint8_t tabOffset = 0;
+        if (!isTabId)
+        {
+            auto veh = EntityManager::get<Vehicles::VehicleHead>(EntityId(vehicleId));
+            if (veh == nullptr)
             {
-                _buildTargetVehicle = -1;
+                return;
             }
-            else
-            {
-                _buildTargetVehicle = vehicleId;
-            }
+            tabOffset = static_cast<uint8_t>(veh->vehicleType);
         }
         else
         {
-            window = create(CompanyManager::getControllingId());
-            window->setSize(kWindowSize);
-            _buildTargetVehicle = -1;
-            if (!isTabId)
-            {
-                _buildTargetVehicle = vehicleId;
-                auto veh = EntityManager::get<Vehicles::VehicleHead>(EntityId(vehicleId));
-                if (veh == nullptr)
-                {
-                    WindowManager::close(window);
-                    return nullptr;
-                }
-                window->currentTab = static_cast<uint8_t>(veh->vehicleType);
-            }
-            else
-            {
-                window->currentTab = vehicleId;
-            }
-
-            window->rowHeight = kScrollRowHeight[window->currentTab];
-            window->rowCount = 0;
-            window->rowHover = -1;
-            window->invalidate();
-            window->setWidgets(_widgets);
-            window->holdableWidgets = 0;
-            window->eventHandlers = &getEvents();
-            window->activatedWidgets = 0;
-            setDisabledTransportTabs(*window);
-            setTrackTypeTabs(*window);
-            resetTrackTypeTabSelection(*window);
-            sub_4B92A5(*window);
-
-            // TODO: REMOVE WHEN REWORKING TUTORIALS (and tutorial.h include above)
-            if (OpenLoco::Tutorial::state() != OpenLoco::Tutorial::State::none)
-            {
-                // Restore vanilla window layout
-                window->width = 380;
-                window->height = 233;
-                window->widgets[widx::searchBox].hidden = true;
-                window->widgets[widx::searchClearButton].hidden = true;
-                window->widgets[widx::filterLabel].hidden = true;
-                window->widgets[widx::filterDropdown].hidden = true;
-                window->widgets[widx::cargoLabel].hidden = true;
-                window->widgets[widx::cargoDropdown].hidden = true;
-                window->widgets[widx::sortLabel].hidden = true;
-                window->widgets[widx::sortDropdown].hidden = true;
-                window->widgets[widx::scrollview_vehicle_selection].top = 72;
-                window->widgets[widx::scrollview_vehicle_selection].bottom = 72 + 146 + 1;
-            }
-
-            window->callOnResize();
-            window->callPrepareDraw();
-            window->initScrollWidgets();
-
-            inputSession = Ui::TextInput::InputSession();
-            inputSession.calculateTextOffset(_widgets[widx::searchBox].width());
+            // Not a vehicle but a type
+            tabOffset = static_cast<uint8_t>(vehicleId);
         }
 
-        if (_buildTargetVehicle == -1)
+        const bool hasTarget = !isTabId || vehicleObjectId != -1;
+        if (hasTarget)
         {
-            return window;
+            WindowManager::postMessage(WindowMessage::close, WindowType::buildVehicle, enumValue(company));
         }
-        auto veh = EntityManager::get<Vehicles::VehicleBase>(EntityId(_buildTargetVehicle));
-        if (veh == nullptr)
+        else if (WindowManager::find(WindowType::buildVehicle, enumValue(company)) != nullptr)
         {
-            return window;
-        }
-        auto targetTrackType = veh->getTrackType();
-        if (veh->getTransportMode() != TransportMode::rail)
-        {
-            targetTrackType |= (1 << 7);
-            if (targetTrackType == 0xFF)
-            {
-                targetTrackType = getGameState().defaultTrackTypeObjectId;
-            }
+            WindowManager::open(WindowType::buildVehicle, company, tabOffset, -1, -1);
+            WindowManager::clickWidget(WindowType::buildVehicle, enumValue(company), _widgets[widx::tab_build_new_trains + tabOffset].id);
+            return;
         }
 
-        WidgetIndex_t widgetIndex = widx::tab_track_type_0;
-        for (uint32_t trackTypeTab = 0; trackTypeTab < _numTrackTypeTabs; trackTypeTab++)
-        {
-            if (targetTrackType == _trackTypesForTab[trackTypeTab])
-            {
-                widgetIndex = widx::tab_track_type_0 + trackTypeTab;
-                break;
-            }
-        }
-
-        window->callOnMouseUp(widgetIndex, window->widgets[widgetIndex].id);
-        return window;
+        WindowManager::open(WindowType::buildVehicle, company, tabOffset, isTabId ? -1 : static_cast<int32_t>(vehicleId), vehicleObjectId);
     }
 
-    Window* openByVehicleId(EntityId vehicleId)
+    void openByVehicleId(EntityId vehicleId)
     {
-        return open(enumValue(vehicleId), false);
+        open(enumValue(vehicleId), false, -1);
     }
 
-    Window* openByType(VehicleType vehicleType)
+    void openByType(VehicleType vehicleType)
     {
-        return open(enumValue(vehicleType), true);
+        open(enumValue(vehicleType), true, -1);
     }
 
-    Window* openByVehicleObjectId(uint16_t vehicleObjectId)
+    void openByVehicleObjectId(uint16_t vehicleObjectId)
     {
         auto* vehicleObj = ObjectManager::get<VehicleObject>(vehicleObjectId);
 
-        auto window = openByType(vehicleObj->type);
-        window->rowHover = vehicleObjectId;
-
-        if (vehicleObj->mode == TransportMode::rail || vehicleObj->mode == TransportMode::road)
-        {
-            if (vehicleObj->trackType != 0xFF)
-            {
-                for (uint8_t i = 0; i < _numTrackTypeTabs && i < std::size(_trackTypesForTab); ++i)
-                {
-                    if (vehicleObj->trackType == _trackTypesForTab[i])
-                    {
-                        window->currentSecondaryTab = i;
-                        return window;
-                    }
-                }
-            }
-        }
-
-        auto rowHover = window->rowHover;
-        sub_4B92A5(*window);
-        window->rowHover = rowHover;
-
-        return window;
+        open(enumValue(vehicleObj->type), true, vehicleObjectId);
     }
 
     static bool contains(const std::string_view& a, const std::string_view& b)
@@ -2013,8 +1893,7 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
 
     static void onOpen(Window& self, const std::any& params)
     {
-        const auto& [companyId] = std::any_cast<const std::tuple<CompanyId>&>(params);
-        self.setWidgets(_widgets);
+        const auto& [companyId, tabOffset, targetVehicle, vehicleObjectId] = std::any_cast<const std::tuple<CompanyId, uint8_t, int32_t, int32_t>&>(params);
         self.owner = companyId;
         self.frameNo = 0;
         auto skin = OpenLoco::ObjectManager::get<InterfaceSkinObject>();
@@ -2022,12 +1901,100 @@ namespace OpenLoco::Ui::Windows::BuildVehicle
         {
             self.setColour(WindowColour::secondary, skin->windowPlayerColor);
         }
+
+        _buildTargetVehicle = targetVehicle;
+        self.currentTab = tabOffset;
+
+        self.rowHeight = kScrollRowHeight[self.currentTab];
+        self.rowCount = 0;
+        self.rowHover = -1;
+        self.setWidgets(_widgets);
+        self.holdableWidgets = 0;
+        self.activatedWidgets = 0;
         setDisabledTransportTabs(self);
+        setTrackTypeTabs(self);
+        resetTrackTypeTabSelection(self);
+        sub_4B92A5(self);
+
+        // TODO: REMOVE WHEN REWORKING TUTORIALS (and tutorial.h include above)
+        if (OpenLoco::Tutorial::state() != OpenLoco::Tutorial::State::none)
+        {
+            // Restore vanilla window layout
+            self.width = 380;
+            self.height = 233;
+            self.widgets[widx::searchBox].hidden = true;
+            self.widgets[widx::searchClearButton].hidden = true;
+            self.widgets[widx::filterLabel].hidden = true;
+            self.widgets[widx::filterDropdown].hidden = true;
+            self.widgets[widx::cargoLabel].hidden = true;
+            self.widgets[widx::cargoDropdown].hidden = true;
+            self.widgets[widx::sortLabel].hidden = true;
+            self.widgets[widx::sortDropdown].hidden = true;
+            self.widgets[widx::scrollview_vehicle_selection].top = 72;
+            self.widgets[widx::scrollview_vehicle_selection].bottom = 72 + 146 + 1;
+        }
+
+        inputSession = Ui::TextInput::InputSession();
+        inputSession.calculateTextOffset(_widgets[widx::searchBox].width());
+
+        if (_buildTargetVehicle != -1)
+        {
+            auto veh = EntityManager::get<Vehicles::VehicleBase>(EntityId(_buildTargetVehicle));
+            if (veh != nullptr)
+            {
+                auto targetTrackType = veh->getTrackType();
+                if (veh->getTransportMode() != TransportMode::rail)
+                {
+                    targetTrackType |= (1 << 7);
+                    if (targetTrackType == 0xFF)
+                    {
+                        targetTrackType = getGameState().defaultTrackTypeObjectId;
+                    }
+                }
+
+                WidgetIndex_t widgetIndex = widx::tab_track_type_0;
+                for (uint32_t trackTypeTab = 0; trackTypeTab < _numTrackTypeTabs; trackTypeTab++)
+                {
+                    if (targetTrackType == _trackTypesForTab[trackTypeTab])
+                    {
+                        widgetIndex = widx::tab_track_type_0 + trackTypeTab;
+                        break;
+                    }
+                }
+
+                self.callOnMouseUp(widgetIndex, self.widgets[widgetIndex].id);
+            }
+        }
+
+        if (vehicleObjectId != -1)
+        {
+            auto* vehicleObj = ObjectManager::get<VehicleObject>(vehicleObjectId);
+            self.rowHover = vehicleObjectId;
+
+            if (vehicleObj->mode == TransportMode::rail || vehicleObj->mode == TransportMode::road)
+            {
+                if (vehicleObj->trackType != 0xFF)
+                {
+                    for (uint8_t i = 0; i < _numTrackTypeTabs && i < std::size(_trackTypesForTab); ++i)
+                    {
+                        if (vehicleObj->trackType == _trackTypesForTab[i])
+                        {
+                            self.currentSecondaryTab = i;
+                            return;
+                        }
+                    }
+                }
+            }
+
+            auto rowHover = self.rowHover;
+            sub_4B92A5(self);
+            self.rowHover = rowHover;
+        }
     }
 
     static WindowIdentity getIdentity(const std::any& params)
     {
-        return enumValue(std::get<0>(std::any_cast<const std::tuple<CompanyId>&>(params)));
+        return enumValue(std::get<0>(std::any_cast<const std::tuple<CompanyId, uint8_t, int32_t, int32_t>&>(params)));
     }
 
     static constexpr WindowEventList kEvents = {

@@ -156,15 +156,7 @@ namespace OpenLoco::Ui::Windows::ToolTip
 
         x = width <= Ui::width() ? std::clamp(cursorX - (width / 2), 0, Ui::width() - width) : 0;
 
-        auto tooltip = WindowManager::createWindow(
-            WindowType::tooltip,
-            { x, y },
-            { width, height },
-            WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::ignoreInFindAt,
-            getEvents());
-        tooltip->callOnOpen();
-        tooltip->widgets[widx::text].right = width;
-        tooltip->widgets[widx::text].bottom = height;
+        WindowManager::open(WindowType::tooltip, Ui::Point(x, y), Ui::Size(width, height));
     }
 
     // 0x004C906B
@@ -282,9 +274,17 @@ namespace OpenLoco::Ui::Windows::ToolTip
         Ui::ToolTip::set_52336E(false);
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [position, size] = std::any_cast<const std::tuple<Ui::Point, Ui::Size>&>(params);
+
+        self.x = position.x;
+        self.y = position.y;
+        self.setSizeFixed(size);
+
         self.setWidgets(_widgets);
+        self.widgets[widx::text].right = size.width;
+        self.widgets[widx::text].bottom = size.height;
 
         Ui::ToolTip::setNotShownTicks(0);
     }

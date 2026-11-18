@@ -49,8 +49,7 @@ namespace OpenLoco::Ui::Windows::DragVehiclePart
         pos.x -= width / 2;
         Ui::Size size = { width, 60 };
 
-        auto self = WindowManager::createWindow(WindowType::dragVehiclePart, { pos.x, pos.y }, size, WindowFlags::transparent | WindowFlags::stickToFront, getEvents());
-        self->callOnOpen();
+        WindowManager::open(WindowType::dragVehiclePart, Ui::Point(pos.x, pos.y), size);
     }
 
     static void onClose([[maybe_unused]] Window& self)
@@ -109,8 +108,14 @@ namespace OpenLoco::Ui::Windows::DragVehiclePart
         }
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [position, size] = std::any_cast<const std::tuple<Ui::Point, Ui::Size>&>(params);
+
+        self.x = position.x;
+        self.y = position.y;
+        self.setSizeFixed(size);
+
         self.setWidgets(widgets);
         self.widgets[widx::frame].right = self.width - 1;
 

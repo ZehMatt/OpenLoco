@@ -86,8 +86,7 @@ namespace OpenLoco::Ui::Windows::MapToolTip
         }
         else
         {
-            window = WindowManager::createWindow(WindowType::mapTooltip, { x, y }, { width, height }, WindowFlags::stickToFront | WindowFlags::transparent | WindowFlags::noBackground, getEvents());
-            window->callOnOpen();
+            WindowManager::open(WindowType::mapTooltip, Ui::Point(x, y), Ui::Size(width, height));
         }
     }
 
@@ -151,8 +150,14 @@ namespace OpenLoco::Ui::Windows::MapToolTip
         }
     }
 
-    static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+    static void onOpen(Window& self, const std::any& params)
     {
+        const auto& [position, size] = std::any_cast<const std::tuple<Ui::Point, Ui::Size>&>(params);
+
+        self.x = position.x;
+        self.y = position.y;
+        self.setSizeFixed(size);
+
         self.setWidgets(_widgets);
         auto* skin = ObjectManager::get<InterfaceSkinObject>();
         self.setColour(WindowColour::secondary, skin->mapTooltipObjectColour);

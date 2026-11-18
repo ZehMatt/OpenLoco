@@ -359,15 +359,25 @@ namespace OpenLoco::Ui::Dropdown
             }
         }
 
-        static void onOpen(Window& self, [[maybe_unused]] const std::any& params)
+        static void onOpen(Window& self, const std::any& params)
         {
+            const auto& [origin, size, colour] = std::any_cast<const std::tuple<Ui::Point, Ui::Size, AdvancedColour>&>(params);
+
+            self.x = origin.x;
+            self.y = origin.y;
+            self.setSizeFixed(size);
+
             self.setWidgets(common::widgets);
 
             self.widgets[0].windowColour = WindowColour::primary;
 
-            _dropdownHighlightedIndex = -1;
-            _dropdownDisabledItems = 0;
-            _dropdownSelection = 0;
+            if (colour.isTranslucent())
+            {
+                self.flags |= WindowFlags::transparent;
+            }
+
+            self.setColour(WindowColour::primary, colour);
+
             Input::state(Input::State::dropdownActive);
         }
 
@@ -381,17 +391,12 @@ namespace OpenLoco::Ui::Dropdown
         // 0x004CCF1E
         static void open(Ui::Point origin, Ui::Size size, AdvancedColour colour)
         {
-            auto window = WindowManager::createWindow(WindowType::dropdown, origin, size, WindowFlags::stickToFront, common::events);
+            _dropdownHighlightedIndex = -1;
+            _dropdownDisabledItems = 0;
+            _dropdownSelection = 0;
 
             common::initEvents();
-            window->callOnOpen();
-
-            if (colour.isTranslucent())
-            {
-                window->flags |= WindowFlags::transparent;
-            }
-
-            window->setColour(WindowColour::primary, colour);
+            WindowManager::open(WindowType::dropdown, origin, size, colour);
         }
 
         // 0x004CC807 based on
