@@ -1561,11 +1561,11 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
         auto main = WindowManager::getMainWindow();
         if (main == nullptr)
         {
-            self.setDisabledWidgetsAndInvalidate(widx::zoom_menu | widx::rotate_menu);
+            self.setDisabledWidgets(widx::zoom_menu | widx::rotate_menu);
         }
         else
         {
-            self.setDisabledWidgetsAndInvalidate(0);
+            self.setDisabledWidgets(0);
         }
     }
 

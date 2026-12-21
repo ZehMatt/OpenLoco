@@ -524,7 +524,7 @@ namespace OpenLoco::Ui
     }
 
     // 0x004CC7CB
-    void Window::setDisabledWidgetsAndInvalidate(uint32_t _disabledWidgets)
+    void Window::setDisabledWidgets(uint32_t _disabledWidgets)
     {
         const auto oldDisabled = disabledWidgets;
         if (oldDisabled == _disabledWidgets)

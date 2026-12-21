@@ -1713,7 +1713,7 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
             }
         }
 
-        self.setDisabledWidgetsAndInvalidate(disabledWidgets);
+        self.setDisabledWidgets(disabledWidgets);
     }
 
     // 0x0049d600 (based on)
