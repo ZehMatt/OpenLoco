@@ -318,7 +318,6 @@ namespace OpenLoco::Ui
         void updateScrollWidgets();
         void initScrollWidgets();
         int8_t getScrollDataIndex(WidgetIndex_t index);
-        void setDisabledWidgets(uint32_t _disabledWidgets);
         void setWidgetEnabled(WidgetId id, bool enabled);
         void setWidgetActivated(WidgetId id, bool activated);
         void setWidgetHoldable(WidgetId id, bool holdable);

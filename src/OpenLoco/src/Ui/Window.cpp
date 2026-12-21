@@ -15,7 +15,6 @@
 #include "Ui/ViewportInteraction.h"
 #include "Ui/Widget.h"
 #include "ViewportManager.h"
-#include <OpenLoco/Core/Numerics.hpp>
 #include <OpenLoco/Engine/Ui/Rect.hpp>
 #include <cassert>
 #include <cinttypes>
@@ -521,23 +520,6 @@ namespace OpenLoco::Ui
 
         assert(false);
         return -2;
-    }
-
-    // 0x004CC7CB
-    void Window::setDisabledWidgets(uint32_t _disabledWidgets)
-    {
-        const auto oldDisabled = disabledWidgets;
-        if (oldDisabled == _disabledWidgets)
-        {
-            return;
-        }
-        disabledWidgets = _disabledWidgets;
-        auto changedWidgets = oldDisabled ^ _disabledWidgets;
-        for (auto widx = Numerics::bitScanForward(changedWidgets); widx != -1; widx = Numerics::bitScanForward(changedWidgets))
-        {
-            changedWidgets &= ~(1ULL << widx);
-            WindowManager::invalidateWidget(type, number, widx);
-        }
     }
 
     static bool setMaskBit(uint64_t& mask, const size_t index, const bool state)
