@@ -41,6 +41,7 @@
 #include "Ui/Windows/Construction/Construction.h"
 #include "World/CompanyManager.h"
 #include "World/Station.h"
+#include <sfl/static_flat_set.hpp>
 
 using namespace OpenLoco::World;
 using namespace OpenLoco::World::TileManager;
@@ -599,45 +600,43 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
         }
     }
 
+    using UnusedWidgetSet = sfl::static_flat_set<WidgetId, 32>;
+
     // 0x0049DB71
-    static uint64_t getUnusedPiecesRotation()
+    static void addUnusedPiecesRotation(UnusedWidgetSet& unusedWidgets)
     {
-        auto unusedWidgets = 0U;
         auto& cState = getConstructionState();
 
         if (cState.constructionRotation < 12)
         {
             if (cState.constructionRotation >= 8)
             {
-                unusedWidgets |= (1 << widx::left_hand_curve_small) | (1 << widx::left_hand_curve) | (1 << widx::left_hand_curve_large) | (1 << widx::right_hand_curve_large) | (1 << widx::right_hand_curve) | (1 << widx::right_hand_curve_small);
-                unusedWidgets |= (1 << widx::s_bend_right) | (1 << widx::slope_down) | (1 << widx::slope_up);
+                unusedWidgets.insert({ Widx::kLeftHandCurveSmall, Widx::kLeftHandCurve, Widx::kLeftHandCurveLarge, Widx::kRightHandCurveLarge, Widx::kRightHandCurve, Widx::kRightHandCurveSmall });
+                unusedWidgets.insert({ Widx::kSBendRight, Widx::kSlopeDown, Widx::kSlopeUp });
             }
             else if (cState.constructionRotation >= 4)
             {
-                unusedWidgets |= (1 << widx::left_hand_curve_small) | (1 << widx::left_hand_curve) | (1 << widx::left_hand_curve_large) | (1 << widx::right_hand_curve_large) | (1 << widx::right_hand_curve) | (1 << widx::right_hand_curve_small);
-                unusedWidgets |= (1 << widx::s_bend_left) | (1 << widx::slope_down) | (1 << widx::slope_up);
+                unusedWidgets.insert({ Widx::kLeftHandCurveSmall, Widx::kLeftHandCurve, Widx::kLeftHandCurveLarge, Widx::kRightHandCurveLarge, Widx::kRightHandCurve, Widx::kRightHandCurveSmall });
+                unusedWidgets.insert({ Widx::kSBendLeft, Widx::kSlopeDown, Widx::kSlopeUp });
             }
         }
         else
         {
-            unusedWidgets |= (1 << widx::left_hand_curve_very_small) | (1 << widx::left_hand_curve_small) | (1 << widx::left_hand_curve) | (1 << widx::right_hand_curve) | (1 << widx::right_hand_curve_very_small) | (1 << widx::right_hand_curve_small);
-            unusedWidgets |= (1 << widx::s_bend_dual_track_left) | (1 << widx::s_bend_left) | (1 << widx::s_bend_right) | (1 << widx::s_bend_dual_track_right) | (1 << widx::steep_slope_down) | (1 << widx::slope_down) | (1 << widx::slope_up) | (1 << widx::steep_slope_up);
+            unusedWidgets.insert({ Widx::kLeftHandCurveVerySmall, Widx::kLeftHandCurveSmall, Widx::kLeftHandCurve, Widx::kRightHandCurve, Widx::kRightHandCurveVerySmall, Widx::kRightHandCurveSmall });
+            unusedWidgets.insert({ Widx::kSBendDualTrackLeft, Widx::kSBendLeft, Widx::kSBendRight, Widx::kSBendDualTrackRight, Widx::kSteepSlopeDown, Widx::kSlopeDown, Widx::kSlopeUp, Widx::kSteepSlopeUp });
         }
-
-        return unusedWidgets;
     }
 
     // 0x0049DBEC
-    static uint64_t getUnusedRoadPieces()
+    static void addUnusedRoadPieces(UnusedWidgetSet& unusedWidgets)
     {
-        auto unusedWidgets = 0U;
         auto& cState = getConstructionState();
 
         if (cState.lastSelectedTrackGradient == 2 || cState.lastSelectedTrackGradient == 6 || cState.lastSelectedTrackGradient == 4 || cState.lastSelectedTrackGradient == 8)
         {
-            unusedWidgets |= (1 << widx::left_hand_curve_very_small) | (1 << widx::left_hand_curve) | (1 << widx::left_hand_curve_large) | (1 << widx::right_hand_curve_large) | (1 << widx::right_hand_curve) | (1 << widx::right_hand_curve_very_small);
-            unusedWidgets |= (1 << widx::s_bend_dual_track_left) | (1 << widx::s_bend_left) | (1 << widx::s_bend_right) | (1 << widx::s_bend_dual_track_right);
-            unusedWidgets |= (1 << widx::left_hand_curve_small) | (1 << widx::right_hand_curve_small);
+            unusedWidgets.insert({ Widx::kLeftHandCurveVerySmall, Widx::kLeftHandCurve, Widx::kLeftHandCurveLarge, Widx::kRightHandCurveLarge, Widx::kRightHandCurve, Widx::kRightHandCurveVerySmall });
+            unusedWidgets.insert({ Widx::kSBendDualTrackLeft, Widx::kSBendLeft, Widx::kSBendRight, Widx::kSBendDualTrackRight });
+            unusedWidgets.insert({ Widx::kLeftHandCurveSmall, Widx::kRightHandCurveSmall });
         }
 
         if (!cState.constructionHover)
@@ -645,27 +644,24 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
             auto road = getRoadPieceId(cState.lastSelectedTrackPiece, cState.lastSelectedTrackGradient, cState.constructionRotation);
             if (!road)
             {
-                unusedWidgets |= (1 << widx::construct);
+                unusedWidgets.insert(Widx::kConstruct);
             }
         }
-
-        return unusedWidgets;
     }
 
     // 0x0049DB1F
-    static uint64_t getUnusedTrackPieces(const TrackObject& trackObj)
+    static void addUnusedTrackPieces(UnusedWidgetSet& unusedWidgets, const TrackObject& trackObj)
     {
-        auto unusedWidgets = 0U;
         auto& cState = getConstructionState();
 
         if (cState.lastSelectedTrackGradient == 2 || cState.lastSelectedTrackGradient == 6 || cState.lastSelectedTrackGradient == 4 || cState.lastSelectedTrackGradient == 8)
         {
-            unusedWidgets |= (1 << widx::left_hand_curve_very_small) | (1 << widx::left_hand_curve) | (1 << widx::left_hand_curve_large) | (1 << widx::right_hand_curve_large) | (1 << widx::right_hand_curve) | (1 << widx::right_hand_curve_very_small);
-            unusedWidgets |= (1 << widx::s_bend_dual_track_left) | (1 << widx::s_bend_left) | (1 << widx::s_bend_right) | (1 << widx::s_bend_dual_track_right);
+            unusedWidgets.insert({ Widx::kLeftHandCurveVerySmall, Widx::kLeftHandCurve, Widx::kLeftHandCurveLarge, Widx::kRightHandCurveLarge, Widx::kRightHandCurve, Widx::kRightHandCurveVerySmall });
+            unusedWidgets.insert({ Widx::kSBendDualTrackLeft, Widx::kSBendLeft, Widx::kSBendRight, Widx::kSBendDualTrackRight });
 
             if (!trackObj.hasTraitFlags(Track::TrackTraitFlags::slopedCurve))
             {
-                unusedWidgets |= (1 << widx::left_hand_curve_small) | (1 << widx::right_hand_curve_small);
+                unusedWidgets.insert({ Widx::kLeftHandCurveSmall, Widx::kRightHandCurveSmall });
             }
         }
 
@@ -674,31 +670,25 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
             auto track = getTrackPieceId(cState.lastSelectedTrackPiece, cState.lastSelectedTrackGradient, cState.constructionRotation);
             if (!track)
             {
-                unusedWidgets |= (1 << widx::construct);
+                unusedWidgets.insert(Widx::kConstruct);
             }
         }
-
-        return unusedWidgets;
     }
 
     // 0x0049DAF3
-    static uint64_t getUnusedTrackSlopes(const TrackObject& trackObj)
+    static void addUnusedTrackSlopes(UnusedWidgetSet& unusedWidgets, const TrackObject& trackObj)
     {
-        auto unusedWidgets = 0U;
-
         if (!trackObj.hasTraitFlags(Track::TrackTraitFlags::slope)
             && !trackObj.hasTraitFlags(Track::TrackTraitFlags::slopedCurve))
         {
-            unusedWidgets |= (1 << widx::slope_down) | (1 << widx::slope_up);
+            unusedWidgets.insert({ Widx::kSlopeDown, Widx::kSlopeUp });
         }
 
         if (!trackObj.hasTraitFlags(Track::TrackTraitFlags::steepSlope)
             && !trackObj.hasTraitFlags(Track::TrackTraitFlags::slopedCurve))
         {
-            unusedWidgets |= (1 << widx::steep_slope_down) | (1 << widx::steep_slope_up);
+            unusedWidgets.insert({ Widx::kSteepSlopeDown, Widx::kSteepSlopeUp });
         }
-
-        return unusedWidgets;
     }
 
     static void setMapSelectedTilesFromPiece(const std::span<const TrackData::PreviewTrack> pieces, const World::Pos2& origin, const uint8_t rotation)
@@ -1651,27 +1641,17 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
     // 0x0049DAA5
     static void setDisabledWidgets(Window& self)
     {
-        auto disabledWidgets = self.disabledWidgets;
+        UnusedWidgetSet disabledWidgets;
 
         auto& cState = getConstructionState();
-        if (!cState.constructionHover)
-        {
-            disabledWidgets &= ~(1ULL << widx::construct);
-        }
-        else
-        {
-            disabledWidgets |= (1ULL << widx::construct);
-        }
-
-        disabledWidgets &= (1 << Common::widx::tab_construction | 1 << Common::widx::tab_overhead | 1 << Common::widx::tab_signal | 1 << Common::widx::tab_station);
-        disabledWidgets |= getUnusedPiecesRotation();
+        addUnusedPiecesRotation(disabledWidgets);
 
         bool isRoadPiece = cState.trackType & (1 << 7);
         uint8_t trackType = cState.trackType & ~(1 << 7);
 
         if (isRoadPiece)
         {
-            disabledWidgets |= getUnusedRoadPieces();
+            addUnusedRoadPieces(disabledWidgets);
 
             switch (cState.lastSelectedTrackPiece)
             {
@@ -1681,7 +1661,7 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
                 case TrackPiece::right_hand_curve_small:
                 case TrackPiece::turnaround:
                 {
-                    disabledWidgets |= (1 << widx::steep_slope_down) | (1 << widx::slope_down) | (1 << widx::slope_up) | (1 << widx::steep_slope_up);
+                    disabledWidgets.insert({ Widx::kSteepSlopeDown, Widx::kSlopeDown, Widx::kSlopeUp, Widx::kSteepSlopeUp });
                     break;
                 }
 
@@ -1692,7 +1672,7 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
         else
         {
             auto* trackObj = ObjectManager::get<TrackObject>(trackType);
-            disabledWidgets |= getUnusedTrackPieces(*trackObj);
+            addUnusedTrackPieces(disabledWidgets, *trackObj);
 
             switch (cState.lastSelectedTrackPiece)
             {
@@ -1703,17 +1683,26 @@ namespace OpenLoco::Ui::Windows::Construction::Construction
 
                 case TrackPiece::left_hand_curve_small:
                 case TrackPiece::right_hand_curve_small:
-                    disabledWidgets |= getUnusedTrackSlopes(*trackObj);
-                    disabledWidgets |= getUnusedTrackPieces(*trackObj);
+                    addUnusedTrackSlopes(disabledWidgets, *trackObj);
+                    addUnusedTrackPieces(disabledWidgets, *trackObj);
                     break;
 
                 default:
-                    disabledWidgets |= (1 << widx::steep_slope_down) | (1 << widx::slope_down) | (1 << widx::slope_up) | (1 << widx::steep_slope_up);
+                    disabledWidgets.insert({ Widx::kSteepSlopeDown, Widx::kSlopeDown, Widx::kSlopeUp, Widx::kSteepSlopeUp });
                     break;
             }
         }
 
-        self.setDisabledWidgets(disabledWidgets);
+        for (const auto& widget : self.widgets)
+        {
+            const auto id = widget.id;
+            if (id == Common::Widx::kTabConstruction || id == Common::Widx::kTabStation || id == Common::Widx::kTabSignal || id == Common::Widx::kTabOverhead)
+            {
+                continue;
+            }
+
+            self.setWidgetEnabled(id, !disabledWidgets.contains(id));
+        }
     }
 
     // 0x0049d600 (based on)
