@@ -1558,15 +1558,9 @@ namespace OpenLoco::Ui::Windows::ToolbarTop
     // 0x0043A17E
     static void onResize(Window& self)
     {
-        auto main = WindowManager::getMainWindow();
-        if (main == nullptr)
-        {
-            self.setDisabledWidgets(widx::zoom_menu | widx::rotate_menu);
-        }
-        else
-        {
-            self.setDisabledWidgets(0);
-        }
+        const bool hasMainWindow = WindowManager::getMainWindow() != nullptr;
+        self.setWidgetEnabled(Widx::kZoomMenu, hasMainWindow);
+        self.setWidgetEnabled(Widx::kRotateMenu, hasMainWindow);
     }
 
     [[nodiscard]] static uint32_t leftAlignButtons(Window& self, uint32_t x, const std::initializer_list<uint32_t> widxs)
