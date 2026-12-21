@@ -319,6 +319,9 @@ namespace OpenLoco::Ui
         void initScrollWidgets();
         int8_t getScrollDataIndex(WidgetIndex_t index);
         void setDisabledWidgetsAndInvalidate(uint32_t _disabledWidgets);
+        void setWidgetEnabled(WidgetId id, bool enabled);
+        void setWidgetActivated(WidgetId id, bool activated);
+        void setWidgetHoldable(WidgetId id, bool holdable);
         void viewportCentreMain() const;
         void viewportSetUndergroundFlag(bool underground, Ui::Viewport* vp);
         void moveWindowToLocation(viewport_pos pos);

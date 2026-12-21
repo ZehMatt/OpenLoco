@@ -204,6 +204,7 @@ namespace OpenLoco::Ui
         bool disabled : 1 {};
         bool activated : 1 {};
         bool hidden : 1 {};
+        bool holdable : 1 {};
 
         // TODO: Remove this once position is a member.
         Ui::Point position() const

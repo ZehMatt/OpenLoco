@@ -540,6 +540,74 @@ namespace OpenLoco::Ui
         }
     }
 
+    static bool setMaskBit(uint64_t& mask, const size_t index, const bool state)
+    {
+        if (index >= 64)
+        {
+            return false;
+        }
+
+        const auto bit = 1ULL << index;
+        const bool previous = (mask & bit) != 0;
+        mask = state ? (mask | bit) : (mask & ~bit);
+        return previous;
+    }
+
+    void Window::setWidgetEnabled(WidgetId id, bool enabled)
+    {
+        auto* widget = getWidget(id);
+        if (widget == nullptr)
+        {
+            return;
+        }
+
+        // NOTE: We keep state on both ends, for now, removed later.
+        const auto index = static_cast<size_t>(widget - widgets.data());
+        const bool wasDisabled = setMaskBit(disabledWidgets, index, !enabled) || widget->disabled;
+
+        widget->disabled = !enabled;
+
+        if (wasDisabled == enabled)
+        {
+            WindowManager::invalidateWidget(type, number, static_cast<WidgetIndex_t>(index));
+        }
+    }
+
+    void Window::setWidgetActivated(WidgetId id, bool activated)
+    {
+        auto* widget = getWidget(id);
+        if (widget == nullptr)
+        {
+            return;
+        }
+
+        // NOTE: We keep state on both ends, for now, removed later.
+        const auto index = static_cast<size_t>(widget - widgets.data());
+        const bool wasActivated = setMaskBit(activatedWidgets, index, activated) || widget->activated;
+
+        widget->activated = activated;
+
+        if (wasActivated != activated)
+        {
+            WindowManager::invalidateWidget(type, number, static_cast<WidgetIndex_t>(index));
+        }
+    }
+
+    void Window::setWidgetHoldable(WidgetId id, bool holdable)
+    {
+        auto* widget = getWidget(id);
+        if (widget == nullptr)
+        {
+            return;
+        }
+
+        // NOTE: We keep state on both ends, for now, removed later.
+        const auto index = static_cast<size_t>(widget - widgets.data());
+        setMaskBit(holdableWidgets, index, holdable);
+
+        widget->holdable = holdable;
+    }
+
     // 0x004C6801
     void Window::moveWindowToLocation(viewport_pos pos)
     {
