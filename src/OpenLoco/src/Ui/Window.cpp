@@ -858,6 +858,23 @@ namespace OpenLoco::Ui
         return this->move(dx, dy);
     }
 
+    Widget* Window::getWidget(WidgetId id)
+    {
+        if (id == WidgetId::none)
+        {
+            return nullptr;
+        }
+
+        for (auto& widget : widgets)
+        {
+            if (widget.id == id)
+            {
+                return &widget;
+            }
+        }
+        return nullptr;
+    }
+
     // 0x004C9513
     WidgetIndex_t Window::findWidgetAt(int16_t xPos, int16_t yPos)
     {

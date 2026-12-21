@@ -336,6 +336,7 @@ namespace OpenLoco::Ui
         void moveInsideScreenEdges();
         bool moveToCentre();
         WidgetIndex_t findWidgetAt(int16_t xPos, int16_t yPos);
+        Widget* getWidget(WidgetId id);
         void draw(Gfx::DrawingContext& drawingCtx);
 
         void callClose();                                                                                                 // 0
